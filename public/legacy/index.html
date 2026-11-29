@@ -38,7 +38,7 @@ const InkLayer=meoFeat.ui.makeInkLayer({INK_COLORS,drawStroke:(...args)=>drawStr
 
 const stampOf=meoFeat.dataMerge.stampOf,mergeList=meoFeat.dataMerge.mergeList,mergeData=meoFeat.dataMerge.mergeData,ROUTE_TO_NAV=meoFeat.uiData.ROUTE_TO_NAV,NAV_TO_PATH=meoFeat.uiData.NAV_TO_PATH,navFromHash=meoFeat.helpers.navFromHash,jlId=meoFeat.helpers.jlId,addDaysKey=meoFeat.srs.addDaysKey,weekKey=meoFeat.helpers.weekKey,lvlInfo=meoFeat.progression.lvlInfo,levelOf=meoFeat.progression.levelOf,shuffle=meoFeat.helpers.shuffle,norm=meoFeat.answer.norm,front=meoFeat.helpers.front,QUEST_DEFS=meoFeat.progression.QUEST_DEFS,ACH_DEFS=meoFeat.progression.ACH_DEFS,EMPTY_PROFILE=meoFeat.uiData.EMPTY_PROFILE,STATUS_LABEL=meoFeat.uiData.STATUS_LABEL,sm2=meoFeat.srs.sm2;
 
-const useJlpt=meoFeat.ui.makeUseJlpt({supabase,dayKey,weekKey,jlId,norm,levelOf,addDaysKey,ACH_DEFS,EMPTY_PROFILE,QUEST_DEFS,meoFeat});
+const useJlpt=meoFeat.ui.makeUseJlpt({supabase,dayKey,weekKey,jlId,norm,levelOf,addDaysKey,ACH_DEFS,EMPTY_PROFILE,QUEST_DEFS,sm2,meoFeat});
 
 const {JCard,JLoading,drawStroke,InkView}=meoFeat.ui,EMPTY_V=meoFeat.uiData.EMPTY_V,WORD_TYPES=meoFeat.uiData.WORD_TYPES;
 const MODES=meoFeat.uiData.MODES,isMC=meoFeat.helpers.isMC,pickOpts=meoFeat.question.pickOpts,hintOf=meoFeat.question.hintOf,buildQ=(o,a,c)=>meoFeat.question.buildQuestion(o,a,c);
@@ -91,7 +91,7 @@ const tol4=meoFeat.answer.tol4;
 const lenientOk=meoFeat.answer.lenientOk;
 const exactOk=meoFeat.answer.exactOk;
 
-const JlptStudy=meoFeat.ui.makeJlptStudy({CL_BG,MODES,isMC,buildQ,byNewest,classOf,dayKey,exactOk,lenientOk,mochiConfirm,nbOf,speak,meoFeat});
+const JlptStudy=meoFeat.ui.makeJlptStudy({CL_BG,MODES,isMC,buildQ,byNewest,classOf,cleanT,dayKey,exactOk,front,langOfWord:(...args)=>langOfWord(...args),lenientOk,mochiConfirm,nbOf,speak,meoFeat});
 
 /* ===================== HONOR (thành tựu) ===================== */
 const JlptGame=meoFeat.ui.JlptGame;
@@ -133,7 +133,7 @@ const rmNorm=meoFeat.roadmap.rmNorm;
 const VocabTable=meoFeat.ui.VocabTable;
 const RmLesson=meoFeat.ui.makeRmLesson({rmNorm,VocabTable,meoFeat});
 const N2Roadmap=meoFeat.ui.makeN2Roadmap({supabase,RM_LV_BY_LANG,RmLesson,meoFeat});
-const YtListening=meoFeat.ui.makeYtListening({cleanT,YTL,ytApi,YT_ERR,ytFallback,askClaude,searchJP,InteractiveSentenceCard});
+const YtListening=meoFeat.ui.makeYtListening({cleanT,dayKey,front,speak,YTL,ytApi,YT_ERR,ytFallback,askClaude,searchJP,InteractiveSentenceCard});
 
 const DEFAULT_SUBJECTS=meoFeat.uiData.DEFAULT_SUBJECTS;
 const SUBJECT_COLORS=meoFeat.uiData.SUBJECT_COLORS;
@@ -141,7 +141,7 @@ const SubjectPicker=meoFeat.ui.makeSubjectPicker({lvlInfo,SUBJECT_COLORS});
 
 /* ===================== MAIN APP ===================== */
 
-const App=meoFeat.ui.makeApp({PomodoroWidget,GRAMMAR_FIELDS,G_PALETTES,InkLayer,EMPTY_PROFILE,NAV_TO_PATH,lvlInfo,mergeData,navFromHash,norm,useJlpt,cleanT,nbOf,withNb,GamesHub,NAV_GROUPS,UI_STYLES,DEF_COLS,FIXED_COLS,normCols,classOf,JlptVocab,JlptStudy,JlptGame,ReadView,BookViewer,NbEditModal,SHOP_ITEMS,MochiPet,planToday,SmartPlan,N2Roadmap,YtListening,DEFAULT_SUBJECTS,SubjectPicker});
+const App=meoFeat.ui.makeApp({PomodoroWidget,GRAMMAR_FIELDS,G_PALETTES,InkLayer,EMPTY_PROFILE,NAV_TO_PATH,lvlInfo,mergeData,navFromHash,norm,useJlpt,cleanT,nbOf,withNb,GamesHub,NAV_GROUPS,UI_STYLES,DEF_COLS,FIXED_COLS,normCols,classOf,JlptVocab,JlptStudy,JlptGame,ReadView,BookViewer,NbEditModal,SHOP_ITEMS,MochiPet,planToday,SmartPlan,N2Roadmap,YtListening,DEFAULT_SUBJECTS,SubjectPicker,NOTE_TEMPLATES,MochiMascot,dayKey,supabase,createInitialSeed,PAPER_STYLES,loadFont,growOf,THEMES,RANKS,MOCHI_QUOTES,FONT_GROUPS,uiBgStyle,planCfg,ageText,MOCHI_STICKERS});
 const root=ReactDOM.createRoot(document.getElementById("legacy-root"));root.render(React.createElement(App,null));
 })();</script>
 </body>
