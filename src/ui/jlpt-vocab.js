@@ -3,6 +3,8 @@
 import React, { useState, useMemo } from 'react';
 
 export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG, STATUS_LABEL, speak, langOfWord, withNb, EMPTY_V, WORD_TYPES, JCard, JLoading, meoFeat }) {
+  // Sổ hệ thống không có từ vựng nên không hiện trong danh sách Kho Từ Vựng.
+  const SYSTEM_NB_TITLES=["Sổ ghi chép","Learning Journal"];
   return function JlptVocab({jl:o,theme:a,notebooks:nbs=[],stats:vs={},onSyncToNotebook}){
     const E=React.createElement;
     const[c,setC]=useState(""),[st,setSt]=useState("all"),[fav,setFav]=useState(false),[cl,setCl]=useState("all"),[u,D]=useState(null),[R,setR]=useState(null),[bulk,setBulk]=useState(null),[bulkNb,setBulkNb]=useState(""),[open,setOpen]=useState({}),[lim,setLim]=useState({}),[dupAlert,setDupAlert]=useState(null);
@@ -12,7 +14,7 @@ export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG,
     if(!o.ready)return E(JLoading,{theme:a});
     const known=new Set(nbs.map(n=>n.id));
     const nbTitleById=id=>{const x=nbs.find(n=>n.id===id);return x?cleanT(x.title):"Chưa phân sổ"};
-    const groups=[...nbs.map(n=>({id:n.id,title:n.title,color:n.color})),{id:"_",title:"Chưa phân sổ",color:a.accentSoft}];
+    const groups=[...nbs.filter(n=>!SYSTEM_NB_TITLES.includes(n.title)).map(n=>({id:n.id,title:n.title,color:n.color})),{id:"_",title:"Chưa phân sổ",color:a.accentSoft}];
     const inG=(v,g)=>g.id==="_"?!known.has(nbOf(v)):nbOf(v)===g.id;
     const filtering=!!q||st!=="all"||fav||cl!=="all";
     const counts=meoFeat.vocabList.statusCounts(o.vocab);
