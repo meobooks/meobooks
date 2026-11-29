@@ -86,10 +86,11 @@ t('Bảng tiến độ chỉ có ngày trong tháng hiện tại và không vư�
   assert.deepEqual(dates, ['29/11/2026', '28/11/2026']);
 });
 
-t('app.js dùng NotebookPlanner cho tab notebooks và không còn form tạo trang ở tab này', () => {
+t('app.js chỉ thay chi tiết sổ có tên "Sổ ghi chép"; các sổ khác và màn quản lý sổ tay giữ nguyên', () => {
   assert.match(app, /import \{ NotebookPlanner \} from '\.\/notebook-planner\.js';/);
-  assert.match(app, /w==="notebooks"&&React\.createElement\(NotebookPlanner,\{theme:n,tasks:ne,/);
-  assert.equal(app.includes('Quản Lý Sổ Tay'), false);
+  assert.match(app, /\(E\.find\(i=>i\.id===pe\)\|\|\{\}\)\.title==="Sổ ghi chép"\?React\.createElement\(NotebookPlanner,/);
+  assert.ok(app.includes('Quản Lý Sổ Tay'));
+  assert.ok(app.includes('+ Tạo trang mới'));
 });
 
 t('mọi class Tailwind trong NotebookPlanner đều có trong legacy.css (app không build lại Tailwind)', () => {
