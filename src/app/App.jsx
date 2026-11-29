@@ -24,10 +24,11 @@ import * as syncPolicy from '../features/sync-policy.js';
 import * as assets from '../data/sticker-assets.js';
 import * as uiData from '../data/ui-data.js';
 import * as helpers from '../features/helpers.js';
+import * as lookup from '../features/lookup.js';
 
 // Legacy là script thuần nên không import được từ src/. App gắn các hàm logic lên window
 // trước khi nạp app cũ; legacy đọc qua window.meobooksFeatures (cùng trang).
-window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, vocabList, bulkVocab, dataMerge, seed, syncPolicy, assets, uiData, helpers, ui };
+window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, vocabList, bulkVocab, dataMerge, seed, syncPolicy, assets, uiData, helpers, lookup, ui };
 
 // Giai đoạn 1: app cũ được nạp trực tiếp vào trang (không còn iframe).
 const LEGACY_URL = `${import.meta.env.BASE_URL}legacy/index.html`;
