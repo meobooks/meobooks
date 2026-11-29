@@ -21,10 +21,11 @@ import * as bulkVocab from '../features/bulk-vocab.js';
 import * as dataMerge from '../features/data-merge.js';
 import * as seed from '../features/seed.js';
 import * as syncPolicy from '../features/sync-policy.js';
+import * as assets from '../data/sticker-assets.js';
 
 // Legacy là script thuần nên không import được từ src/. App gắn các hàm logic lên window
 // trước khi nạp app cũ; legacy đọc qua window.meobooksFeatures (cùng trang).
-window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, vocabList, bulkVocab, dataMerge, seed, syncPolicy, ui };
+window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, vocabList, bulkVocab, dataMerge, seed, syncPolicy, assets, ui };
 
 // Giai đoạn 1: app cũ được nạp trực tiếp vào trang (không còn iframe).
 const LEGACY_URL = `${import.meta.env.BASE_URL}legacy/index.html`;
