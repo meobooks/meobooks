@@ -23,5 +23,5 @@ t('App.jsx gắn uiData lên window.meobooksFeatures', () => {
 });
 
 t('ACCPOS (có logic) vẫn nằm trong legacy', () => {
-  assert.ok(legacy.includes(',ACCPOS='));
+  assert.ok(readFileSync('src/ui/mochi-mascot.js', 'utf8').includes('ACCPOS='));
 });

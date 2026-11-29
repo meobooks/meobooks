@@ -14,7 +14,7 @@ t('src/ui/nb-deck-picker.js xuất makeNbDeckPicker nhận cleanT', () => {
 
 t('src/ui/index.js gom makeNbDeckPicker', () => {
   assert.ok(idx.includes("import { makeNbDeckPicker } from './nb-deck-picker.js';"));
-  assert.ok(idx.includes('makeApp, makeNbDeckPicker };'));
+  assert.ok(idx.includes('makeApp, makeNbDeckPicker, MochiMascot };'));
 });
 
 t('legacy dùng makeNbDeckPicker thay cho function cũ, trước mọi chỗ dùng', () => {
