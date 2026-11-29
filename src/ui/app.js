@@ -17,6 +17,8 @@ export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, 
 useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)||'';if(!title)return;const k=new Date().toLocaleDateString('sv-SE');const text='Ôn ngữ pháp: '+title;const cur=de.current.tasks||[];if(cur.some(x=>x.title===text&&x.deadline===k&&!x.completed))return;const s=[{id:'task-'+Date.now(),title:text,deadline:k,subject:activeSubj,completed:!1,createdAt:new Date().toISOString()},...cur];se(s),W({tasks:s});};window.addEventListener('meo:lesson-done',onLessonDone);return()=>window.removeEventListener('meo:lesson-done',onLessonDone)},[activeSubj]);
   useEffect(()=>{if(!o)return;try{const r=window.meobooksServices.localStore.getSubjects(o.id);setSubjects(r||DEFAULT_SUBJECTS)}catch{setSubjects(DEFAULT_SUBJECTS)}},[o]);
   const saveSubjects=list=>{setSubjects(list);if(o)try{window.meobooksServices.localStore.setSubjects(o.id,list)}catch{}};
+  // Sổ hệ thống không có từ vựng nên không đưa vào Học bài và Playroom.
+  const SYS_NB_TITLES=["Sổ ghi chép","Learning Journal"];
   const E=useMemo(()=>{const ids=new Set(subjects.map(x=>x.id)),first=(subjects[0]||{}).id;return Eall.filter(x=>x.subject===activeSubj||(activeSubj===first&&!ids.has(x.subject)))},[Eall,subjects,activeSubj]);
   const Tk=useMemo(()=>{const ids=new Set(subjects.map(x=>x.id)),first=(subjects[0]||{}).id;return ne.filter(t=>t.subject===activeSubj||((!t.subject||!ids.has(t.subject))&&activeSubj===first))},[ne,subjects,activeSubj]);
   const qe=useRef(""),st=useRef("saved"),Ee=useRef(null),rt=useRef(0);
@@ -614,13 +616,13 @@ return H("div",{className:"min-h-screen bg-gradient-to-br from-[#F8DDE8] via-[#F
 
         w==="vocab"&&React.createElement(JlptVocab,{jl:Ge,theme:n,notebooks:E,stats:S.vstats||{},onSyncToNotebook:syncWordToNotebook}),
 
-        w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,stats:S.vstats||{},notebooks:E,nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
+        w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
 
         w==="roadmap"&&React.createElement(N2Roadmap,{theme:n,subject:activeSubj,khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E,done:S.roadmapDone||{},onDone:ids=>{const add=Array.isArray(ids)?ids:[ids];const m={...(S.roadmapDone||{})};add.forEach(k=>{m[k]=true});fe({roadmapDone:m})}}),
 
         w==="jyt"&&React.createElement(YtListening,{theme:n,prefs:S,getPrefs:()=>de.current.prefs,save:patch=>{const s0=de.current.prefs,O={...s0,...patch};de.current.prefs=O,d(O),W({prefs:O})},onSaveUnifiedVocab:saveUnifiedFromYt,findDup:Ge.findDup,notebooks:E,nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},onXp:x=>ve(x),toast:K}),
 
-        w==="games"&&React.createElement(GamesHub,{jl:Ge,theme:n,notebooks:E,nbViews:S.nbViews||{},stats:S.vstats||{},onXp:x=>ve(x),toast:K}),
+        w==="games"&&React.createElement(GamesHub,{jl:Ge,theme:n,notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},stats:S.vstats||{},onXp:x=>ve(x),toast:K}),
         w==="jgame"&&React.createElement(JlptGame,{jl:GeAll,MochiPet:MochiPet,theme:n,shop:{owned:S.owned||["none","bow"],equipped:S.mochiAccessory,equip:id=>fe({mochiAccessory:id}),buy:async it=>{const ow=S.owned||["none","bow"];if(ow.includes(it.id))return;if(await Ge.spendGold(it.price)){fe({owned:[...ow,it.id],mochiAccessory:it.id});K("Đã mua "+it.name+"!")}else K("Chưa đủ vàng")}},pet:S.pet,xpEarned:Object.values(S.activity||{}).reduce((q,x)=>q+((x&&x.xp)||0),0),onPet:(np,msg)=>{const s0=de.current.prefs,O={...s0,pet:np};de.current.prefs=O,d(O),W({prefs:O}),msg&&K(msg)}}),
 
         w==="planner"&&React.createElement(SmartPlan,{jl:Ge,theme:n,S:S,onChange:pp=>fe({plan:{...planCfg(S),...pp}}),onGo:id=>M(id)}),
