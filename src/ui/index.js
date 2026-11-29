@@ -13,5 +13,17 @@ import { VocabTable } from './vocab-table.js';
 import { InteractiveSentenceCard } from './interactive-sentence-card.js';
 import { makeGamesHub } from './games-hub.js';
 import { makePageRead } from './page-read.js';
+import { makeBookViewer } from './book-viewer.js';
+import { makeSmartPlan } from './smart-plan.js';
+import { makeMochiPet } from './mochi-pet.js';
+import { makeRmLesson } from './rm-lesson.js';
+import { makeNoiTu } from './noi-tu.js';
+import { makeJlptVocab } from './jlpt-vocab.js';
+import { makeInkLayer } from './ink-layer.js';
+import { makeBanTu } from './bantu.js';
+import { makeYtListening } from './yt-listening.js';
+import { makeApp } from './app.js';
+import { makeNbDeckPicker } from './nb-deck-picker.js';
+import { MochiMascot } from './mochi-mascot.js';
 
-export const ui = { JCard, JLoading, JlptGame, makeUseJlpt, makeJlptStudy, drawStroke, InkView, makeReadView, makeNbEditModal, makeN2Roadmap, makePomodoroWidget, makeSubjectPicker, VocabTable, InteractiveSentenceCard, makeGamesHub, makePageRead };
+export const ui = { JCard, JLoading, JlptGame, makeUseJlpt, makeJlptStudy, drawStroke, InkView, makeReadView, makeNbEditModal, makeN2Roadmap, makePomodoroWidget, makeSubjectPicker, VocabTable, InteractiveSentenceCard, makeGamesHub, makePageRead, makeBookViewer, makeSmartPlan, makeMochiPet, makeRmLesson, makeNoiTu, makeJlptVocab, makeInkLayer, makeBanTu, makeYtListening, makeApp, makeNbDeckPicker, MochiMascot };

@@ -1,5 +1,6 @@
 // Kiểm thử src/features/roadmap.js (logic Lantern Lane tách từ legacy).
 import { readFileSync } from 'node:fs';
+const appSrc = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
 import assert from 'node:assert/strict';
 import * as RM from '../src/features/roadmap.js';
 
@@ -39,7 +40,7 @@ console.log('ok - rmNorm: bỏ khoảng trắng thừa, chữ thường');
 
 // Cấp độ tiếng Trung phải khớp với dữ liệu roadmap_books trên Supabase (có hsk7-9)
 const legacyRM = readFileSync(new URL('../public/legacy/index.html', import.meta.url), 'utf8');
-assert.equal(legacyRM.includes('{id:"hsk7-9",title:"HSK 7–9"}'), true);
+assert.equal(readFileSync(new URL('../src/data/ui-data.js', import.meta.url), 'utf8').includes('{id:"hsk7-9",title:"HSK 7–9"}'), true);
 console.log('ok - cấp độ tiếng Trung có HSK 7–9');
 
 // parseVocabLines: bảng từ vựng tiếng Trung
@@ -57,15 +58,15 @@ assert.equal(parseVocabLines('Đây là đoạn văn bình thường.'), null);
 assert.equal(parseVocabLines(''), null);
 assert.equal(parseVocabLines('1|爱|ài|yêu'), null); // thiếu cột
 console.log('ok - parseVocabLines nhận đúng bảng và bỏ qua văn bản thường');
-assert.equal(legacyRM.includes('meoFeat.roadmap.parseVocabLines(l.content)'), true);
+assert.equal(readFileSync(new URL('../src/ui/rm-lesson.js', import.meta.url), 'utf8').includes('meoFeat.roadmap.parseVocabLines(l.content)'), true);
 const vocabTableSrc = readFileSync(new URL('../src/ui/vocab-table.js', import.meta.url), 'utf8');
 assert.equal(vocabTableSrc.includes('export function VocabTable('), true);
 console.log('ok - VocabTable nằm trong src/ui/vocab-table.js và legacy dùng parseVocabLines');
 
 // Kho từ: tick mở chọn sổ, bỏ tick xóa khỏi kho; App gắn khoAdd/khoRemove
 const legacyKho = readFileSync(new URL('../public/legacy/index.html', import.meta.url), 'utf8');
-assert.equal(legacyKho.includes('khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E'), true);
-assert.equal(legacyKho.includes('const khoAddFn=async(row,nbId)=>{'), true);
-assert.equal(legacyKho.includes('await Ge.deleteVocab(id)'), true);
-assert.equal(legacyKho.includes('khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks'), true);
+assert.equal(appSrc.includes('khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E'), true);
+assert.equal(appSrc.includes('const khoAddFn=async(row,nbId)=>{'), true);
+assert.equal(appSrc.includes('await Ge.deleteVocab(id)'), true);
+assert.equal(readFileSync(new URL('../src/ui/n2-roadmap.js', import.meta.url), 'utf8').includes('khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks'), true);
 console.log('ok - kho từ được nối từ App xuống bảng');

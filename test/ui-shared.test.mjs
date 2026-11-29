@@ -14,10 +14,10 @@ t('src/ui/shared.js xuất JCard và JLoading', () => {
 });
 
 t('src/ui/index.js gom ui và App đưa vào window.meobooksFeatures', () => {
-  assert.ok(read('src/ui/index.js').includes('export const ui = { JCard, JLoading, JlptGame, makeUseJlpt, makeJlptStudy, drawStroke, InkView, makeReadView, makeNbEditModal, makeN2Roadmap, makePomodoroWidget, makeSubjectPicker, VocabTable, InteractiveSentenceCard, makeGamesHub, makePageRead }'));
+  assert.ok(read('src/ui/index.js').includes('export const ui = { JCard, JLoading, JlptGame, makeUseJlpt, makeJlptStudy, drawStroke, InkView, makeReadView, makeNbEditModal, makeN2Roadmap, makePomodoroWidget, makeSubjectPicker, VocabTable, InteractiveSentenceCard, makeGamesHub, makePageRead, makeBookViewer, makeSmartPlan, makeMochiPet, makeRmLesson, makeNoiTu, makeJlptVocab, makeInkLayer, makeBanTu, makeYtListening, makeApp, makeNbDeckPicker, MochiMascot }'));
   const app = read('src/app/App.jsx');
   assert.ok(app.includes("import { ui } from '../ui/index.js'"));
-  assert.ok(app.includes('syncPolicy, ui };'));
+  assert.ok(app.includes('syncPolicy, assets, uiData, helpers, lookup, sound, ytPlayer, dialog, ui };'));
 });
 
 t('legacy: JCard và JLoading lấy từ meoFeat.ui, không còn định nghĩa lại', () => {
