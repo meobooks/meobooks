@@ -17,3 +17,10 @@ t('app.js: hai sổ hệ thống không nhận hàm xóa và giữ nguyên tên 
   assert.ok(app.includes('onDelete:["Sổ ghi chép","Learning Journal"].includes(nbEd.title)?undefined:()=>{'));
   assert.ok(app.includes('...(["Sổ ghi chép","Learning Journal"].includes(r.title)?{title:r.title}:{})'));
 });
+
+t('Thẻ sổ và chi tiết sổ: hai sổ hệ thống không có nút Sửa, Xóa và Đổi tên sổ', () => {
+  const P = '["Sổ ghi chép","Learning Journal"]';
+  assert.ok(app.includes(P + '.includes(e.title)?null:React.createElement("button",{onClick:r=>{r.stopPropagation(),setNbEd(e)}'), 'nút Sửa');
+  assert.ok(app.includes(P + '.includes(e.title)?null:React.createElement("button",{onClick:r=>{r.stopPropagation(),te({title:"Xóa cuốn sổ này?"'), 'nút Xóa');
+  assert.ok(app.includes(P + '.includes((e==null?void 0:e.title))?null:React.createElement("button",{onClick:()=>{je(pe)'), 'nút Đổi tên sổ');
+});
