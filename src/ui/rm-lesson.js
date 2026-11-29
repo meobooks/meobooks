@@ -6,6 +6,8 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
   return function RmLesson({lesson:l,theme:a,done,doneMap,onDone,onBack,khoAdd,khoRemove,notebooks}){
     const E=React.createElement;
     const dm=doneMap||{};
+    // Khi bài hoàn thành: báo cho app để thêm nhắc ôn vào việc cần làm.
+    const finish=(keys)=>{onDone(keys);if(!done&&keys.includes(l.id))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}))};
     const exs=Array.isArray(l.exercises)?l.exercises:[];
     const nested=exs.length>0&&!!exs[0]&&Array.isArray(exs[0].questions);
     const sets=nested
@@ -36,12 +38,12 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
       setCheckedAll({...checkedAll,[si]:true});
       if(!set||exsCur.length===0||!exsCur.every((ex,i)=>isAnswered(ex,ans[i])))return;
       if(!exsCur.every((ex,i)=>ok(ex,ans[i])))return;
-      if(!nested){if(!done){onDone([l.id]);window.dispatchEvent(new CustomEvent("mochi:celebrate"))}return}
+      if(!nested){if(!done){finish([l.id]);window.dispatchEvent(new CustomEvent("mochi:celebrate"))}return}
       const keys=[];
       if(!dm[setKeyOf(set)])keys.push(setKeyOf(set));
       const allDone=sets.every((s,k)=>k===si||dm[setKeyOf(s)]);
       if(allDone&&!done)keys.push(l.id);
-      if(keys.length)onDone(keys);
+      if(keys.length)finish(keys);
     };
     const setA=(i,val)=>setAnsAll({...ansAll,[si]:{...ans,[i]:val}});
     const resetSet=()=>{setAnsAll({...ansAll,[si]:{}});setCheckedAll({...checkedAll,[si]:false})};
@@ -135,7 +137,7 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
         checked&&btn("Làm lại",resetSet,false),
         checked&&nested&&si<sets.length-1&&btn("Bài tiếp theo →",()=>setCur(si+1),true)));
     const block=nested&&!hasSet?setGrid:(exsCur.length===0
-      ?btn(done?"Đã đọc ✓":"Đánh dấu đã đọc",()=>{if(!done)onDone([l.id])},true)
+      ?btn(done?"Đã đọc ✓":"Đánh dấu đã đọc",()=>{if(!done)finish([l.id])},true)
       :exerciseCard);
     return E("div",{className:"max-w-3xl mx-auto space-y-5"},
       btn("← Lộ trình",onBack,false),
