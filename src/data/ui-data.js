@@ -22,7 +22,7 @@ export const RM_LV_BY_LANG={ja:[{id:"n5",title:"N5"},{id:"n4",title:"N4"},{id:"n
 export const SHOP_ITEMS=[{id:"none",name:"Không đồ",price:0},{id:"bow",name:"Nơ hồng",price:0},{id:"flower",name:"Hoa nhỏ",price:40},{id:"scarf",name:"Khăn quàng",price:70},{id:"glasses",name:"Kính tri thức",price:100},{id:"hat",name:"Mũ vàng kem",price:130},{id:"crown",name:"Vương miện",price:250}];
 export const NAV_GROUPS=[
   [{id:"home",label:"Home"},{id:"roadmap",label:"Lantern Lane"},{id:"notebooks",label:"My Notebooks"},{id:"jyt",label:"Listening Lounge"},{id:"vocab",label:"Word Garden"},{id:"jstudy",label:"Study Nook"},{id:"games",label:"Playroom"},{id:"trash",label:"Trash"}],
-  [{id:"recent",label:"Recently Edited"},{id:"settings",label:"Settings"}]
+  [{id:"settings",label:"Settings"}]
 ];
 export const NAV_TO_PATH={roadmap:"roadmap",games:"games",jyt:"ytlisten",home:"dashboard",notebooks:"notebooks",vocab:"vocabulary",jstudy:"study",jgame:"gamification",planner:"planner",settings:"profile",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
 export const ROUTE_TO_NAV={roadmap:"roadmap",games:"games",ytlisten:"jyt",dashboard:"home",gamification:"jgame",notebooks:"notebooks",notebook:"notebooks",notes:"notebooks",vocabulary:"vocab",study:"jstudy",planner:"planner",profile:"settings",settings:"settings",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
