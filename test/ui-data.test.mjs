@@ -19,7 +19,7 @@ t('legacy đọc qua meoFeat.uiData, không còn giá trị nguyên khối', () 
 
 t('App.jsx gắn uiData lên window.meobooksFeatures', () => {
   assert.ok(app.includes("import * as uiData from '../data/ui-data.js';"));
-  assert.ok(app.includes('assets, uiData, helpers, lookup, sound, ytPlayer, ui };'));
+  assert.ok(app.includes('assets, uiData, helpers, lookup, sound, ytPlayer, dialog, ui };'));
 });
 
 t('ACCPOS (có logic) vẫn nằm trong legacy', () => {
