@@ -1,0 +1,93 @@
+// Kiểm thử tab Sổ ghi chép cố định (lịch tháng, việc cần làm theo ngày, bảng tiến độ).
+// Chạy NotebookPlanner thật với React và useState giả, nên không cần cài react.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { console.error('FAIL -', name, e.message); process.exitCode = 1; } };
+const src = readFileSync(new URL('../src/ui/notebook-planner.js', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
+
+// queue: giá trị khởi tạo ép cho các useState theo thứ tự (cursor, sel, title).
+const load = (queue = []) => {
+  const body = src.replace(/^import .*$/m, '').replace(/^export /gm, '');
+  const useState = (init) => {
+    const v = queue.length ? queue.shift() : undefined;
+    return [v !== undefined ? v : (typeof init === 'function' ? init() : init), () => {}];
+  };
+  const factory = new Function('React', 'useState', body + '\nreturn NotebookPlanner;');
+  return factory({ createElement: (tag, props, ...kids) => ({ tag, props: props || {}, kids: kids.flat(Infinity).filter((k) => k !== false && k != null) }) }, useState);
+};
+const walk = (node, fn) => { if (!node || typeof node !== 'object') return; fn(node); (node.kids || []).forEach((k) => walk(k, fn)); };
+const collect = (tree, pred) => { const out = []; walk(tree, (n) => { if (pred(n)) out.push(n); }); return out; };
+const theme = { card: '#fff', border: '#eee', accent: '#f00', accentSoft: '#fee', text: '#000' };
+
+// Ngày cố định để test không phụ thuộc ngày chạy.
+const now = new Date(2026, 10, 29, 12); // 29/11/2026
+const key = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+t('Lịch tháng có đủ ngày và có chấm ở ngày có việc', () => {
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({ theme, now, tasks: [{ id: 'a', title: 'Việc', deadline: key(2026, 11, 30) }], activity: {}, onAdd() {}, onToggle() {}, onDelete() {} });
+  const dayBtns = collect(tree, (n) => n.tag === 'button' && typeof n.kids[0] === 'number');
+  assert.equal(dayBtns.length, 30, 'tháng 11 có 30 ngày');
+  const withDot = collect(tree, (n) => n.tag === 'span' && n.props.style && n.props.style.width === 4);
+  assert.equal(withDot.length, 1, 'chỉ ngày 30 có chấm');
+});
+
+t('Hiện việc của ngày đã chọn (mặc định hôm nay) và tick/xóa gọi đúng id', () => {
+  const calls = [];
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({
+    theme, now,
+    tasks: [
+      { id: 'h1', title: 'Hôm nay', deadline: key(2026, 11, 29) },
+      { id: 'h2', title: 'Ngày khác', deadline: key(2026, 11, 30), completed: true },
+    ],
+    activity: {}, onAdd() {}, onToggle: (id) => calls.push(['toggle', id]), onDelete: (id) => calls.push(['delete', id]),
+  });
+  const boxes = collect(tree, (n) => n.tag === 'input' && n.props.type === 'checkbox');
+  assert.equal(boxes.length, 1, 'chỉ hiện việc của hôm nay');
+  boxes[0].props.onChange();
+  const x = collect(tree, (n) => n.tag === 'button' && n.props['aria-label'] === 'Xóa việc')[0];
+  x.props.onClick();
+  assert.deepEqual(calls, [['toggle', 'h1'], ['delete', 'h1']]);
+});
+
+t('Thêm việc: gửi tiêu đề đã cắt khoảng trắng và ngày đang chọn', () => {
+  const added = [];
+  const NotebookPlanner = load([undefined, undefined, '  Ôn 20 từ  ']);
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd: (title, day) => added.push([title, day]), onToggle() {}, onDelete() {} });
+  const form = collect(tree, (n) => n.tag === 'form')[0];
+  form.props.onSubmit({ preventDefault() {} });
+  assert.deepEqual(added, [['Ôn 20 từ', key(2026, 11, 29)]]);
+});
+
+t('Thêm việc rỗng thì không gọi onAdd', () => {
+  const added = [];
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd: () => added.push(1), onToggle() {}, onDelete() {} });
+  collect(tree, (n) => n.tag === 'form')[0].props.onSubmit({ preventDefault() {} });
+  assert.equal(added.length, 0);
+});
+
+t('Bảng tiến độ chỉ có ngày trong tháng hiện tại và không vượt quá hôm nay', () => {
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({
+    theme, now, tasks: [],
+    activity: {
+      [key(2026, 11, 28)]: { xp: 5, cards: 2, mins: 10, notes: 0 },
+      [key(2026, 11, 29)]: { xp: 9, cards: 4, mins: 20, notes: 1 },
+      [key(2026, 11, 30)]: { xp: 1, cards: 1, mins: 1, notes: 0 },
+      [key(2026, 10, 31)]: { xp: 7, cards: 3, mins: 3, notes: 0 },
+    },
+    onAdd() {}, onToggle() {}, onDelete() {},
+  });
+  const dates = collect(tree, (n) => n.tag === 'td' && typeof n.kids[0] === 'string' && /^\d\d\/\d\d\/\d{4}$/.test(n.kids[0])).map((n) => n.kids[0]);
+  assert.deepEqual(dates, ['29/11/2026', '28/11/2026']);
+});
+
+t('app.js dùng NotebookPlanner cho tab notebooks và không còn form tạo trang ở tab này', () => {
+  assert.match(app, /import \{ NotebookPlanner \} from '\.\/notebook-planner\.js';/);
+  assert.match(app, /w==="notebooks"&&React\.createElement\(NotebookPlanner,\{theme:n,tasks:ne,/);
+  assert.equal(app.includes('Quản Lý Sổ Tay'), false);
+});
