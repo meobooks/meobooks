@@ -17,3 +17,10 @@ t('app.js nghe meo:lesson-done và thêm việc "Ôn ngữ pháp: <tên>" cho h�
   assert.ok(app.includes("x.title===text&&x.deadline===k&&!x.completed"));
   assert.ok(app.includes("window.removeEventListener('meo:lesson-done',onLessonDone)"));
 });
+
+t('effect nghe meo:lesson-done khai báo SAU const activeSubj (tránh lỗi TDZ làm trắng trang)', () => {
+  const decl = app.indexOf('const[activeSubj,setActiveSubj]');
+  const eff = app.indexOf("'meo:lesson-done',onLessonDone");
+  assert.ok(decl > 0 && eff > 0);
+  assert.ok(eff > decl, 'effect phải nằm sau khai báo activeSubj');
+});
