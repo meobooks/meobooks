@@ -9,7 +9,7 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 t('jlpt-study.js xuất makeJlptStudy và nhận đủ phụ thuộc', () => {
   const s = read('src/ui/jlpt-study.js');
   assert.ok(s.includes('export function makeJlptStudy(deps)'));
-  assert.ok(s.includes('const { CL_BG, MODES, isMC, buildQ, byNewest, classOf, dayKey, exactOk, lenientOk, mochiConfirm, nbOf, speak, meoFeat } = deps;'));
+  assert.ok(s.includes('const { CL_BG, MODES, isMC, buildQ, byNewest, classOf, cleanT, dayKey, exactOk, front, langOfWord, lenientOk, mochiConfirm, nbOf, speak, meoFeat } = deps;'));
   assert.ok(s.includes('function JlptStudy('));
 });
 
@@ -19,7 +19,7 @@ t('ui/index.js đưa makeJlptStudy vào ui', () => {
 
 t('legacy: JlptStudy tạo từ meoFeat.ui.makeJlptStudy, không còn định nghĩa cũ', () => {
   const legacy = read('public/legacy/index.html');
-  assert.ok(legacy.includes('const JlptStudy=meoFeat.ui.makeJlptStudy({CL_BG,MODES,isMC,buildQ,byNewest,classOf,dayKey,exactOk,lenientOk,mochiConfirm,nbOf,speak,meoFeat});'));
+  assert.ok(legacy.includes('const JlptStudy=meoFeat.ui.makeJlptStudy({CL_BG,MODES,isMC,buildQ,byNewest,classOf,cleanT,dayKey,exactOk,front,langOfWord:(...args)=>langOfWord(...args),lenientOk,mochiConfirm,nbOf,speak,meoFeat});'));
   assert.ok(!legacy.includes('function JlptStudy('));
 });
 

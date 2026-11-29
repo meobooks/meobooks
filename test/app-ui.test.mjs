@@ -8,7 +8,7 @@ const legacy = readFileSync('public/legacy/index.html', 'utf8');
 const idx = readFileSync('src/ui/index.js', 'utf8');
 
 t('src/ui/app.js xuất makeApp và trả về component App', () => {
-  assert.ok(mod.includes('export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, EMPTY_PROFILE, NAV_TO_PATH, lvlInfo, mergeData, navFromHash, norm, useJlpt, cleanT, nbOf, withNb, GamesHub, NAV_GROUPS, UI_STYLES, DEF_COLS, FIXED_COLS, normCols, classOf, JlptVocab, JlptStudy, JlptGame, ReadView, BookViewer, NbEditModal, SHOP_ITEMS, MochiPet, planToday, SmartPlan, N2Roadmap, YtListening, DEFAULT_SUBJECTS, SubjectPicker })'));
+  assert.ok(mod.includes('export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, EMPTY_PROFILE, NAV_TO_PATH, lvlInfo, mergeData, navFromHash, norm, useJlpt, cleanT, nbOf, withNb, GamesHub, NAV_GROUPS, UI_STYLES, DEF_COLS, FIXED_COLS, normCols, classOf, JlptVocab, JlptStudy, JlptGame, ReadView, BookViewer, NbEditModal, SHOP_ITEMS, MochiPet, planToday, SmartPlan, N2Roadmap, YtListening, DEFAULT_SUBJECTS, SubjectPicker, NOTE_TEMPLATES, MochiMascot, dayKey, supabase, createInitialSeed, PAPER_STYLES, loadFont, growOf, THEMES, RANKS, MOCHI_QUOTES, FONT_GROUPS, uiBgStyle, planCfg, ageText, MOCHI_STICKERS })'));
   assert.ok(mod.includes('return function App(){'));
 });
 
