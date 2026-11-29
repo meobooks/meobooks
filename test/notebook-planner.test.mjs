@@ -100,3 +100,25 @@ t('mọi class Tailwind trong NotebookPlanner đều có trong legacy.css (app k
   const missing = [...used].filter((c) => !css.includes('.' + c.replace(/[\/:]/g, (x) => '\\' + x)) && !css.includes('.' + c));
   assert.deepEqual(missing, []);
 });
+
+t('Gợi ý hệ thống chỉ hiện ở hôm nay, có nhãn Gợi ý và không có checkbox', () => {
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, suggestions: ['Ôn 209 từ vựng đến hạn'], onAdd() {}, onToggle() {}, onDelete() {} });
+  const texts = collect(tree, (n) => n.tag === 'span' && n.kids[0] === 'Ôn 209 từ vựng đến hạn');
+  assert.equal(texts.length, 1);
+  assert.equal(collect(tree, (n) => n.tag === 'span' && n.kids[0] === 'Gợi ý').length, 1);
+  assert.equal(collect(tree, (n) => n.tag === 'input' && n.props.type === 'checkbox').length, 0);
+});
+
+t('Gợi ý không hiện khi xem ngày khác (chọn ngày qua state mặc định là hôm nay)', () => {
+  const NotebookPlanner = load([new Date(2026, 10, 1), '2026-11-02']);
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, suggestions: ['Ôn 5 từ'], onAdd() {}, onToggle() {}, onDelete() {} });
+  assert.equal(collect(tree, (n) => n.tag === 'span' && n.kids[0] === 'Ôn 5 từ').length, 0);
+});
+
+t('Tiêu đề thứ tự tuần là lưới 7 cột inline (không phụ thuộc CSS Tailwind)', () => {
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd() {}, onToggle() {}, onDelete() {} });
+  const head = collect(tree, (n) => n.props.style && n.props.style.gridTemplateColumns === 'repeat(7, minmax(0, 1fr))' && n.props.style.display === 'grid');
+  assert.equal(head.length, 2);
+});

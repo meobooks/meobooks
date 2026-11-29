@@ -6,7 +6,7 @@ const WEEK = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const keyOf = (d) => d.toLocaleDateString('sv-SE');
 const fmtKey = (k) => { const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; };
 
-export function NotebookPlanner({ theme: n, tasks = [], activity = {}, onAdd, onToggle, onDelete, now }) {
+export function NotebookPlanner({ theme: n, tasks = [], activity = {}, suggestions = [], onAdd, onToggle, onDelete, now }) {
   const h = React.createElement;
   const base = now ? new Date(now) : new Date();
   const todayK = keyOf(base);
@@ -73,12 +73,17 @@ export function NotebookPlanner({ theme: n, tasks = [], activity = {}, onAdd, on
           h('button', { type: 'button', onClick: () => setCursor(new Date(y, m - 1, 1)), className: 'px-3 py-1 rounded-lg bg-white/80 text-sm font-bold', 'aria-label': 'Tháng trước' }, '‹'),
           h('span', { className: 'text-sm font-extrabold' }, `Tháng ${m + 1} / ${y}`),
           h('button', { type: 'button', onClick: () => setCursor(new Date(y, m + 1, 1)), className: 'px-3 py-1 rounded-lg bg-white/80 text-sm font-bold', 'aria-label': 'Tháng sau' }, '›'))),
-      h('div', { className: 'text-center text-xs font-extrabold opacity-60', style: { gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } }, WEEK.map((w) => h('div', { key: w, className: 'py-1' }, w))),
+      h('div', { className: 'text-center text-xs font-extrabold opacity-60', style: { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } }, WEEK.map((w) => h('div', { key: w, className: 'py-1' }, w))),
       h('div', { className: 'gap-1', style: { display: 'grid', gap: 4, gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } }, cells.map(dayCell))),
 
     h('div', { style: card, className: 'p-6 rounded-3xl border-2 space-y-4' },
       h('p', { className: 'text-sm font-extrabold' }, 'Việc cần làm · ' + selLabel),
-      dayList.length === 0
+      (sel === todayK && suggestions.length > 0) && h('div', null, suggestions.map((text) => h('div', {
+        key: 'g' + text, className: 'flex items-center gap-3 py-2 border-b border-dashed', style: { borderColor: n.border },
+      },
+        h('span', { className: 'flex-1 text-sm font-semibold' }, text),
+        h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, backgroundColor: n.accentSoft } }, 'Gợi ý')))),
+      dayList.length === 0 && !(sel === todayK && suggestions.length > 0)
         ? h('p', { className: 'text-sm opacity-70 py-2' }, 'Chưa có việc nào trong ngày này.')
         : h('div', null, dayList.map(taskRow)),
       h('form', { onSubmit: submit, className: 'flex gap-2' },
