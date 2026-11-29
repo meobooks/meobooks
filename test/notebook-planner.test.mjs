@@ -91,3 +91,11 @@ t('app.js dùng NotebookPlanner cho tab notebooks và không còn form tạo tra
   assert.match(app, /w==="notebooks"&&React\.createElement\(NotebookPlanner,\{theme:n,tasks:ne,/);
   assert.equal(app.includes('Quản Lý Sổ Tay'), false);
 });
+
+t('mọi class Tailwind trong NotebookPlanner đều có trong legacy.css (app không build lại Tailwind)', () => {
+  const css = readFileSync(new URL('../src/styles/legacy.css', import.meta.url), 'utf8');
+  const used = new Set();
+  for (const m of src.matchAll(/className:\s*'([^']+)'/g)) m[1].split(/\s+/).forEach((c) => used.add(c));
+  const missing = [...used].filter((c) => !css.includes('.' + c.replace(/[\/:]/g, (x) => '\\' + x)) && !css.includes('.' + c));
+  assert.deepEqual(missing, []);
+});
