@@ -5,7 +5,7 @@ import { JCard, JLoading } from './shared.js';
 
 export function makeJlptStudy(deps) {
   const { CL_BG, MODES, isMC, buildQ, byNewest, classOf, cleanT, dayKey, exactOk, front, langOfWord, lenientOk, mochiConfirm, nbOf, speak, meoFeat } = deps;
-  return function JlptStudy({jl:o,theme:a,notebooks:nbs=[],nbViews={},onSaveNbViews=()=>{},reviewDone:rdDay="",onReviewDone:setRd=()=>{},stats:vs={},onXp=()=>{}}){
+  return function JlptStudy({jl:o,theme:a,notebooks:nbs=[],nbViews={},onSaveNbViews=()=>{},reviewDone:rdDay="",onReviewDone:setRd=()=>{},stats:vs={},onXp=()=>{},onSyncToNotebook}){
   const E=React.createElement;
   const loadSess=()=>{try{const s=window.meobooksServices.localStore.getSmartSession();return s&&Array.isArray(s.queue)&&s.queue.length?s:null}catch(x){return null}};
   const[sess,setSess]=useState(loadSess),[inS,setInS]=useState(false),[src,setSrc]=useState("due"),[sum,setSum]=useState(null);
@@ -492,7 +492,11 @@ export function makeJlptStudy(deps) {
     const w=editW;if(!w)return;
     const word=w.word.trim(),kanji=w.kanji.trim(),meaning=w.meaning.trim();
     if(!(word||kanji)||!meaning)return o.toast("Cần có từ và nghĩa");
-    await o.updateVocab(w.id,{word:word||kanji,kanji,reading:w.reading.trim(),sino_viet:w.sino_viet.trim(),meaning});
+    const patch={word:word||kanji,kanji,reading:w.reading.trim(),sino_viet:w.sino_viet.trim(),meaning};
+    await o.updateVocab(w.id,patch);
+    /* Đồng bộ sang bảng từ vựng của cuốn sổ chứa từ này (nếu từ đã được phân sổ) */
+    const nb=nbOf(curVocab);
+    if(onSyncToNotebook&&nb&&nbs.some(n=>n.id===nb))onSyncToNotebook(w.id,{...curVocab,...patch,notebookId:nb});
     qCache.current={key:"",N:null};
     setEditW(null);o.toast("Đã sửa từ ✓");
   };
