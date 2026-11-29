@@ -2,7 +2,7 @@
 // cleanT, YTL, ytApi, YT_ERR, ytFallback, askClaude, searchJP, InteractiveSentenceCard vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-export function makeYtListening({ cleanT, YTL, ytApi, YT_ERR, ytFallback, askClaude, searchJP, InteractiveSentenceCard }) {
+export function makeYtListening({ cleanT, dayKey, front, speak, YTL, ytApi, YT_ERR, ytFallback, askClaude, searchJP, InteractiveSentenceCard }) {
   return function YtListening({theme:a,prefs:S,getPrefs,save,onSaveUnifiedVocab,findDup,notebooks=[],nbViews={},onSaveNbViews,onXp,toast}){
   const E=React.createElement;
   const lib=S.ytLib||[],mist=S.ytMistakes||[];

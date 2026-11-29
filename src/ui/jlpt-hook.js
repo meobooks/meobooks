@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function makeUseJlpt(deps) {
-  const { supabase, dayKey, weekKey, jlId, norm, levelOf, addDaysKey, ACH_DEFS, EMPTY_PROFILE, QUEST_DEFS, meoFeat } = deps;
+  const { supabase, dayKey, weekKey, jlId, norm, levelOf, addDaysKey, ACH_DEFS, EMPTY_PROFILE, QUEST_DEFS, sm2, meoFeat } = deps;
   return function useJlpt(o,a,c,onXp,onRes){
   const b=!!(supabase&&o&&o.id!=="preview-user"),[v,A]=useState({ready:!1,vocab:[],srs:{},profile:EMPTY_PROFILE,quests:[],ach:[],log:[],sessions:0}),f=useRef(v);
   f.current=v;

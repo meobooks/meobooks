@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { JCard, JLoading } from './shared.js';
 
 export function makeJlptStudy(deps) {
-  const { CL_BG, MODES, isMC, buildQ, byNewest, classOf, dayKey, exactOk, lenientOk, mochiConfirm, nbOf, speak, meoFeat } = deps;
+  const { CL_BG, MODES, isMC, buildQ, byNewest, classOf, cleanT, dayKey, exactOk, front, langOfWord, lenientOk, mochiConfirm, nbOf, speak, meoFeat } = deps;
   return function JlptStudy({jl:o,theme:a,notebooks:nbs=[],nbViews={},onSaveNbViews=()=>{},reviewDone:rdDay="",onReviewDone:setRd=()=>{},stats:vs={},onXp=()=>{}}){
   const E=React.createElement;
   const loadSess=()=>{try{const s=window.meobooksServices.localStore.getSmartSession();return s&&Array.isArray(s.queue)&&s.queue.length?s:null}catch(x){return null}};

@@ -8,7 +8,7 @@ const legacy = readFileSync('public/legacy/index.html', 'utf8');
 const idx = readFileSync('src/ui/index.js', 'utf8');
 
 t('src/ui/yt-listening.js xuất makeYtListening với đầy đủ dependency', () => {
-  assert.ok(mod.includes('export function makeYtListening({ cleanT, YTL, ytApi, YT_ERR, ytFallback, askClaude, searchJP, InteractiveSentenceCard })'));
+  assert.ok(mod.includes('export function makeYtListening({ cleanT, dayKey, front, speak, YTL, ytApi, YT_ERR, ytFallback, askClaude, searchJP, InteractiveSentenceCard })'));
   assert.ok(mod.includes('return function YtListening({theme:a'));
 });
 
@@ -18,7 +18,7 @@ t('src/ui/index.js gom makeYtListening', () => {
 });
 
 t('legacy dùng makeYtListening thay cho function YtListening cũ', () => {
-  assert.ok(legacy.includes('const YtListening=meoFeat.ui.makeYtListening({cleanT,YTL,ytApi,YT_ERR,ytFallback,askClaude,searchJP,InteractiveSentenceCard});'));
+  assert.ok(legacy.includes('const YtListening=meoFeat.ui.makeYtListening({cleanT,dayKey,front,speak,YTL,ytApi,YT_ERR,ytFallback,askClaude,searchJP,InteractiveSentenceCard});'));
   assert.ok(!legacy.includes('function YtListening('));
 });
 
