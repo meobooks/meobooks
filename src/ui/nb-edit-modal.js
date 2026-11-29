@@ -21,6 +21,6 @@ export function makeNbEditModal({ NB_COLORS, cleanT }) {
         E('div', { className: 'flex flex-wrap gap-2 pt-2' },
           E('button', { onClick: save, style: { backgroundColor: n.accent }, className: 'tap-fx px-4 py-2 rounded-xl text-white text-xs font-bold' }, 'Lưu'),
           E('button', { onClick: onClose, style: { backgroundColor: n.accentSoft }, className: 'tap-fx px-4 py-2 rounded-xl text-xs font-bold' }, 'Hủy'),
-          E('button', { onClick: () => { if (confirm('Xóa sổ "' + cleanT(nb.title) + '"?')) onDelete(); }, className: 'tap-fx ml-auto px-4 py-2 rounded-xl text-xs font-bold text-rose-500' }, 'Xóa sổ'))));
+          E('button', { disabled: !onDelete, title: onDelete ? '' : 'Sổ này không thể xóa', onClick: () => { if (onDelete && confirm('Xóa sổ "' + cleanT(nb.title) + '"?')) onDelete(); }, style: { opacity: onDelete ? 1 : 0.4, cursor: onDelete ? 'pointer' : 'not-allowed' }, className: 'tap-fx ml-auto px-4 py-2 rounded-xl text-xs font-bold text-rose-500' }, onDelete ? 'Xóa sổ' : 'Không thể xóa'))));
   };
 }
