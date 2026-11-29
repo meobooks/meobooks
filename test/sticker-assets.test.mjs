@@ -24,7 +24,7 @@ t('legacy đọc ảnh qua meoFeat.assets và không còn base64 nguyên khối'
 
 t('App.jsx gắn assets lên window.meobooksFeatures', () => {
   assert.ok(app.includes("import * as assets from '../data/sticker-assets.js';"));
-  assert.ok(app.includes('syncPolicy, assets, uiData, helpers, ui };'));
+  assert.ok(app.includes('syncPolicy, assets, uiData, helpers, lookup, ui };'));
 });
 
 t('phần còn lại của chuỗi const trên dòng 29 vẫn nguyên (không mất khai báo)', () => {
