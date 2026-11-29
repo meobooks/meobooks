@@ -59,27 +59,7 @@ const nbDeckPicker=meoFeat.ui.makeNbDeckPicker({cleanT});
 const BanTu=meoFeat.ui.makeBanTu({JLoading,btOf,btProg,btIc,BT_ICONS,cleanT,nbOf,nbDeckPicker,classOf:(...args)=>classOf(...args),front,shuffle});
 
 /* ===================== NỐI TỪ: nối cặp Nhật ↔ Việt từ kho từ vựng ===================== */
-const ntSnd=(()=>{
-  let ctx=null;
-  const beep=(f,d,type,vol,delay)=>{
-    try{
-      if(window.meobooksServices.localStore.getRaw("bt_snd")==="0")return;
-      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==="suspended")ctx.resume();
-      const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
-      o.type=type||"sine";o.frequency.value=f;
-      g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);
-    }catch(e){}
-  };
-  return{
-    tap:()=>beep(560,.06,"triangle",.04),
-    ok:()=>{beep(660,.1,"sine",.06);beep(880,.14,"sine",.06,.09)},
-    bad:()=>{beep(200,.16,"sawtooth",.035);beep(150,.2,"sawtooth",.035,.1)},
-    batch:()=>{beep(660,.1,"sine",.06);beep(880,.1,"sine",.06,.1);beep(1175,.18,"sine",.06,.2)},
-    end:()=>{beep(784,.14,"triangle",.07);beep(988,.14,"triangle",.07,.14);beep(1319,.3,"triangle",.07,.28)}
-  };
-})();
+const ntSnd=meoFeat.sound.ntSnd;
 
 const NoiTu=meoFeat.ui.makeNoiTu({front,cleanT,nbOf,classOf:(...args)=>classOf(...args),nbDeckPicker,ntSnd,shuffle,JLoading,MochiMascot,meoFeat});
 
@@ -149,44 +129,10 @@ const SmartPlan=meoFeat.ui.makeSmartPlan({JCard,planToday,DAYN,idxOf});
 /* ===================== LUYỆN NGHE YOUTUBE ===================== */
 const YTL=meoFeat.youtubeText;
 
-let _ytApiP=null;
-const ytApi=()=>{
-  if(window.YT&&window.YT.Player)return Promise.resolve();
-  if(_ytApiP)return _ytApiP;
-  _ytApiP=new Promise((res,rej)=>{
-    const prev=window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res()};
-    const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";
-    s.onerror=()=>{_ytApiP=null;rej(new Error("Không tải được YouTube Player (đang offline hoặc bị chặn)."))};
-    document.head.appendChild(s);
-  });
-  return _ytApiP;
-};
+const ytApi=meoFeat.ytPlayer.ytApi;
 const YT_ERR=meoFeat.uiData.YT_ERR;
 
-const ytFallback=(host,v,onErr)=>{
-  const f=document.createElement("iframe");
-  f.src="https://www.youtube.com/embed/"+v+"?enablejsapi=1&rel=0&playsinline=1&hl=ja"+(/^https?:$/.test(location.protocol)?"&origin="+encodeURIComponent(location.origin):"");
-  f.style.cssText="width:100%;height:100%;border:0";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.title="YouTube video";f.referrerPolicy="strict-origin-when-cross-origin";
-  let ct=0,iv=null;
-  const post=o=>{try{f.contentWindow.postMessage(JSON.stringify(o),"*")}catch(e){}};
-  const cmd=(func,args)=>post({event:"command",func,args:args||[]});
-  const listen=()=>post({event:"listening",id:1,channel:"widget"});
-  const on=e=>{
-    if(e.source!==f.contentWindow)return;let d=e.data;
-    try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
-    if(d&&d.info&&typeof d.info.currentTime==="number")ct=d.info.currentTime;
-    if(d&&d.event==="onError")onErr(d.info);
-  };
-  window.addEventListener("message",on);
-  f.addEventListener("load",()=>{let n=0;listen();iv=setInterval(()=>{listen();if(++n>5){clearInterval(iv);iv=null}},800)});
-  host.appendChild(f);
-  return{iframe:f,ctl:{
-    seekTo:t=>{ct=t;cmd("seekTo",[t,true])},playVideo:()=>cmd("playVideo"),pauseVideo:()=>cmd("pauseVideo"),
-    getCurrentTime:()=>ct,setPlaybackRate:r=>cmd("setPlaybackRate",[r]),
-    destroy:()=>{window.removeEventListener("message",on);if(iv)clearInterval(iv)}
-  }};
-};
+const ytFallback=meoFeat.ytPlayer.ytFallback;
 
 /* Component hiển thị câu tiếng Nhật tách token tương tác + Furigana <ruby>/<rt> + Đồng bộ Theme (Chỉ nổi bật cả dòng khi video phát tới) */
 const InteractiveSentenceCard=meoFeat.ui.InteractiveSentenceCard;
