@@ -6,13 +6,14 @@ const WEEK = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const keyOf = (d) => d.toLocaleDateString('sv-SE');
 const fmtKey = (k) => { const [y, m, d] = k.split('-'); return `${d}/${m}/${y}`; };
 
-export function NotebookPlanner({ theme: n, tasks = [], activity = {}, suggestions = [], onAdd, onToggle, onDelete, now }) {
+export function NotebookPlanner({ theme: n, tasks = [], activity = {}, suggestions = [], routines = [], dailyDone = {}, onAddRoutine, onToggleRoutine, onDeleteRoutine, onAdd, onToggle, onDelete, now }) {
   const h = React.createElement;
   const base = now ? new Date(now) : new Date();
   const todayK = keyOf(base);
   const [cursor, setCursor] = useState(() => new Date(base.getFullYear(), base.getMonth(), 1));
   const [sel, setSel] = useState(todayK);
   const [title, setTitle] = useState('');
+  const [routineTitle, setRoutineTitle] = useState('');
 
   const y = cursor.getFullYear();
   const m = cursor.getMonth();
@@ -43,6 +44,22 @@ export function NotebookPlanner({ theme: n, tasks = [], activity = {}, suggestio
     onAdd(v, sel);
     setTitle('');
   };
+
+  const submitRoutine = (e) => {
+    e.preventDefault();
+    const v = routineTitle.trim();
+    if (!v) return;
+    onAddRoutine(v);
+    setRoutineTitle('');
+  };
+
+  const doneOn = dailyDone[sel] || {};
+  const routineRow = (r) => h('div', {
+    key: 'r' + r.id, className: 'flex items-center gap-3 py-2 border-b border-dashed', style: { borderColor: n.border },
+  },
+    h('input', { type: 'checkbox', checked: !!doneOn[r.id], onChange: () => onToggleRoutine(r.id, sel), style: { accentColor: n.accent, width: 18, height: 18 } }),
+    h('span', { className: 'flex-1 text-sm font-semibold', style: { textDecoration: doneOn[r.id] ? 'line-through' : 'none', opacity: doneOn[r.id] ? 0.5 : 1 } }, r.title),
+    h('button', { type: 'button', onClick: () => onDeleteRoutine(r.id), 'aria-label': 'Xóa thói quen', style: { color: '#e11d48', fontWeight: 700, padding: '0 8px' } }, '×'));
 
   const dayCell = (d, i) => {
     if (!d) return h('div', { key: 'e' + i });
@@ -78,6 +95,14 @@ export function NotebookPlanner({ theme: n, tasks = [], activity = {}, suggestio
 
     h('div', { style: card, className: 'p-6 rounded-3xl border-2 space-y-4' },
       h('p', { className: 'text-sm font-extrabold' }, 'Việc cần làm · ' + selLabel),
+      h('div', { className: 'space-y-2' },
+        h('p', { style: { fontSize: 13, fontWeight: 800, opacity: 0.8 } }, 'Thói quen hằng ngày'),
+        routines.length === 0
+          ? h('p', { className: 'text-sm opacity-70 py-1' }, 'Chưa có thói quen nào. Thêm bên dưới, ví dụ: Ôn 100 từ vựng.')
+          : h('div', null, routines.map(routineRow)),
+        h('form', { onSubmit: submitRoutine, style: { display: 'flex', gap: 8 } },
+          h('input', { value: routineTitle, onChange: (e) => setRoutineTitle(e.target.value), placeholder: 'Thêm thói quen mỗi ngày...', className: 'flex-1 px-3 py-2 rounded-xl border text-sm', style: { borderColor: n.border } }),
+          h('button', { type: 'submit', style: { backgroundColor: n.accent, color: '#fff', borderRadius: 12, padding: '8px 14px', fontSize: 12, fontWeight: 700 } }, 'Thêm thói quen'))),
       (sel === todayK && suggestions.length > 0) && h('div', null, suggestions.map((text) => h('div', {
         key: 'g' + text, className: 'flex items-center gap-3 py-2 border-b border-dashed', style: { borderColor: n.border },
       },

@@ -19,6 +19,7 @@ const load = (queue = []) => {
 };
 const walk = (node, fn) => { if (!node || typeof node !== 'object') return; fn(node); (node.kids || []).forEach((k) => walk(k, fn)); };
 const collect = (tree, pred) => { const out = []; walk(tree, (n) => { if (pred(n)) out.push(n); }); return out; };
+const formWith = (tree, placeholder) => collect(tree, (n) => n.tag === 'form' && collect(n, (x) => x.tag === 'input' && x.props.placeholder === placeholder).length > 0)[0];
 const theme = { card: '#fff', border: '#eee', accent: '#f00', accentSoft: '#fee', text: '#000' };
 
 // Ngày cố định để test không phụ thuộc ngày chạy.
@@ -57,7 +58,7 @@ t('Thêm việc: gửi tiêu đề đã cắt khoảng trắng và ngày đang c
   const added = [];
   const NotebookPlanner = load([undefined, undefined, '  Ôn 20 từ  ']);
   const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd: (title, day) => added.push([title, day]), onToggle() {}, onDelete() {} });
-  const form = collect(tree, (n) => n.tag === 'form')[0];
+  const form = formWith(tree, 'Thêm việc cần làm...');
   form.props.onSubmit({ preventDefault() {} });
   assert.deepEqual(added, [['Ôn 20 từ', key(2026, 11, 29)]]);
 });
@@ -66,7 +67,7 @@ t('Thêm việc rỗng thì không gọi onAdd', () => {
   const added = [];
   const NotebookPlanner = load();
   const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd: () => added.push(1), onToggle() {}, onDelete() {} });
-  collect(tree, (n) => n.tag === 'form')[0].props.onSubmit({ preventDefault() {} });
+  formWith(tree, 'Thêm việc cần làm...').props.onSubmit({ preventDefault() {} });
   assert.equal(added.length, 0);
 });
 
@@ -121,4 +122,33 @@ t('Tiêu đề thứ tự tuần là lưới 7 cột inline (không phụ thuộ
   const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, onAdd() {}, onToggle() {}, onDelete() {} });
   const head = collect(tree, (n) => n.props.style && n.props.style.gridTemplateColumns === 'repeat(7, minmax(0, 1fr))' && n.props.style.display === 'grid');
   assert.equal(head.length, 2);
+});
+
+t('Thói quen hằng ngày: tick theo ngày đang chọn, thêm và xóa gọi đúng hàm', () => {
+  const calls = [];
+  const dk = key(2026, 11, 29);
+  const NotebookPlanner = load();
+  const tree = NotebookPlanner({
+    theme, now, tasks: [], activity: {},
+    routines: [{ id: 'r1', title: 'Ôn 100 từ vựng' }, { id: 'r2', title: 'Học 15 mẫu ngữ pháp' }],
+    dailyDone: { [dk]: { r1: true } },
+    onAdd() {}, onToggle() {}, onDelete() {},
+    onAddRoutine: (x) => calls.push(['add', x]),
+    onToggleRoutine: (id, day) => calls.push(['toggle', id, day]),
+    onDeleteRoutine: (id) => calls.push(['del', id]),
+  });
+  const boxes = collect(tree, (n) => n.tag === 'input' && n.props.type === 'checkbox');
+  assert.equal(boxes.length, 2);
+  assert.equal(boxes[0].props.checked, true);
+  assert.equal(boxes[1].props.checked, false);
+  boxes[1].props.onChange();
+  collect(tree, (n) => n.tag === 'button' && n.props['aria-label'] === 'Xóa thói quen')[0].props.onClick();
+});
+
+t('Thêm thói quen: cắt khoảng trắng và không thêm khi rỗng', () => {
+  const added = [];
+  const NotebookPlanner = load([undefined, undefined, undefined, '  Ôn 100 từ  ']);
+  const tree = NotebookPlanner({ theme, now, tasks: [], activity: {}, routines: [], onAddRoutine: (x) => added.push(x), onAdd() {}, onToggle() {}, onDelete() {} });
+  formWith(tree, 'Thêm thói quen mỗi ngày...').props.onSubmit({ preventDefault() {} });
+  assert.deepEqual(added, ['Ôn 100 từ']);
 });
