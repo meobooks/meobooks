@@ -1,4 +1,4 @@
-import { ROUTE_TO_NAV } from '../data/ui-data.js';
+import { ROUTE_TO_NAV, DEF_COLS, FIXED_COLS } from '../data/ui-data.js';
 import { dayKey } from './srs.js';
 // Hàm tiện ích thuần dùng chung (làm sạch chuỗi, lấy mặt chữ của từ, xáo trộn, kiểm tra chế độ trắc nghiệm), chuyển từ public/legacy/index.html.
 // Không đụng tới DOM hay dữ liệu app. App gốc nhận qua window.meobooksFeatures.helpers.
@@ -13,3 +13,14 @@ export const fmtTime=o=>String(Math.floor(o/60)).padStart(2,"0")+":"+String(o%60
 export const navFromHash=()=>ROUTE_TO_NAV[(location.hash.replace(/^#\/?/,"")||"dashboard").split("/")[0]]||"home";
 export const jlId=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():"id"+Date.now()+Math.random().toString(16).slice(2);
 export const weekKey=()=>{const o=new Date;return o.setDate(o.getDate()-(o.getDay()+6)%7),dayKey(o)};
+export const uiBgStyle=(t,u)=>{
+  u=u||"anime";
+  if(u==="manga")return{backgroundImage:`radial-gradient(${t.border} 1.1px,transparent 1.3px)`,backgroundSize:"14px 14px"};
+  if(u==="square")return{};
+  return{
+    backgroundImage:`radial-gradient(circle at 6% 4%,${t.accentSoft} 0,transparent 36%),radial-gradient(circle at 96% 94%,${t.sidebar} 0,transparent 40%)`+(u==="anime"?`,radial-gradient(${t.border} 1px,transparent 1.2px)`:""),
+    backgroundSize:u==="anime"?"auto,auto,26px 26px":"auto",
+    backgroundAttachment:"fixed"
+  };
+};
+export const normCols=l=>{const a=(l&&l.length?l:DEF_COLS).map(c=>FIXED_COLS[c.id]?{...c,label:FIXED_COLS[c.id]}:c);Object.keys(FIXED_COLS).forEach(id=>{if(!a.some(c=>c.id===id))a.push({id,label:FIXED_COLS[id]})});return a};
