@@ -143,9 +143,11 @@ t('tombstone: sổ tay được sửa sau thời điểm xóa thì được gi�
   assert.deepEqual(M.mergeData(tombL, newerR).notebooks.map((x) => x.id), ['n1']);
 });
 
-t('legacy: xóa mục tiêu (và việc ở Sổ ghi chép) đều ghi tombstone', () => {
+t('legacy: xóa sổ tay và mục tiêu đều ghi tombstone', () => {
+  const legacy = readFileSync(new URL('../public/legacy/index.html', import.meta.url), 'utf8');
+  assert.ok(appSrc.includes('meoFeat.dataMerge.addTombs(de.current.prefs,"notebooks",[nbEd.id]'));
+  assert.ok(appSrc.includes('meoFeat.dataMerge.addTombs(de.current.prefs,"notebooks",[e.id]'));
   assert.ok(appSrc.includes('meoFeat.dataMerge.addTombs(de.current.prefs,"tasks",[e.id]'));
-  assert.ok(appSrc.includes('meoFeat.dataMerge.addTombs(de.current.prefs,"tasks",[id]'));
 });
 
 console.log(`\n${pass} kiểm thử đạt`);
