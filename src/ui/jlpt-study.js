@@ -10,6 +10,7 @@ export function makeJlptStudy(deps) {
   const loadSess=()=>{try{const s=window.meobooksServices.localStore.getSmartSession();return s&&Array.isArray(s.queue)&&s.queue.length?s:null}catch(x){return null}};
   const[sess,setSess]=useState(loadSess),[inS,setInS]=useState(false),[src,setSrc]=useState("due"),[sum,setSum]=useState(null);
   const[openNb,setOpenNb]=useState({}),[viewForm,setViewForm]=useState(null),[fcViewer,setFcViewer]=useState(null);
+  const[editW,setEditW]=useState(null);
   const kref=useRef({on:false}),inpRef=useRef(null),qCache=useRef({key:"",N:null}),[,setTick]=useState(0);
 
   /* Nghỉ ngắn (REST_MS) sau mỗi câu trả lời, không hiển thị trên giao diện */
@@ -89,7 +90,14 @@ export function makeJlptStudy(deps) {
 
   const makeInitialQueue=(words,maxCount=12)=>meoFeat.smartSession.makeInitialQueue(words,{vs,srs:o.srs},maxCount);
 
-  const guard=()=>{if(sess)o.toast("Đã thay buổi học dở bằng buổi mới");return true};
+  /* Đang có buổi học dở: nếu bấm đúng bài đó thì TIẾP TỤC từ chỗ dừng (không học lại từ đầu);
+     nếu bấm bài khác thì hỏi xác nhận trước khi thay thế buổi dở. */
+  const sameSess=(s,kind,title,viewRef)=>!!s&&s.kind===kind&&s.title===title&&JSON.stringify(s.viewRef||null)===JSON.stringify(viewRef||null);
+  const guard=async(kind,title,viewRef)=>{
+    if(!sess)return true;
+    if(sameSess(sess,kind,title,viewRef)){setSum(null);setInS(true);o.toast("Tiếp tục buổi học dở từ chỗ dừng ▶");return false}
+    if(!(await mochiConfirm(`Đang có buổi học dở "${sess.title}". Bắt đầu buổi mới sẽ thay thế buổi đó. Tiếp tục?`)))return false;
+    o.toast("Đã thay buổi học dở bằng buổi mới");return true};
 
   const shuffleArr=meoFeat.smartSession.shuffleArr;
 
@@ -97,8 +105,8 @@ export function makeJlptStudy(deps) {
      nhưng với từng từ vẫn giữ đúng thứ tự bước (chọn đáp án trước, điền sau). */
   const buildPlan=meoFeat.smartSession.buildPlan;
 
-  const startSmartSession=(title,words,kind="smart",maxCount=12,shuffle=false,mixSize=0,viewRef=null)=>{
-    if(!guard())return;
+  const startSmartSession=async(title,words,kind="smart",maxCount=12,shuffle=false,mixSize=0,viewRef=null)=>{
+    if(!(await guard(kind,title,viewRef)))return;
     if(!words.length)return o.toast("Không có từ vựng nào để học!");
     const sess0=meoFeat.studySession.buildSmartSession({kind,title,viewRef,words,maxCount,shuffle,mixSize,ctx:{vs,srs:o.srs}});
     setSum(null);
@@ -114,8 +122,8 @@ export function makeJlptStudy(deps) {
 
   /* Chế độ LƯỚT: mỗi nhóm 5 từ liên tiếp, chỉ chọn đáp án Nhật→Việt & Việt→Nhật (các câu xáo lẫn nhau),
      xong nhóm nào tự chuyển sang 5 từ kế tiếp trong view/sổ đang học. */
-  const startSkim=(title,words,viewRef=null)=>{
-    if(!guard())return;
+  const startSkim=async(title,words,viewRef=null)=>{
+    if(!(await guard("skim",title,viewRef)))return;
     if(!words.length)return o.toast("Không có từ vựng nào để lướt!");
     const sess0=meoFeat.studySession.buildSkimSession({title,words,viewRef});
     setSum(null);
@@ -468,7 +476,7 @@ export function makeJlptStudy(deps) {
   const wrong=V&&(mc?sess.picked!==N.correct:sess.checked===false);
 
   const pick=c=>{if(!V)handleStepAnswer(c===N.correct,c,N)};
-  kref.current={on:true,V,stamp:sess.answeredAt,opts:mc?N.options:null,pick,next:()=>advanceStep()};
+  kref.current={on:!editW,V,stamp:sess.answeredAt,opts:mc?N.options:null,pick,next:()=>advanceStep()};
 
   const resting=V&&restLeft(sess)>0;
   const NextBtn=()=>E("button",{onClick:advanceStep,disabled:resting,style:{backgroundColor:a.accent},className:"tap-fx w-full py-2.5 rounded-xl text-white text-sm font-bold mt-3"},"Tiếp tục → (Enter)");
@@ -476,6 +484,27 @@ export function makeJlptStudy(deps) {
     E("div",{className:"font-extrabold"},"⚠️ Bạn đã trả lời sai câu này — Từ này sẽ quay lại học từ đầu sau khi hết vòng!"),
     (N.hint||[]).map((h,i)=>E("div",{key:i},h)),
     E("button",{onClick:()=>speak(front(N.v),langOfWord(N.v,nbs)),className:"tap-fx mt-1 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-bold",style:{color:"#4A3F5C"}},"Nghe phát âm"));
+
+  /* Sửa nhanh từ đang học (khi phát hiện ghi sai): lưu thẳng vào kho từ, thẻ hiện tại tự cập nhật */
+  const openEdit=()=>setEditW({id:curVocab.id,word:curVocab.word||"",kanji:curVocab.kanji||"",reading:curVocab.reading||"",sino_viet:curVocab.sino_viet||"",meaning:curVocab.meaning||""});
+  const saveEdit=async ev=>{
+    if(ev)ev.preventDefault();
+    const w=editW;if(!w)return;
+    const word=w.word.trim(),kanji=w.kanji.trim(),meaning=w.meaning.trim();
+    if(!(word||kanji)||!meaning)return o.toast("Cần có từ và nghĩa");
+    await o.updateVocab(w.id,{word:word||kanji,kanji,reading:w.reading.trim(),sino_viet:w.sino_viet.trim(),meaning});
+    qCache.current={key:"",N:null};
+    setEditW(null);o.toast("Đã sửa từ ✓");
+  };
+  const editField=(k,label)=>E("label",{className:"block text-left text-xs font-bold space-y-1"},label,
+    E("input",{value:editW[k],onChange:ev=>setEditW(x=>({...x,[k]:ev.target.value})),className:"w-full px-3 py-2 rounded-xl border text-sm",style:M}));
+  const editModal=editW&&E("div",{style:{position:"fixed",inset:0,zIndex:60,backgroundColor:"rgba(0,0,0,.4)",display:"flex",alignItems:"center",justifyContent:"center",padding:16},onMouseDown:ev=>{if(ev.target===ev.currentTarget)setEditW(null)}},
+    E("form",{onSubmit:saveEdit,style:{backgroundColor:a.card,color:a.text,border:"1px solid "+a.border,borderRadius:22,padding:20,width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto"},className:"space-y-3"},
+      E("h3",{className:"text-base font-extrabold"},"Sửa từ vựng"),
+      editField("word","Từ (kana/chữ)"),editField("kanji","Kanji / chữ Hán (nếu có)"),editField("reading","Cách đọc"),editField("sino_viet","Hán Việt"),editField("meaning","Nghĩa"),
+      E("div",{className:"flex gap-2 pt-1"},
+        E("button",{type:"submit",style:{backgroundColor:a.accent},className:"tap-fx flex-1 py-2.5 rounded-xl text-white text-sm font-bold"},"Lưu"),
+        E("button",{type:"button",onClick:()=>setEditW(null),style:{backgroundColor:a.accentSoft,color:a.text},className:"tap-fx px-4 py-2.5 rounded-xl text-sm font-bold"},"Hủy"))));
 
   const stepDots=curItem.steps.map((stId,idx)=>{
     const done=idx<curItem.si,active=idx===curItem.si;
@@ -492,7 +521,8 @@ export function makeJlptStudy(deps) {
       E("div",{className:"ml-auto flex gap-1.5"},
         E("button",{onClick:pause,style:{backgroundColor:a.accentSoft,color:a.text},className:"tap-fx px-3 py-1.5 rounded-xl"},"Tạm dừng"),
         E("button",{onClick:endAll,style:{backgroundColor:a.accentSoft,color:a.text},className:"tap-fx px-3 py-1.5 rounded-xl"},"Kết thúc"))),
-    E(JCard,{theme:a,className:"text-center space-y-3 py-7"},
+    E(JCard,{theme:a,className:"relative text-center space-y-3 py-7"},
+      E("button",{type:"button",title:"Sửa từ này",onClick:openEdit,style:{position:"absolute",top:10,right:10,backgroundColor:a.accentSoft,color:a.text},className:"tap-fx px-2.5 py-1 rounded-lg text-[11px] font-extrabold"},"✎ Sửa"),
       E("div",{className:"flex items-center justify-center gap-1.5"},
         E("span",{className:"text-[11px] font-extrabold px-2.5 py-0.5 rounded-full",style:{backgroundColor:curItem.stage==="reinforce"?"#DBEAFE":a.accentSoft,color:curItem.stage==="reinforce"?"#1E40AF":a.text}},
           curItem.stage==="skim"?(curItem.attempt>1?"Lướt lại lần "+curItem.attempt:"Lướt nhanh"):curItem.stage==="reinforce"?"Củng cố nhanh (Lần 2 đã điền đúng)":curItem.attempt>1?`Học lại lần ${curItem.attempt}`:"Học mới 5 bước"),
@@ -522,6 +552,7 @@ export function makeJlptStudy(deps) {
               sess.checked?"✓ Chính xác!"+(exactOk(sess.typed,N.accepts)?"":" Đáp án đầy đủ: "+N.correct):"✗ Đáp án: "+N.correct),
             NextBtn())
           :E("button",{type:"submit",style:{backgroundColor:a.accent},className:"tap-fx w-full py-2.5 rounded-xl text-white text-sm font-bold"},"Kiểm tra (Enter)")),
-      hintBox));
+      hintBox),
+    editModal);
 };
 }

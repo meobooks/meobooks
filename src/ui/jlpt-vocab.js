@@ -16,6 +16,7 @@ export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG,
     const nbTitleById=id=>{const x=nbs.find(n=>n.id===id);return x?cleanT(x.title):"Chưa phân sổ"};
     const groups=[...nbs.filter(n=>!SYSTEM_NB_TITLES.includes(n.title)).map(n=>({id:n.id,title:n.title,color:n.color})),{id:"_",title:"Chưa phân sổ",color:a.accentSoft}];
     const inG=(v,g)=>g.id==="_"?!known.has(nbOf(v)):nbOf(v)===g.id;
+    const unCount=o.vocab.filter(v=>!known.has(nbOf(v))).length;
     const filtering=!!q||st!=="all"||fav||cl!=="all";
     const counts=meoFeat.vocabList.statusCounts(o.vocab);
     const N={borderColor:a.border,backgroundColor:a.card,color:a.text};
@@ -120,14 +121,17 @@ export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG,
         E("div",{className:"flex gap-2"},
           E("button",{onClick:()=>importBulk(false),style:{backgroundColor:a.accent},className:"px-5 py-2 rounded-xl text-white text-xs font-bold"},"Thêm từ mới (bỏ qua trùng)"),
           E("button",{onClick:()=>setBulk(null),style:{backgroundColor:a.accentSoft},className:"px-4 py-2 rounded-xl text-xs font-bold"},"Đóng"))),
-      groups.map(g=>{
+      unCount>0&&E("div",{className:"p-3 rounded-2xl border text-xs font-bold flex flex-wrap items-center gap-2",style:{backgroundColor:"#FFF7DD",borderColor:"#F2D27A",color:"#5E503F"}},
+        E("span",{className:"flex-1"},"⚠️ Có ",unCount," từ chưa phân sổ (từ chưa gán vào cuốn sổ nào, hoặc sổ cũ đã bị xóa). Mở nhóm \"Chưa phân sổ\" để sửa, chuyển vào sổ hoặc xóa."),
+        E("button",{onClick:()=>{setOpen({...open,_:true});setTimeout(()=>{const el=document.getElementById("nb-group-_");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"start"})},50)},style:{backgroundColor:a.accent},className:"tap-fx px-3 py-1.5 rounded-xl text-white text-xs font-bold"},"Xem từ chưa phân sổ")),
+      [...groups].sort((x,y)=>(x.id==="_"?0:1)-(y.id==="_"?0:1)).map(g=>{
         const items=P.filter(v=>inG(v,g));
         const total=o.vocab.filter(v=>inG(v,g)).length;
         if(g.id==="_"&&!total)return null;
         if(filtering&&!items.length)return null;
-        const k=g.id,isOpen=filtering?true:!!open[k],shown=lim[k]||40;
-        return E("div",{key:k,className:"space-y-3"},
-          E("button",{onClick:()=>setOpen({...open,[k]:!open[k]}),className:"tap-fx w-full flex items-center gap-3 px-5 py-4 rounded-3xl border text-left",style:{backgroundColor:g.color||a.accentSoft,borderColor:a.border,color:"#4A3F5C"}},
+        const k=g.id,isOpen=filtering?true:(k==="_"&&open[k]===undefined?true:!!open[k]),shown=lim[k]||40;
+        return E("div",{key:k,id:"nb-group-"+k,className:"space-y-3"},
+          E("button",{onClick:()=>setOpen({...open,[k]:!isOpen}),className:"tap-fx w-full flex items-center gap-3 px-5 py-4 rounded-3xl border text-left",style:{backgroundColor:g.color||a.accentSoft,borderColor:a.border,color:"#4A3F5C"}},
             E("span",{className:"flex-1 font-extrabold text-base truncate"},cleanT(g.title)),
             E("span",{className:"text-xs font-bold opacity-70"},filtering?items.length+"/"+total:total," từ"),
             E("span",{className:"text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/70"},isOpen?"Thu gọn":"Mở ra")),
