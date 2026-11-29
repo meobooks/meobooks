@@ -1,4 +1,4 @@
-// Kiểm thử: "Sổ ghi chép" và "Learning Journal" không thể xóa.
+// Kiểm thử: "Sổ ghi chép" và "Learning Journal" không đổi tên và không thể xóa.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -6,12 +6,14 @@ const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { c
 const modal = readFileSync(new URL('../src/ui/nb-edit-modal.js', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../src/ui/app.js', import.meta.url), 'utf8');
 
-t('Modal: nút Xóa bị khóa khi không có onDelete và không gọi xóa', () => {
-  assert.ok(modal.includes("disabled: !onDelete"));
-  assert.ok(modal.includes("if (onDelete && confirm("));
-  assert.ok(modal.includes("'Không thể xóa'"));
+t('Modal: hai sổ hệ thống khóa ô tên và không hiện nút Xóa sổ', () => {
+  assert.ok(modal.includes("const locked = ['Sổ ghi chép', 'Learning Journal'].includes(nb.title);"));
+  assert.ok(modal.includes('disabled: locked'));
+  assert.ok(modal.includes("(locked || !onDelete) ? null : E('button'"));
+  assert.equal(modal.includes('Không thể xóa'), false, 'không còn nút "Không thể xóa"');
 });
 
-t('app.js: hai sổ được bảo vệ không nhận hàm xóa', () => {
+t('app.js: hai sổ hệ thống không nhận hàm xóa và giữ nguyên tên khi lưu', () => {
   assert.ok(app.includes('onDelete:["Sổ ghi chép","Learning Journal"].includes(nbEd.title)?undefined:()=>{'));
+  assert.ok(app.includes('...(["Sổ ghi chép","Learning Journal"].includes(r.title)?{title:r.title}:{})'));
 });
