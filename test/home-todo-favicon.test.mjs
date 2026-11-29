@@ -65,7 +65,7 @@ t('Mục đã tick: aria-checked true, nền đặc và gạch ngang chữ', () 
 });
 
 t('app.js nối tasks và onToggle vào TodayPlan, lưu lại qua W', () => {
-  const m = app.match(/React\.createElement\(TodayPlan,\{theme:n,tasks:ne,onToggle:[\s\S]*?\}\)\)/);
+  const m = app.match(/React\.createElement\(TodayPlan,\{theme:n,tasks:ne,[\s\S]*?onToggle:[\s\S]*?\}\}\)/);
   assert.ok(m, 'thiếu lời gọi TodayPlan với tasks:ne và onToggle');
   assert.match(m[0], /completed:!s\.completed/);
   assert.match(m[0], /W\(\{tasks:t\}\)/);
@@ -100,4 +100,16 @@ t('index.html và public/legacy/index.html có thẻ link rel=icon', () => {
   const legacy = read('public/legacy/index.html');
   assert.match(legacy, /<link rel="icon" href="\.\.\/favicon\.ico"/);
   assert.match(legacy, /<link rel="apple-touch-icon" sizes="180x180" href="\.\.\/apple-touch-icon\.png">/);
+});
+
+t('Thói quen hôm nay hiện như mục todo, tick gọi onToggleRoutine với ngày hôm nay', () => {
+  const TodayPlan = loadTodayPlan();
+  const calls = [];
+  const tree = TodayPlan({ theme, tasks: [], routines: [{ id: 'r1', title: 'Ôn 100 từ vựng' }], dailyDone: {}, onToggle() {}, onToggleRoutine: (id, day) => calls.push([id, day]) });
+  const boxes = findBoxes(tree);
+  assert.equal(boxes.length, 1);
+  assert.equal(boxes[0].props['aria-checked'], false);
+  boxes[0].props.onClick();
+  assert.deepEqual(calls, [['r1', todayKey]]);
+  assert.equal(JSON.stringify(tree).includes('Thói quen'), false, 'không được ghi nhãn thói quen');
 });
