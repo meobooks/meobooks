@@ -3,7 +3,7 @@
 import React from 'react';
 
 export function makeReadView({ cleanT, PageRead }) {
-  return function ReadView({ page: k, theme: n, defFont, notebooks, onBack, onEdit, onBook, onFav, onSyncVocab }) {
+  return function ReadView({ page: k, theme: n, defFont, notebooks, onBack, onEdit, onBook, onFav, onSyncVocab, onSendStar }) {
     const E = React.createElement;
     const nb = notebooks.find((x) => x.id === k.notebookId);
     const b = (label, fn, st, cls) => E('button', { onClick: fn, style: st || { backgroundColor: n.accentSoft }, className: 'tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold ' + (cls || '') }, label);
@@ -17,6 +17,6 @@ export function makeReadView({ cleanT, PageRead }) {
           b('PDF', () => window.print()),
           b(k.favorite ? '★ Yêu thích' : '☆ Yêu thích', onFav),
           b('Sửa trang', onEdit, { backgroundColor: n.accent }, 'text-white'))),
-      E(PageRead, { page: k, defFont, onSyncVocab: k.type === 'vocabulary' ? onSyncVocab : null }));
+      E(PageRead, { page: k, defFont, onSyncVocab: k.type === 'vocabulary' ? onSyncVocab : null, onSendStar: k.type === 'vocabulary' ? onSendStar : null }));
   };
 }
