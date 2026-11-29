@@ -18,5 +18,5 @@ t('legacy đọc từng hằng số qua meoFeat.uiData, không còn giá trị n
 t('Supabase config và phần có logic (ACCPOS) không bị chuyển', () => {
   assert.ok(legacy.includes('SUPABASE_URL="https://'));
   assert.ok(!data.includes('SUPABASE_URL'));
-  assert.ok(legacy.includes(',ACCPOS='));
+  assert.ok(readFileSync('src/ui/mochi-mascot.js', 'utf8').includes('ACCPOS='));
 });
