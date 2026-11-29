@@ -2,24 +2,29 @@
 // Chuyển nguyên từ file mẫu (index.html), chỉ thêm readJSON cục bộ và export.
 import React from 'react';
 
-// Lịch trình hôm nay: các mục trong tab Mục tiêu có hạn là hôm nay.
-// Tick để đánh dấu xong; trạng thái nằm trong `tasks` của app nên được lưu và đồng bộ như các mục khác.
-export function TodayPlan({theme:n, tasks=[], onToggle}){
+// Lịch trình hôm nay: thói quen hằng ngày và các mục trong tab Mục tiêu có hạn là hôm nay.
+// Thói quen hiện như mục todo thường; tick lưu theo ngày trong prefs.dailyDone.
+export function TodayPlan({theme:n, tasks=[], onToggle, routines=[], dailyDone={}, onToggleRoutine}){
   const h=React.createElement;
   const k=new Date().toLocaleDateString("sv-SE");
   const today=tasks.filter(t=>t.deadline===k);
-  const toggle=id=>{ if(onToggle) onToggle(id); };
+  const doneToday=dailyDone[k]||{};
+  const row=(key,title,done,onClick)=>h("div",{key,role:"checkbox","aria-checked":!!done,tabIndex:0,
+      onClick,
+      onKeyDown:e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); onClick(); } },
+      className:"flex items-center gap-3 py-2.5 text-sm font-bold cursor-pointer select-none",
+      style:{borderBottom:"1px dashed "+n.border}},
+      h("span",{style:{width:16,height:16,borderRadius:5,border:"2px solid "+n.accent,background:done?n.accent:"transparent",display:"inline-block",flex:"none"}}),
+      h("span",{style:{textDecoration:done?"line-through":"none",opacity:done?.5:1}},title));
+  const items=[
+    ...routines.map(r=>row("r"+r.id,r.title,!!doneToday[r.id],()=>{ if(onToggleRoutine) onToggleRoutine(r.id,k); })),
+    ...today.map(t=>row("t"+t.id,t.title,t.completed,()=>{ if(onToggle) onToggle(t.id); })),
+  ];
   return h("div",{style:{backgroundColor:n.card,borderColor:n.border},className:"p-5 rounded-3xl border"},
     h("h3",{className:"font-extrabold text-base mb-2"},"🗓️ Lịch trình hôm nay"),
-    today.length===0
+    items.length===0
       ?h("p",{className:"text-sm opacity-70 py-2"},"Hôm nay chưa có lịch. Hệ thống sẽ nhắc bạn trong Sổ ghi chép.")
-      :today.map(t=>h("div",{key:t.id,role:"checkbox","aria-checked":!!t.completed,tabIndex:0,
-          onClick:()=>toggle(t.id),
-          onKeyDown:e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(t.id); } },
-          className:"flex items-center gap-3 py-2.5 text-sm font-bold cursor-pointer select-none",
-          style:{borderBottom:"1px dashed "+n.border}},
-          h("span",{style:{width:16,height:16,borderRadius:5,border:"2px solid "+n.accent,background:t.completed?n.accent:"transparent",display:"inline-block",flex:"none"}}),
-          h("span",{style:{textDecoration:t.completed?"line-through":"none",opacity:t.completed?.5:1}},t.title))));
+      :items);
 }
 
 export function TodaySystem({theme:n,Q}){
