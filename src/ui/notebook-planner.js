@@ -73,11 +73,11 @@ export function NotebookPlanner({ theme: n, tasks = [], activity = {}, onAdd, on
           h('button', { type: 'button', onClick: () => setCursor(new Date(y, m - 1, 1)), className: 'px-3 py-1 rounded-lg bg-white/80 text-sm font-bold', 'aria-label': 'Tháng trước' }, '‹'),
           h('span', { className: 'text-sm font-extrabold' }, `Tháng ${m + 1} / ${y}`),
           h('button', { type: 'button', onClick: () => setCursor(new Date(y, m + 1, 1)), className: 'px-3 py-1 rounded-lg bg-white/80 text-sm font-bold', 'aria-label': 'Tháng sau' }, '›'))),
-      h('div', { className: 'grid grid-cols-7 text-center text-xs font-extrabold opacity-60' }, WEEK.map((w) => h('div', { key: w, className: 'py-1' }, w))),
-      h('div', { className: 'grid grid-cols-7 gap-1' }, cells.map(dayCell))),
+      h('div', { className: 'text-center text-xs font-extrabold opacity-60', style: { gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } }, WEEK.map((w) => h('div', { key: w, className: 'py-1' }, w))),
+      h('div', { className: 'gap-1', style: { display: 'grid', gap: 4, gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } }, cells.map(dayCell))),
 
     h('div', { style: card, className: 'p-6 rounded-3xl border-2 space-y-4' },
-      h('p', { className: 'text-sm font-extrabold capitalize' }, 'Việc cần làm · ' + selLabel),
+      h('p', { className: 'text-sm font-extrabold' }, 'Việc cần làm · ' + selLabel),
       dayList.length === 0
         ? h('p', { className: 'text-sm opacity-70 py-2' }, 'Chưa có việc nào trong ngày này.')
         : h('div', null, dayList.map(taskRow)),
