@@ -4,7 +4,7 @@ import React from 'react';
 import { quizOk, quizExpected, quizScore } from '../features/vocab-quiz.js';
 
 export function makePageRead({ PAPER_STYLES, normCols, GRAMMAR_FIELDS, G_PALETTES, InkView, meoFeat }) {
-  return function PageRead({page:p,defFont,onSyncVocab,compact}){
+  return function PageRead({page:p,defFont,onSyncVocab,onSendStar,compact}){
     const E=React.createElement;
     const paper=PAPER_STYLES.find(x=>x.id===p.paperStyle)||PAPER_STYLES[1];
     const cols=normCols(p.customColumns);
@@ -50,8 +50,8 @@ export function makePageRead({ PAPER_STYLES, normCols, GRAMMAR_FIELDS, G_PALETTE
       E("div",{className:"flex items-center gap-2 mb-2"},E("span",{className:"text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#FCECF3] text-[#5A4E63]"},p.type)),
       E("h2",{className:"text-2xl font-extrabold border-b-2 border-dashed border-[#E8DDF8] pb-3 mb-5"},p.title||"Không có tiêu đề"),
       rows.length>0&&E("div",null,qBar,quiz.mode?qTable:E("div",{className:"overflow-x-auto rounded-2xl border border-[#E8DDF8] bg-white/90 mb-6"},E("table",{className:"w-full text-xs text-left border-collapse"},
-        E("thead",null,E("tr",{className:"bg-[#FCECF3] font-extrabold"},cols.map(c=>E("th",{key:c.id,className:"p-2 border-b"},c.label)),onSyncVocab&&E("th",{className:"p-2 border-b w-20 text-center"},"Từ vựng"))),
-        E("tbody",null,rows.map(r=>E("tr",{key:r.id,className:"border-b"},cols.map((c,i)=>E("td",{key:c.id,className:"p-2 "+(i===0?"font-bold":"")},r[c.id]||"")),onSyncVocab&&E("td",{className:"p-2 text-center"},E("button",{onClick:()=>onSyncVocab([r]),className:"tap-fx text-[11px] font-bold px-2 py-1 rounded-lg bg-[#FFF0C9] text-[#5E503F]"},"+ Kho từ")))))))),
+        E("thead",null,E("tr",{className:"bg-[#FCECF3] font-extrabold"},cols.map(c=>E("th",{key:c.id,className:"p-2 border-b"},c.label)),(onSyncVocab||onSendStar)&&E("th",{className:"p-2 border-b w-32 text-center"},"Thao tác"))),
+        E("tbody",null,rows.map(r=>E("tr",{key:r.id,className:"border-b"},cols.map((c,i)=>E("td",{key:c.id,className:"p-2 "+(i===0?"font-bold":"")},r[c.id]||"")),(onSyncVocab||onSendStar)&&E("td",{className:"p-2 text-center whitespace-nowrap"},onSendStar&&E("button",{onClick:()=>onSendStar([r]),title:"Đưa sang sổ !",className:"tap-fx text-[11px] font-bold px-2 py-1 rounded-lg mr-1",style:{backgroundColor:"#E8DDF8",color:"#4E3A4C"}},"✓ Sổ !"),onSyncVocab&&E("button",{onClick:()=>onSyncVocab([r]),className:"tap-fx text-[11px] font-bold px-2 py-1 rounded-lg bg-[#FFF0C9] text-[#5E503F]"},"+ Kho từ")))))))),
       gl.map((g,i)=>{
         const pal=G_PALETTES[(g.color!=null?g.color:i%2)%G_PALETTES.length];
         const fs=GRAMMAR_FIELDS.filter(f=>g[f.key]&&f.key!=="structure");
