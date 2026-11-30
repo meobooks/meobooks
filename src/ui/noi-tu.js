@@ -3,7 +3,16 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 
 export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat, btIc, BT_ICONS }) {
-  return function NoiTu({jl,theme:a,notebooks:nbs=[],nbViews={},stats:vs={},onXp=()=>{},toast=()=>{}}){
+  /* Chặn lỗi khi vẽ: nếu Nối Từ lỗi thì hiện thông báo thay vì làm trắng cả trang */
+  class NtBoundary extends React.Component {
+    constructor(p){super(p);this.state={err:null}}
+    static getDerivedStateFromError(err){return {err}}
+    render(){
+      if(this.state.err)return React.createElement("div",{style:{padding:16,fontSize:13,color:"#b00020"}},"Trò chơi Nối Từ gặp lỗi: "+String(this.state.err&&(this.state.err.message||this.state.err)));
+      return this.props.children;
+    }
+  }
+  const NoiTuCore=function NoiTu({jl,theme:a,notebooks:nbs=[],nbViews={},stats:vs={},onXp=()=>{},toast=()=>{}}){
     const E=React.createElement;
     const lsGet=(k,d)=>window.meobooksServices.localStore.getRaw(k,d);
     const lsSet=(k,v)=>window.meobooksServices.localStore.setRaw(k,v);
@@ -221,4 +230,5 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
         E("div",{style:{display:"flex",flexDirection:"column",gap:10}},cur.L.map(x=>tile("L",x))),
         E("div",{style:{display:"flex",flexDirection:"column",gap:10}},cur.R.map(x=>tile("R",x)))));
   };
+  return function NoiTu(props){return React.createElement(NtBoundary,null,React.createElement(NoiTuCore,props))};
 }
