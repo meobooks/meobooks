@@ -1,9 +1,9 @@
 // Logic Nối từ (tách từ NoiTu của legacy): cỡ vòng, chia lô, điểm, XP, bộ từ đang chơi.
 // Hàm thuần. Xáo trộn (shuffle) vẫn nằm ở legacy.
 
-// Số từ mỗi vòng: ít nhất 10, không quá 100 và không quá số từ có sẵn.
+// Số từ mỗi vòng: ít nhất 10 và không quá số từ có sẵn trong bộ.
 export function roundSize(cnt, poolLen) {
-  const maxN = Math.min(100, poolLen);
+  const maxN = poolLen;
   return Math.max(10, Math.min(cnt, maxN));
 }
 

@@ -71,7 +71,7 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
     const usedInDeck=deck.list.filter(x=>usedSet.has(x.v.id)).length;
     const canPlay=playPool.length>=10;
     const n=meoFeat.noitu.roundSize(cnt,playPool.length);
-    const maxN=Math.min(100,playPool.length);
+    const maxN=playPool.length;
 
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};
     const chip={backgroundColor:a.accentSoft,color:a.text,borderRadius:99,padding:"5px 12px",fontSize:12,fontWeight:800};
@@ -160,9 +160,7 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
               E("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}},
                 E("span",{style:{fontSize:12,fontWeight:800}},"Số từ nối mỗi lần"),
                 E("span",{style:{...chip,fontSize:14}},n+" từ")),
-              maxN>10
-                ?E("input",{type:"range",min:10,max:maxN,step:1,value:n,onChange:e=>{const v=+e.target.value;setCnt(v);lsSet("nt_cnt",String(v))},style:{width:"100%",accentColor:a.accent}})
-                :E("p",{style:{fontSize:12,opacity:.75}},"Bộ này có đúng 10 từ nên sẽ nối cả 10."),
+              E("input",{type:"range",min:10,max:Math.max(10,maxN),step:1,value:n,onChange:e=>{const v=+e.target.value;setCnt(v);lsSet("nt_cnt",String(v))},style:{width:"100%",accentColor:a.accent}}),
               E("div",{style:{display:"flex",justifyContent:"space-between",fontSize:11,fontWeight:700,opacity:.65,marginTop:2}},E("span",null,"Tối thiểu 10"),E("span",null,"Tối đa "+maxN+(maxN===playPool.length?(order==="fresh"?" (hết từ chưa nối)":" (hết bộ)"):""))))
             :E("p",{style:{fontSize:13,fontWeight:700,color:"#E26B7C",marginTop:12}},order==="fresh"&&deck.list.length>=10?"Còn "+playPool.length+" từ chưa nối trong bộ này (cần ít nhất 10). Bấm 'Đặt lại tiến độ bộ này' để nối lại từ đầu, hoặc chọn bộ khác.":"Bộ này mới có "+deck.list.length+" từ có nghĩa — cần ít nhất 10 từ. Hãy chọn bộ khác hoặc thêm từ."),
           E("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:16}},
