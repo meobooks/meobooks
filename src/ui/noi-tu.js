@@ -1,8 +1,12 @@
 // Trò chơi Nối Từ (nối từ tiếng Nhật với nghĩa tiếng Việt), chuyển từ public/legacy/index.html (tách giao diện bước 18).
 // front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { BT_ICONS as UI_BT_ICONS } from '../data/ui-data.js';
 
-export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat, btIc, BT_ICONS }) {
+/* Biểu tượng SVG dùng chung với Bắn Từ; có sẵn ở đây để không phụ thuộc app cũ truyền vào */
+const defaultBtIc=(inner,col,size)=>React.createElement('svg',{width:size||20,height:size||20,viewBox:'0 0 24 24',fill:'none',stroke:col,strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round',dangerouslySetInnerHTML:{__html:inner}});
+
+export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat, btIc=defaultBtIc, BT_ICONS=UI_BT_ICONS }) {
   /* Chặn lỗi khi vẽ: nếu Nối Từ lỗi thì hiện thông báo thay vì làm trắng cả trang */
   class NtBoundary extends React.Component {
     constructor(p){super(p);this.state={err:null}}
