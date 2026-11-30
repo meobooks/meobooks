@@ -239,7 +239,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
           btn("Thoát",()=>{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}g.status="over";setScreen("intro")}))),
       g.listen&&E("div",{style:{...chip,display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,borderRadius:16,padding:"8px 14px"}},
         E("span",{style:{fontSize:18}},"🔊"),
-        E("span",{style:{fontSize:13,fontWeight:800,flex:1,minWidth:140}},txtOn?(g.targetT?"Từ tiếng Nhật nào có nghĩa là \""+g.targetT+"\"?":"Chuẩn bị..."):"Nghe nghĩa tiếng Việt, rồi tìm từ tiếng Nhật đúng giữa các lựa chọn"),
+        E("span",{style:{fontSize:13,fontWeight:800,flex:1,minWidth:140}},txtOn?(g.targetT?"Nghe nghĩa: \""+g.targetT+"\" → bắn từ tiếng Nhật tương ứng":"Chuẩn bị..."):"Nghe nghĩa tiếng Việt rồi bắn đúng từ tiếng Nhật giữa các lựa chọn"),
         btn("Nghe lại",()=>speakVi(g.targetT)),
         btn(txtOn?"Ẩn chữ gợi ý":"Hiện chữ gợi ý",()=>{const n=!txtOn;lsSet(txtKey,n?"1":"0");setTxtOn(n)})),
       E("div",{ref:fieldRef,className:"bt-field"+(g.shake>0?" bt-shake":""),style:{borderColor:g.flash>0?"#e0457b":a.border,backgroundColor:a.bg,backgroundImage:"radial-gradient("+a.accent+"88 1px,transparent 1.6px),radial-gradient("+a.accent+"55 1px,transparent 1.5px),linear-gradient(180deg,"+a.sidebar+" 0%,"+a.bg+" 100%)",backgroundSize:"83px 83px,131px 131px,auto",backgroundPosition:"0 0,41px 57px,0 0",color:a.text}},
@@ -301,24 +301,6 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
   /* ---------- TRANG GIỚI THIỆU + CHỌN BỘ THẺ ---------- */
   const best=mode==="listen"?window.meobooksServices.localStore.getBestScore("bt",deck.id+":L"):window.meobooksServices.localStore.getBestScore("bt",deck.id);
   const modeCard=(k,t,d)=>E("button",{key:k,onClick:()=>{setMode(k);lsSet("bt_mode",k)},className:"tap-fx",style:{...card,border:"2px solid "+(mode===k?a.accent:a.border),borderRadius:18,padding:"14px 16px",textAlign:"left",flex:"1 1 260px"}},E("div",{style:{fontSize:15,fontWeight:800}},(mode===k?"✓ ":"")+t),E("div",{style:{fontSize:12,lineHeight:1.55,opacity:.8,marginTop:4}},d));
-  const stepList=fixedMode==="listen"?[
-    stepCard(1,"Chọn một bộ thẻ. Mỗi lượt chỉ có một nghĩa tiếng Việt được đọc lên."),
-    stepCard(2,"Nghe nghĩa rồi bắn đúng từ tiếng Nhật có nghĩa đó giữa các lựa chọn đang rơi. Vị trí các lựa chọn đổi ngẫu nhiên mỗi lượt."),
-    stepCard(3,"Các lựa chọn sai chỉ để gây nhiễu. Bắn nhầm sẽ mất combo, còn từ sai rơi xuống thì không mất mạng."),
-    stepCard(4,"Nếu đáp án đúng chạm đáy sẽ mất 1 mạng. Vượt qua nhóm cuối cùng để chiến thắng.")]:[
-    stepCard(1,"Chọn một bộ thẻ — bạn sẽ chơi lần lượt từng nhóm."),
-    stepCard(2,"Gõ chữ cái đầu tiên trong cách đọc của một từ để khóa mục tiêu, rồi gõ phần còn lại bằng romaji để bắn. Gõ shi hay si, tsu hay tu đều được; gõ nn cho ん."),
-    stepCard(3,"Bắn hạ mọi từ trong một nhóm để sang nhóm tiếp theo. Từ rơi nhanh hơn sau mỗi nhóm."),
-    stepCard(4,"Từ nào chạm đáy sẽ làm bạn mất 1 mạng. Vượt qua nhóm cuối cùng để chiến thắng.")];
-  const whyList=fixedMode==="listen"?[
-    whyCard("brain","#ece6fb","#7a4fd6","Nhớ nghĩa chủ động — bạn nghe nghĩa tiếng Việt rồi phải tự nhớ ra từ tiếng Nhật tương ứng."),
-    whyCard("zap","#fdf0c4","#d98a00","Phản xạ nhanh — nhận ra đúng từ giữa nhiều lựa chọn xáo trộn khi chúng đang rơi."),
-    whyCard("phone","#d6f5e3","#1f9d62","Chơi bằng bấm/chạm nếu muốn, hoặc gõ romaji trên bàn phím thật."),
-    whyCard("layers","#dbeafb","#2b7bd8","Bộ thẻ của bạn — mọi từ đều lấy từ chính từ vựng bạn đang học.")]:[
-    whyCard("brain","#ece6fb","#7a4fd6","Nhớ lại cách đọc — bạn nhìn kanji và tự gõ ra cách đọc, giúp nhớ sâu hơn hẳn so với chỉ đọc qua."),
-    whyCard("zap","#fdf0c4","#d98a00","Luyện gõ romaji thật nhanh — đúng cách người ta gõ tiếng Nhật trên mọi máy tính."),
-    whyCard("phone","#d6f5e3","#1f9d62","Chơi bằng bàn phím thật, hoặc trên điện thoại và máy tính bảng với bàn phím ảo tích hợp sẵn."),
-    whyCard("layers","#dbeafb","#2b7bd8","Bộ thẻ của bạn — mọi từ đều lấy từ chính từ vựng bạn đang học.")];
   return E("div",{className:"space-y-7",style:{color:a.text,maxWidth:860,margin:"0 auto"}},
     E("div",{style:{textAlign:"center"}},
       E("span",{style:{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 14px",borderRadius:99,border:"1px solid #9db4f5",background:"#eef3ff",color:"#3a5bd0",fontSize:11,fontWeight:800,letterSpacing:1}},btIc(BT_ICONS.spark,"#3a5bd0",14),fixedMode==="listen"?"THÍNH XẠ THỦ":"BẮN TỪ"),
@@ -342,10 +324,16 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     E("div",null,
       E("h3",{style:{textAlign:"center",fontSize:19,fontWeight:800,marginBottom:14}},"Cách chơi"),
       E("div",{className:"bt-grid2"},
-        ...stepList)),
+        stepCard(1,"Chọn một bộ thẻ — bạn sẽ chơi lần lượt từng nhóm."),
+        stepCard(2,"Gõ chữ cái đầu tiên trong cách đọc của một từ để khóa mục tiêu, rồi gõ phần còn lại bằng romaji để bắn. Gõ shi hay si, tsu hay tu đều được; gõ nn cho ん."),
+        stepCard(3,"Bắn hạ mọi từ trong một nhóm để sang nhóm tiếp theo. Từ rơi nhanh hơn sau mỗi nhóm."),
+        stepCard(4,"Từ nào chạm đáy sẽ làm bạn mất 1 mạng. Vượt qua nhóm cuối cùng để chiến thắng."))),
     E("div",null,
-      E("h3",{style:{textAlign:"center",fontSize:19,fontWeight:800,marginBottom:14}},fixedMode==="listen"?"Vì sao nên chơi Thính Xạ Thủ":"Vì sao nên chơi Bắn Từ"),
+      E("h3",{style:{textAlign:"center",fontSize:19,fontWeight:800,marginBottom:14}},"Vì sao nên chơi Bắn Từ"),
       E("div",{className:"bt-grid2"},
-        ...whyList)));
+        whyCard("brain","#ece6fb","#7a4fd6","Nhớ lại cách đọc — bạn nhìn kanji và tự gõ ra cách đọc, giúp nhớ sâu hơn hẳn so với chỉ đọc qua."),
+        whyCard("zap","#fdf0c4","#d98a00","Luyện gõ romaji thật nhanh — đúng cách người ta gõ tiếng Nhật trên mọi máy tính."),
+        whyCard("phone","#d6f5e3","#1f9d62","Chơi bằng bàn phím thật, hoặc trên điện thoại và máy tính bảng với bàn phím ảo tích hợp sẵn."),
+        whyCard("layers","#dbeafb","#2b7bd8","Bộ thẻ của bạn — mọi từ đều lấy từ chính từ vựng bạn đang học."))));
   };
 }

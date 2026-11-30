@@ -2,7 +2,7 @@
 // front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 
-export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat, btIc, BT_ICONS }) {
+export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat }) {
   return function NoiTu({jl,theme:a,notebooks:nbs=[],nbViews={},stats:vs={},onXp=()=>{},toast=()=>{}}){
     const E=React.createElement;
     const lsGet=(k,d)=>window.meobooksServices.localStore.getRaw(k,d);
@@ -123,27 +123,22 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
       const best=window.meobooksServices.localStore.getBestScore("nt",deck.id);
       const pickDeck=d=>{setDeckId(d.id);lsSet("nt_deck",d.id)};
       const pickerEl=nbDeckPicker({a,onAcc,deck,decks,views,nbs,nbViews,onPick:pickDeck});
-      const stepCard=(k,t)=>E("div",{key:k,style:{...card,border:"1px solid "+a.border,borderRadius:14,padding:"16px 14px",display:"flex",gap:12,alignItems:"flex-start",minHeight:78}},
-        E("span",{style:{flex:"none",width:32,height:32,borderRadius:99,background:"#1d9bf0",color:"#fff",fontWeight:800,fontSize:14,display:"flex",alignItems:"center",justifyContent:"center"}},k),
-        E("p",{style:{fontSize:13,lineHeight:1.55,margin:"2px 0 0"}},t));
-      const whyCard=(ic,bg,col,t)=>E("div",{key:ic,style:{...card,border:"1px solid "+a.border,borderRadius:14,padding:"14px",display:"flex",gap:12,alignItems:"flex-start",minHeight:72}},
-        E("span",{style:{flex:"none",width:34,height:34,borderRadius:10,background:bg,display:"flex",alignItems:"center",justifyContent:"center"}},btIc(BT_ICONS[ic],col,18)),
-        E("p",{style:{fontSize:13,lineHeight:1.55,margin:"2px 0 0"}},t));
-      return E("div",{className:"space-y-7",style:{color:a.text,maxWidth:860,margin:"0 auto"}},
-        E("div",{style:{textAlign:"center"}},
-          E("span",{style:{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 14px",borderRadius:99,border:"1px solid #9db4f5",background:"#eef3ff",color:"#3a5bd0",fontSize:11,fontWeight:800,letterSpacing:1}},btIc(BT_ICONS.spark,"#3a5bd0",14),"NỐI TỪ"),
-          E("p",{style:{fontSize:14,lineHeight:1.75,maxWidth:700,margin:"16px auto 0",opacity:.9}},"Nối từ tiếng Nhật với nghĩa tiếng Việt đúng của nó. Mỗi lượt hiện 10 cặp, nối xong thì sang 10 cặp kế tiếp.")),
-        E("div",{style:{...card,border:"1px solid "+a.border,borderRadius:20,padding:20}},
-          E("h3",{style:{fontSize:15,fontWeight:800,marginBottom:10}},"Chọn bộ thẻ"),
+      return E("div",{className:"space-y-4",style:{color:a.text,maxWidth:640,margin:"0 auto"}},
+        E("div",{className:"rounded-3xl border-2 p-5 space-y-4",style:card},
+          E("div",{className:"flex items-center gap-3"},
+            E("div",{style:{width:88,flexShrink:0}},E(MochiMascot,{mood:"happy",accessory:"bow",size:88})),
+            E("div",null,
+              E("h2",{style:{fontSize:22,fontWeight:800}},"Nối Từ"),
+              E("p",{style:{fontSize:13,opacity:.85,lineHeight:1.55,marginTop:2}},"Nối từ tiếng Nhật với nghĩa tiếng Việt đúng của nó. Mỗi lượt hiện 10 cặp, nối xong thì sang 10 cặp kế tiếp."))),
           pickerEl,
-          E("div",{style:{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center",justifyContent:"space-between",marginTop:14}},
+          E("div",{style:{display:"flex",flexWrap:"wrap",gap:8,alignItems:"center",justifyContent:"space-between"}},
             E("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
               smBtn("Ngẫu nhiên",()=>{setOrder("random");lsSet("nt_order","random")},order!=="fresh"),
               smBtn("Chỉ từ chưa nối",()=>{setOrder("fresh");lsSet("nt_order","fresh")},order==="fresh")),
             E("span",{style:{fontSize:12,fontWeight:700,opacity:.8}},"Đã nối "+usedInDeck+"/"+deck.list.length+" từ trong bộ")),
-          order==="fresh"&&usedInDeck>0&&E("div",{style:{display:"flex",justifyContent:"flex-end",marginTop:10}},smBtn("Đặt lại tiến độ bộ này",resetDeckUsed,false)),
+          order==="fresh"&&usedInDeck>0&&E("div",{style:{display:"flex",justifyContent:"flex-end"}},smBtn("Đặt lại tiến độ bộ này",resetDeckUsed,false)),
           canPlay
-            ?E("div",{style:{marginTop:16}},
+            ?E("div",null,
               E("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}},
                 E("span",{style:{fontSize:12,fontWeight:800}},"Số từ nối mỗi lần"),
                 E("span",{style:{...chip,fontSize:14}},n+" từ")),
@@ -151,24 +146,10 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
                 ?E("input",{type:"range",min:10,max:maxN,step:1,value:n,onChange:e=>{const v=+e.target.value;setCnt(v);lsSet("nt_cnt",String(v))},style:{width:"100%",accentColor:a.accent}})
                 :E("p",{style:{fontSize:12,opacity:.75}},"Bộ này có đúng 10 từ nên sẽ nối cả 10."),
               E("div",{style:{display:"flex",justifyContent:"space-between",fontSize:11,fontWeight:700,opacity:.65,marginTop:2}},E("span",null,"Tối thiểu 10"),E("span",null,"Tối đa "+maxN+(maxN===playPool.length?(order==="fresh"?" (hết từ chưa nối)":" (hết bộ)"):""))))
-            :E("p",{style:{fontSize:13,fontWeight:700,color:"#E26B7C",marginTop:12}},order==="fresh"&&deck.list.length>=10?"Còn "+playPool.length+" từ chưa nối trong bộ này (cần ít nhất 10). Bấm 'Đặt lại tiến độ bộ này' để nối lại từ đầu, hoặc chọn bộ khác.":"Bộ này mới có "+deck.list.length+" từ có nghĩa — cần ít nhất 10 từ. Hãy chọn bộ khác hoặc thêm từ."),
-          E("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:16}},
-            E("span",{style:{fontSize:12,fontWeight:700,opacity:.75}},best>0?"Kỷ lục bộ này: "+best+" điểm":"Chưa có kỷ lục cho bộ này"),
-            E("button",{onClick:start,disabled:!canPlay,className:"tap-fx",style:{...bigBtn,borderRadius:14,opacity:canPlay?1:.45}},"Bắt đầu nối!"))),
-        E("div",null,
-          E("h3",{style:{textAlign:"center",fontSize:19,fontWeight:800,marginBottom:14}},"Cách chơi"),
-          E("div",{className:"bt-grid2"},
-            stepCard(1,"Chọn một bộ thẻ và số từ nối mỗi lần. Mỗi lượt hiện 10 cặp để nối."),
-            stepCard(2,"Bấm một từ tiếng Nhật ở cột trái, rồi bấm nghĩa tiếng Việt đúng ở cột phải để nối thành cặp."),
-            stepCard(3,"Nối sai sẽ được tính là sai và làm tăng số lần nối sai. Nối hết 10 cặp thì sang 10 cặp kế tiếp."),
-            stepCard(4,"Khi nối xong tất cả, bạn xem kết quả: điểm, thời gian, số lần nối sai và danh sách từ cần ôn lại."))),
-        E("div",null,
-          E("h3",{style:{textAlign:"center",fontSize:19,fontWeight:800,marginBottom:14}},"Vì sao nên chơi Nối Từ"),
-          E("div",{className:"bt-grid2"},
-            whyCard("brain","#ece6fb","#7a4fd6","Nhìn từ, nhớ nghĩa — nối từ tiếng Nhật với nghĩa tiếng Việt, luyện ghi nhớ từ vựng chủ động."),
-            whyCard("zap","#fdf0c4","#d98a00","Gọn và nhanh — mỗi lượt chỉ 10 cặp nên dễ luyện đều mỗi ngày."),
-            whyCard("phone","#d6f5e3","#1f9d62","Chơi bằng chạm trên điện thoại hoặc bấm chuột trên máy tính."),
-            whyCard("layers","#dbeafb","#2b7bd8","Bộ thẻ của bạn — mọi cặp lấy từ chính từ vựng bạn đang học."))));
+            :E("p",{style:{fontSize:13,fontWeight:700,color:"#E26B7C"}},order==="fresh"&&deck.list.length>=10?"Còn "+playPool.length+" từ chưa nối trong bộ này (cần ít nhất 10). Bấm 'Đặt lại tiến độ bộ này' để nối lại từ đầu, hoặc chọn bộ khác.":"Bộ này mới có "+deck.list.length+" từ có nghĩa — cần ít nhất 10 từ. Hãy chọn bộ khác hoặc thêm từ."),
+          E("div",{className:"flex items-center justify-between flex-wrap gap-2"},
+            E("span",{style:chip},best>0?"Kỷ lục bộ này: "+best:"Chưa có kỷ lục"),
+            E("button",{onClick:start,disabled:!canPlay,className:"tap-fx rounded-2xl",style:{...bigBtn,opacity:canPlay?1:.45}},"Bắt đầu"))));
     }
 
     /* ---------- MÀN KẾT QUẢ ---------- */
