@@ -34,8 +34,8 @@ t('btUnits và btVariants đều xuất được (dùng nội bộ bởi btPlay)
   assert.ok(btVariants(u).some((v) => v.s === 'ne'));
 });
 
-t('normCols trả về đủ cột cố định khi danh sách rỗng', () => {
-  assert.equal(normCols([]).length, 7);
+t('normCols trả về đủ cột cố định và cột mặc định mới khi danh sách rỗng', () => {
+  assert.equal(normCols([]).length, 4);
 });
 
 t('uiBgStyle: kiểu square không có nền, kiểu manga có lưới chấm 14px', () => {
