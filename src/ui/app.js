@@ -48,8 +48,9 @@ useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)|
     if(!supabase||e.id==="preview-user"){applyLocal();return}
     if(!navigator.onLine){applyLocal(),p("offline");return}
     try{
-      meoCloudLoaded=false;const{data:F,error:_}=await window.meobooksServices.sync.fetchRow(e.id);
+      if(window.meoLoadedFor!==e.id)meoCloudLoaded=false;const{data:F,error:_}=await window.meobooksServices.sync.fetchRow(e.id);
       if(_){console.error("Supabase fetch error:",_),p("error"),m(_.message||JSON.stringify(_)),applyLocal();return}
+      window.meoLoadedFor=e.id;
       const plan=meoFeat.syncPolicy.cloudLoadPlan({hasLocal:!!localObj,cloudRow:F});
       if(plan==="merge"){
         // Tự động hợp nhất (Merge) dữ liệu trên máy & dữ liệu trên tài khoản Supabase để đảm bảo không bao giờ mất dữ liệu
