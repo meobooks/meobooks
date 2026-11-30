@@ -1,13 +1,23 @@
 // Trò chơi Bắn Từ (bắn bong bóng đúng nghĩa/cách đọc), chuyển từ public/legacy/index.html.
 // JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf, nbDeckPicker, classOf, front, shuffle vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { readPlayed, addPlayed, resetPlayed } from '../features/played.js';
 
 export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf, nbDeckPicker, classOf, front, shuffle }) {
-  return function BanTu({jl,theme:a,notebooks:nbs=[],nbViews={},stats:vs={},onXp=()=>{},toast=()=>{},fixedMode=null}){
+  /* Chặn lỗi khi vẽ: nếu Bắn Từ lỗi thì hiện thông báo thay vì làm trắng cả trang */
+  class BtBoundary extends React.Component {
+    constructor(p){super(p);this.state={err:null}}
+    static getDerivedStateFromError(err){return {err}}
+    render(){
+      if(this.state.err)return React.createElement("div",{style:{padding:16,fontSize:13,color:"#b00020"}},"Trò chơi Bắn Từ gặp lỗi: "+String(this.state.err&&(this.state.err.message||this.state.err)));
+      return this.props.children;
+    }
+  }
+  const BanTuCore=function BanTu({jl,theme:a,notebooks:nbs=[],nbViews={},stats:vs={},onXp=()=>{},toast=()=>{},fixedMode=null}){
   const E=React.createElement;
   const lsGet=(k,d)=>window.meobooksServices.localStore.getRaw(k,d);
   const lsSet=(k,v)=>window.meobooksServices.localStore.setRaw(k,v);
-  const[screen,setScreen]=useState("intro"),[deckId,setDeckId]=useState(()=>lsGet("bt_deck","all")),[cnt,setCnt]=useState(()=>lsGet("bt_cnt","32")),[spdK,setSpdK]=useState(()=>lsGet("bt_spd","slow")),[sndOn,setSndOn]=useState(()=>lsGet("bt_snd","1")!=="0"),actx=useRef(null);
+  const[screen,setScreen]=useState("intro"),[fresh,setFresh]=useState(()=>lsGet("bt_fresh","0")==="1"),[,setPlayedTick]=useState(0),[deckId,setDeckId]=useState(()=>lsGet("bt_deck","all")),[cnt,setCnt]=useState(()=>lsGet("bt_cnt","32")),[spdK,setSpdK]=useState(()=>lsGet("bt_spd","slow")),[sndOn,setSndOn]=useState(()=>lsGet("bt_snd","1")!=="0"),actx=useRef(null);
   const txtKey=fixedMode==="listen"?"bt_txt_l":"bt_txt";
   const[mode,setMode]=useState(()=>fixedMode||(lsGet("bt_mode","type")==="listen"?"listen":"type")),[txtOn,setTxtOn]=useState(()=>lsGet(txtKey,fixedMode==="listen"?"0":"1")!=="0");
   const[kb,setKb]=useState(()=>{try{return matchMedia("(pointer:coarse)").matches}catch(x){return false}});
@@ -155,10 +165,14 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
   const start=()=>{
     const deck=allDecks.find(d=>d.id===deckId)||decks[0];
     if(!deck||deck.list.length<1)return toast("Bộ thẻ này chưa có từ nào có cách đọc bằng kana!");
+    const playedNow=new Set(readPlayed(lsGet));
+    const pickList=fresh?deck.list.filter(x=>!playedNow.has(x.v.id)):deck.list;
+    if(!pickList.length)return toast("Hết từ chưa chơi trong bộ này. Tắt \"Chỉ từ chưa chơi\" hoặc đặt lại từ đã chơi.");
     const listen=mode==="listen";
-    let l=shuffle(listen?deck.list.filter(x=>meanOf(x.v)):deck.list);
+    let l=shuffle(listen?pickList.filter(x=>meanOf(x.v)):pickList);
     if(!l.length)return toast("Bộ thẻ này chưa có từ nào có nghĩa tiếng Việt để đọc!");
     l=l.slice(0,cnt==="all"?l.length:+cnt);
+    addPlayed(lsGet,lsSet,l.map(x=>x.v.id));
     const waves=[];for(let i=0;i<l.length;i+=8)waves.push(l.slice(i,i+8));
     if(waves.length>1&&waves[waves.length-1].length<4){const t=waves.pop();waves[waves.length-1].push(...t)}
     G.current={pool:deck.list,waves,wave:0,queue:[...waves[0]],words:[],spawnT:.6,lives:5,score:0,combo:0,maxCombo:0,hits:0,wrong:0,locked:null,typed:"",lasers:[],missed:[],recent:[],hitList:[],status:"play",breakT:0,id:0,cleared:0,listen,targets:[],clues:[],targetT:"",deckId:deck.id+(listen?":L":""),flash:0,shake:0,bursts:[],mul:({slow:1,mid:1.6,fast:2.5})[lsGet("bt_spd","slow")]||1};
@@ -336,6 +350,10 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
         E("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,marginTop:12}},
           E("span",{style:{fontSize:12,fontWeight:800}},"Tốc độ rơi:"),
           [["slow","Chậm (dễ đọc nghĩa)"],["mid","Vừa"],["fast","Nhanh"]].map(([k,l])=>E("button",{key:k,onClick:()=>{setSpdK(k);lsSet("bt_spd",k)},className:"tap-fx",style:{backgroundColor:spdK===k?a.accent:a.accentSoft,color:spdK===k?"#fff":a.text,borderRadius:99,padding:"4px 14px",fontSize:12,fontWeight:800}},l))),
+        E("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8,marginTop:14}},
+          E("span",{style:{fontSize:12,fontWeight:800}},"Từ đã chơi:"),
+          [["0","Gồm cả từ đã chơi"],["1","Chỉ từ chưa chơi"]].map(([k,l])=>E("button",{key:k,onClick:()=>{const v=k==="1";setFresh(v);lsSet("bt_fresh",k)},className:"tap-fx",style:{backgroundColor:(k==="1")===fresh?a.accent:a.accentSoft,color:(k==="1")===fresh?"#fff":a.text,borderRadius:99,padding:"4px 14px",fontSize:12,fontWeight:800}},l)),
+          fresh&&E("button",{onClick:()=>{const ids=deck.list.map(x=>x.v.id);resetPlayed(lsGet,lsSet,ids);setPlayedTick(x=>x+1)},className:"tap-fx",style:{backgroundColor:a.accentSoft,color:a.text,borderRadius:99,padding:"4px 14px",fontSize:12,fontWeight:800}},"Đặt lại từ đã chơi của bộ này")),
         E("div",{style:{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:10,marginTop:16}},
           E("span",{style:{fontSize:12,fontWeight:700,opacity:.75}},best?"Kỷ lục bộ này: "+best+" điểm":"Chưa có kỷ lục cho bộ này"),
           E("button",{onClick:start,className:"tap-fx",style:{backgroundColor:a.accent,color:"#fff",borderRadius:14,padding:"10px 28px",fontWeight:800,fontSize:14,boxShadow:"0 3px 0 rgba(0,0,0,.12)"}},"Bắt đầu bắn!")))),
@@ -348,4 +366,5 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       E("div",{className:"bt-grid2"},
         ...whyList)));
   };
+  return function BanTu(props){return React.createElement(BtBoundary,null,React.createElement(BanTuCore,props))};
 }

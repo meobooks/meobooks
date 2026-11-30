@@ -1,6 +1,7 @@
 // Trò chơi Nối Từ (nối từ tiếng Nhật với nghĩa tiếng Việt), chuyển từ public/legacy/index.html (tách giao diện bước 18).
 // front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { readPlayed, addPlayed, resetPlayed } from '../features/played.js';
 import { BT_ICONS as UI_BT_ICONS } from '../data/ui-data.js';
 
 /* Biểu tượng SVG dùng chung với Bắn Từ; có sẵn ở đây để không phụ thuộc app cũ truyền vào */
@@ -21,8 +22,8 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
     const lsGet=(k,d)=>window.meobooksServices.localStore.getRaw(k,d);
     const lsSet=(k,v)=>window.meobooksServices.localStore.setRaw(k,v);
     const BATCH=10;
-    const usedIds=()=>{try{const a=JSON.parse(lsGet("nt_used","[]"));return Array.isArray(a)?a:[]}catch(x){return[]}};
-    const markUsed=id=>{const s=new Set(usedIds());s.add(id);lsSet("nt_used",JSON.stringify([...s]))};
+    const usedIds=()=>readPlayed(lsGet);
+    const markUsed=id=>addPlayed(lsGet,lsSet,[id]);
     const[screen,setScreen]=useState("intro"),[deckId,setDeckId]=useState(()=>lsGet("nt_deck","all")),[cnt,setCnt]=useState(()=>+lsGet("nt_cnt","20")||20),[order,setOrder]=useState(()=>lsGet("nt_order","random")),[,setUsedTick]=useState(0);
     const[sndOn,setSndOn]=useState(()=>lsGet("bt_snd","1")!=="0");
     const[g,setG]=useState(null),[selL,setSelL]=useState(null),[selR,setSelR]=useState(null),[bad,setBad]=useState(null);
@@ -81,7 +82,7 @@ export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, s
     const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
 
     /* ---------- logic ---------- */
-    const resetDeckUsed=()=>{lsSet("nt_used",JSON.stringify(meoFeat.noitu.usedAfterReset(usedIds(),deck.list.map(x=>x.v.id))));setUsedTick(x=>x+1)};
+    const resetDeckUsed=()=>{resetPlayed(lsGet,lsSet,deck.list.map(x=>x.v.id));setUsedTick(x=>x+1)};
     const makeBoard=items=>({L:shuffle(items),R:shuffle(items),m:[]});
     const start=()=>{
       if(!canPlay)return toast("Bộ này cần ít nhất 10 từ có nghĩa để chơi!");
