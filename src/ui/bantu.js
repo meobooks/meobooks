@@ -61,12 +61,11 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       g.targets=(g.targets||[]).filter(id=>g.words.some(w=>w.id===id&&!w.dead));
       if(!g.targets.length&&g.queue.length){
         /* Mỗi lượt: 1 từ đúng + các đáp án nhiễu, xáo vị trí ngẫu nhiên. Nhiễu không ảnh hưởng tiến trình. */
-        const W=fieldRef.current?fieldRef.current.clientWidth:600,lanes=Math.max(2,Math.min(6,Math.floor(W/150)));
         const tgt=g.queue.shift();
         g.words.forEach(w=>{if(!w.dead)w.dead=.25});
-        const n=Math.min(4,lanes),laneList=[...Array(lanes).keys()].sort(()=>Math.random()-.5);
-        const items=[tgt,...pickDecoys(g,tgt,n-1)].sort(()=>Math.random()-.5);
-        const spawned=items.map((it,i)=>({id:++g.id,it,lane:laneList[i],x:(laneList[i]+.5)/lanes*100,y:-.08-Math.random()*.1}));
+        const xs=[16,38,62,84].sort(()=>Math.random()-.5);
+        const items=[tgt,...pickDecoys(g,tgt,3)].sort(()=>Math.random()-.5);
+        const spawned=items.map((it,i)=>({id:++g.id,it,lane:i,x:xs[i],y:-.08-Math.random()*.1}));
         g.words.push(...spawned);
         g.targets=[spawned.find(w=>w.it===tgt).id];
         const clue=meanOf(tgt.v);g.clues=[clue];g.targetT=clue;speakVi(clue);
@@ -221,7 +220,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       const kana=[...p.kana],kEl=E("span",null,E("span",{style:{color:a.accent}},kana.slice(0,pr).join("")),kana.slice(pr).join(""));
       const col=w.hit?a.accent:a.text;
       const isT=g.listen&&(g.targets||[]).includes(w.id);
-      return E("div",{key:w.id,onPointerDown:g.listen?e=>{e.preventDefault();shoot(w.id)}:undefined,className:"bt-word"+(w.hit?" bt-hit":"")+(w.miss?" bt-miss":""),style:{...(g.listen?{pointerEvents:"auto",cursor:"crosshair"}:{}),left:w.x+"%",top:(w.y*100)+"%",color:col,outline:isT?"2px dashed "+a.accent:"none",outlineOffset:4,borderRadius:16,background:"radial-gradient(closest-side,"+a.accent+(isL||w.hit?"66":"33")+",transparent)",textShadow:glow(a.accent,isL?14:8)}},
+      return E("div",{key:w.id,onPointerDown:g.listen?e=>{e.preventDefault();shoot(w.id)}:undefined,className:"bt-word"+(w.hit?" bt-hit":"")+(w.miss?" bt-miss":""),style:{...(g.listen?{pointerEvents:"auto",cursor:"crosshair"}:{}),left:w.x+"%",top:(w.y*100)+"%",color:col,borderRadius:16,background:"radial-gradient(closest-side,"+a.accent+(isL||w.hit?"66":"33")+",transparent)",textShadow:glow(a.accent,isL?14:8)}},
         same?E("div",{style:{fontSize:22,fontWeight:800,lineHeight:1.25}},kEl):E(React.Fragment,null,E("div",{style:{fontSize:23,fontWeight:800,lineHeight:1.2}},top),E("div",{style:{fontSize:13,fontWeight:700,opacity:.9}},kEl)),
         isL&&E("div",{style:{fontSize:11,fontWeight:800,color:a.accent,marginTop:2,letterSpacing:1}},g.typed),
         w.hit&&E("div",{className:"bt-mean",style:{background:a.card,borderColor:a.accent,color:a.text,textShadow:"none"}},v.meaning||"(chưa có nghĩa)"));
