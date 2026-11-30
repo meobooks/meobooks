@@ -37,7 +37,7 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
     const check=()=>{
       setCheckedAll({...checkedAll,[si]:true});
       if(!set||exsCur.length===0||!exsCur.every((ex,i)=>isAnswered(ex,ans[i])))return;
-      if(!exsCur.every((ex,i)=>ok(ex,ans[i])))return;
+      // Làm xong bài tập (dù đúng hay sai) vẫn tính là đã học xong.
       if(!nested){if(!done){finish([l.id]);window.dispatchEvent(new CustomEvent("mochi:celebrate"))}return}
       const keys=[];
       if(!dm[setKeyOf(set)])keys.push(setKeyOf(set));

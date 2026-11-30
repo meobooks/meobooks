@@ -25,7 +25,7 @@ export function makeGamesHub({ BanTu, NoiTu, MochiMascot }) {
           E("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}},
             E("h3",{style:{fontSize:17,fontWeight:800}},"Bắn Từ"),
             E("span",{style:{fontSize:10,fontWeight:800,padding:"3px 10px",borderRadius:99,background:"#eef3ff",color:"#3a5bd0",border:"1px solid #9db4f5"}},"GÕ PHÍM")),
-          E("p",{style:{fontSize:12,lineHeight:1.55,opacity:.8,marginTop:6}},"Gõ romaji để bắn hạ các từ tiếng Nhật đang rơi trước khi chạm phi thuyền."),
+          E("p",{style:{fontSize:12,lineHeight:1.55,opacity:.8,marginTop:6}},"Gõ romaji để bắn từ tiếng Nhật đang rơi, hoặc chế độ mới Thính Xạ Thủ: nghe giọng Việt rồi bắn đúng từ Nhật."),
           E("div",{style:{marginTop:12,display:"inline-block",backgroundColor:a.accent,color:"#fff",borderRadius:12,padding:"6px 16px",fontSize:12,fontWeight:800}},"Chơi ngay")),
         E("button",{onClick:()=>setGame("noitu"),className:"tap-fx",style:{backgroundColor:a.card,border:"1px solid "+a.border,borderRadius:22,padding:16,textAlign:"left",color:a.text}},
           E("div",{style:{backgroundColor:a.accentSoft,borderRadius:16,padding:"10px 8px",marginBottom:12,display:"flex",justifyContent:"center"}},
