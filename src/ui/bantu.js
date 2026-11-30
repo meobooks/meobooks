@@ -8,6 +8,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
   const lsGet=(k,d)=>window.meobooksServices.localStore.getRaw(k,d);
   const lsSet=(k,v)=>window.meobooksServices.localStore.setRaw(k,v);
   const[screen,setScreen]=useState("intro"),[deckId,setDeckId]=useState(()=>lsGet("bt_deck","all")),[cnt,setCnt]=useState(()=>lsGet("bt_cnt","32")),[spdK,setSpdK]=useState(()=>lsGet("bt_spd","slow")),[sndOn,setSndOn]=useState(()=>lsGet("bt_snd","1")!=="0"),actx=useRef(null);
+  const[mode,setMode]=useState(()=>lsGet("bt_mode","type")==="listen"?"listen":"type"),[txtOn,setTxtOn]=useState(()=>lsGet("bt_txt","1")!=="0");
   const[kb,setKb]=useState(()=>{try{return matchMedia("(pointer:coarse)").matches}catch(x){return false}});
   const[res,setRes]=useState(null),[,tick]=useState(0),G=useRef(null),fieldRef=useRef(null);
 
@@ -22,6 +23,18 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     setRes({hitList:g.hitList,win,score:g.score,hits:g.hits,wrong:g.wrong,maxCombo:g.maxCombo,cleared:g.cleared,waves:g.waves.length,missed:g.missed,best,xp});
     setScreen("result");
   };
+  /* Giọng đọc TIẾNG VIỆT (Web Speech API) cho chế độ "Thính Xạ Thủ": đọc nghĩa, người chơi bắn từ tiếng Nhật tương ứng */
+  const speakVi=text=>{
+    try{
+      const ss=window.speechSynthesis;if(!ss||!text)return;
+      ss.cancel();
+      const u=new SpeechSynthesisUtterance(String(text));u.lang="vi-VN";u.rate=.95;
+      const vs2=ss.getVoices?ss.getVoices():[],vv=vs2.find(x=>/^vi/i.test(x.lang))||vs2.find(x=>/viet/i.test(x.name));
+      if(vv)u.voice=vv;
+      ss.speak(u);
+    }catch(x){}
+  };
+  const meanOf=v=>String(v.meaning||"").split(/[,;/、，]/)[0].trim();
   const step=(g,dt)=>{
     g.lasers=g.lasers.filter(l=>(l.t-=dt)>0);g.bursts=(g.bursts||[]).filter(b=>(b.t-=dt)>0);
     if(g.flash>0)g.flash-=dt;
@@ -37,6 +50,14 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       if(!free.length)g.spawnT=.25;
       else{const it=g.queue.shift(),lane=free[Math.floor(Math.random()*free.length)];g.words.push({id:++g.id,it,lane,x:(lane+.5)/lanes*100,y:-.08});g.spawnT=itv}
     }
+    if(g.listen){
+      const cur=g.words.find(w=>w.id===g.target&&!w.dead);
+      if(!cur){
+        const nx=g.words.filter(w=>!w.dead).sort((p,q)=>q.y-p.y)[0];
+        g.target=nx?nx.id:null;g.targetT=nx?meanOf(nx.it.v):"";
+        if(nx)speakVi(g.targetT);
+      }
+    }
     g.words.forEach(w=>{
       if(w.dead)return;
       w.y+=spd*dt;
@@ -44,6 +65,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
         w.dead=.25;w.miss=true;g.lives--;g.combo=0;g.queue.push(w.it);g.shake=.3;
         if(!g.missed.find(m=>m.v.id===w.it.v.id))g.missed.push(w.it);
         if(g.locked===w.id){g.locked=null;g.typed=""}
+        if(g.target===w.id)g.target=null;
       }
     });
     if(g.shake>0)g.shake-=dt;
@@ -76,6 +98,25 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       }
     }catch(x){}
   };
+  const kill=(g,w)=>{
+      g.hits++;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
+      g.score+=Math.round((10+5*w.it.p.kana.length)*(1+Math.min(g.combo-1,10)*.1));
+      g.lasers.push({id:++g.id,x:w.x,y:w.y,t:.22});snd("boom");
+      w.dead=3.6;w.hit=true;
+      {const cols=[a.accent,"#FFD166","#FF8FB1","#FF9F45","#7BD8FF","#fff"],parts=[];
+       for(let i=0;i<22;i++){const ang=Math.PI*2*i/22+Math.random()*.4,d=50+Math.random()*80;parts.push({dx:Math.round(Math.cos(ang)*d),dy:Math.round(Math.sin(ang)*d),sz:6+Math.round(Math.random()*8),c:cols[i%cols.length],star:i%4===0,rot:Math.round(Math.random()*360)})}
+       const boom=["BÙM!","BÙM BÙM!","PÚM!","BOOM!"][Math.floor(Math.random()*4)];
+       g.bursts.push({id:++g.id,x:w.x,y:w.y,t:1,parts,boom,col:cols[Math.floor(Math.random()*3)]});}
+      g.locked=null;g.typed="";g.recent=[w.it,...g.recent.filter(r=>r.v.id!==w.it.v.id)].slice(0,5);if(!g.hitList.find(r=>r.v.id===w.it.v.id))g.hitList.push(w.it);
+      g.locked=null;g.typed="";if(g.target===w.id)g.target=null;
+  };
+  /* Chạm/bấm trực tiếp vào từ tiếng Nhật để bắn (chế độ Thính Xạ Thủ) */
+  const shoot=id=>{
+    const g=G.current;if(!g||g.status!=="play"||!g.listen)return;
+    const w=g.words.find(x=>x.id===id&&!x.dead);if(!w)return;
+    if(g.target===w.id)kill(g,w);
+    else{g.wrong++;g.combo=0;g.flash=.25;snd("bad")}
+  };
   const press=c=>{
     const g=G.current;if(!g||g.status!=="play")return;
     if(c==="\b"){if(g.locked){g.typed=g.typed.slice(0,-1);if(!g.typed)g.locked=null}return}
@@ -92,24 +133,20 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       g.typed=nt;snd("key");
     }
     if(w.it.p.vars.some(v=>v.s===g.typed)){
-      g.hits++;g.combo++;g.maxCombo=Math.max(g.maxCombo,g.combo);
-      g.score+=Math.round((10+5*w.it.p.kana.length)*(1+Math.min(g.combo-1,10)*.1));
-      g.lasers.push({id:++g.id,x:w.x,y:w.y,t:.22});snd("boom");
-      w.dead=3.6;w.hit=true;
-      {const cols=[a.accent,"#FFD166","#FF8FB1","#FF9F45","#7BD8FF","#fff"],parts=[];
-       for(let i=0;i<22;i++){const ang=Math.PI*2*i/22+Math.random()*.4,d=50+Math.random()*80;parts.push({dx:Math.round(Math.cos(ang)*d),dy:Math.round(Math.sin(ang)*d),sz:6+Math.round(Math.random()*8),c:cols[i%cols.length],star:i%4===0,rot:Math.round(Math.random()*360)})}
-       const boom=["BÙM!","BÙM BÙM!","PÚM!","BOOM!"][Math.floor(Math.random()*4)];
-       g.bursts.push({id:++g.id,x:w.x,y:w.y,t:1,parts,boom,col:cols[Math.floor(Math.random()*3)]});}
-      g.locked=null;g.typed="";g.recent=[w.it,...g.recent.filter(r=>r.v.id!==w.it.v.id)].slice(0,5);if(!g.hitList.find(r=>r.v.id===w.it.v.id))g.hitList.push(w.it);
+      if(g.listen&&g.target!==w.id){g.wrong++;g.combo=0;g.flash=.25;snd("bad");g.locked=null;g.typed="";return}
+      kill(g,w);
     }
   };
   const start=()=>{
     const deck=allDecks.find(d=>d.id===deckId)||decks[0];
     if(!deck||deck.list.length<1)return toast("Bộ thẻ này chưa có từ nào có cách đọc bằng kana!");
-    let l=shuffle(deck.list);l=l.slice(0,cnt==="all"?l.length:+cnt);
+    const listen=mode==="listen";
+    let l=shuffle(listen?deck.list.filter(x=>meanOf(x.v)):deck.list);
+    if(!l.length)return toast("Bộ thẻ này chưa có từ nào có nghĩa tiếng Việt để đọc!");
+    l=l.slice(0,cnt==="all"?l.length:+cnt);
     const waves=[];for(let i=0;i<l.length;i+=8)waves.push(l.slice(i,i+8));
     if(waves.length>1&&waves[waves.length-1].length<4){const t=waves.pop();waves[waves.length-1].push(...t)}
-    G.current={waves,wave:0,queue:[...waves[0]],words:[],spawnT:.6,lives:5,score:0,combo:0,maxCombo:0,hits:0,wrong:0,locked:null,typed:"",lasers:[],missed:[],recent:[],hitList:[],status:"play",breakT:0,id:0,cleared:0,deckId:deck.id,flash:0,shake:0,bursts:[],mul:({slow:1,mid:1.6,fast:2.5})[lsGet("bt_spd","slow")]||1};
+    G.current={waves,wave:0,queue:[...waves[0]],words:[],spawnT:.6,lives:5,score:0,combo:0,maxCombo:0,hits:0,wrong:0,locked:null,typed:"",lasers:[],missed:[],recent:[],hitList:[],status:"play",breakT:0,id:0,cleared:0,listen,target:null,targetT:"",deckId:deck.id+(listen?":L":""),flash:0,shake:0,bursts:[],mul:({slow:1,mid:1.6,fast:2.5})[lsGet("bt_spd","slow")]||1};
     setRes(null);setScreen("play");
   };
 
@@ -167,7 +204,8 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       const p=w.it.p,v=w.it.v,top=front(v),same=top===p.kana,isL=g.locked===w.id,pr=isL?btProg(p,g.typed):0;
       const kana=[...p.kana],kEl=E("span",null,E("span",{style:{color:a.accent}},kana.slice(0,pr).join("")),kana.slice(pr).join(""));
       const col=w.hit?a.accent:a.text;
-      return E("div",{key:w.id,className:"bt-word"+(w.hit?" bt-hit":"")+(w.miss?" bt-miss":""),style:{left:w.x+"%",top:(w.y*100)+"%",color:col,background:"radial-gradient(closest-side,"+a.accent+(isL||w.hit?"66":"33")+",transparent)",textShadow:glow(a.accent,isL?14:8)}},
+      const isT=g.listen&&g.target===w.id;
+      return E("div",{key:w.id,onPointerDown:g.listen?e=>{e.preventDefault();shoot(w.id)}:undefined,className:"bt-word"+(w.hit?" bt-hit":"")+(w.miss?" bt-miss":""),style:{...(g.listen?{pointerEvents:"auto",cursor:"crosshair"}:{}),left:w.x+"%",top:(w.y*100)+"%",color:col,outline:isT?"2px dashed "+a.accent:"none",outlineOffset:4,borderRadius:16,background:"radial-gradient(closest-side,"+a.accent+(isL||w.hit?"66":"33")+",transparent)",textShadow:glow(a.accent,isL?14:8)}},
         same?E("div",{style:{fontSize:22,fontWeight:800,lineHeight:1.25}},kEl):E(React.Fragment,null,E("div",{style:{fontSize:23,fontWeight:800,lineHeight:1.2}},top),E("div",{style:{fontSize:13,fontWeight:700,opacity:.9}},kEl)),
         isL&&E("div",{style:{fontSize:11,fontWeight:800,color:a.accent,marginTop:2,letterSpacing:1}},g.typed),
         w.hit&&E("div",{className:"bt-mean",style:{background:a.card,borderColor:a.accent,color:a.text,textShadow:"none"}},v.meaning||"(chưa có nghĩa)"));
@@ -183,7 +221,12 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
           g.combo>1&&E("span",{style:{...chip,backgroundColor:"#FFF0C9",color:"#8a5a00"}},"Combo ×"+g.combo),
           btn(sndOn?"Âm thanh: bật":"Âm thanh: tắt",()=>{const n=!sndOn;lsSet("bt_snd",n?"1":"0");setSndOn(n)}),
           btn(g.status==="pause"?"Tiếp tục":"Tạm dừng",()=>{g.status=g.status==="pause"?"play":g.status==="play"?"pause":g.status;tick(x=>x+1)}),
-          btn("Thoát",()=>{g.status="over";setScreen("intro")}))),
+          btn("Thoát",()=>{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}g.status="over";setScreen("intro")}))),
+      g.listen&&E("div",{style:{...chip,display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,borderRadius:16,padding:"8px 14px"}},
+        E("span",{style:{fontSize:18}},"🔊"),
+        E("span",{style:{fontSize:13,fontWeight:800,flex:1,minWidth:140}},txtOn?(g.targetT?"Nghe: \""+g.targetT+"\" → bắn từ tiếng Nhật tương ứng":"Chuẩn bị..."):"Nghe tiếng Việt rồi bắn từ tiếng Nhật đúng nghĩa"),
+        btn("Nghe lại",()=>speakVi(g.targetT)),
+        btn(txtOn?"Ẩn chữ gợi ý":"Hiện chữ gợi ý",()=>{const n=!txtOn;lsSet("bt_txt",n?"1":"0");setTxtOn(n)})),
       E("div",{ref:fieldRef,className:"bt-field"+(g.shake>0?" bt-shake":""),style:{borderColor:g.flash>0?"#e0457b":a.border,backgroundColor:a.bg,backgroundImage:"radial-gradient("+a.accent+"88 1px,transparent 1.6px),radial-gradient("+a.accent+"55 1px,transparent 1.5px),linear-gradient(180deg,"+a.sidebar+" 0%,"+a.bg+" 100%)",backgroundSize:"83px 83px,131px 131px,auto",backgroundPosition:"0 0,41px 57px,0 0",color:a.text}},
         E("div",{style:{position:"absolute",left:0,right:0,top:"calc(74% + 58px)",borderTop:"2px dashed "+a.border}}),
         g.words.map(wordEl),
@@ -203,7 +246,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
         g.status==="pause"&&E("div",{className:"bt-over",style:{background:a.bg+"d9",color:a.text}},E("div",{style:{fontSize:22,fontWeight:800}},"Tạm dừng"),E("div",{style:{fontSize:13,opacity:.8,marginTop:4}},"Nhấn Space hoặc \"Tiếp tục\""))),
       g.recent.length>0&&E("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},g.recent.map(r=>E("span",{key:r.v.id,style:{...chip,fontWeight:700,fontSize:12}},front(r.v)+(front(r.v)!==r.p.kana?" ("+r.p.kana+")":"")+" — "+(r.v.meaning||"?")))),
       E("div",{style:{display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center",gap:8,fontSize:11,fontWeight:700,opacity:.75}},
-        E("span",null,"Space: tạm dừng · Esc: bỏ khóa · Backspace: xóa chữ"),
+        E("span",null,g.listen?"Bấm/chạm vào từ tiếng Nhật đúng nghĩa (hoặc gõ romaji) · Space: tạm dừng":"Space: tạm dừng · Esc: bỏ khóa · Backspace: xóa chữ"),
         E("button",{onClick:()=>setKb(!kb),style:{...chip,fontSize:11}},kb?"Ẩn bàn phím ảo":"Hiện bàn phím ảo")),
       kb&&E("div",{style:{display:"flex",flexDirection:"column",alignItems:"center",gap:5,userSelect:"none",touchAction:"manipulation"}},
         rows.map((r,i)=>E("div",{key:i,style:{display:"flex",gap:5,justifyContent:"center"}},[...r].map(k=>E("button",{key:k,onPointerDown:e=>{e.preventDefault();press(k)},style:{...card,border:"1px solid "+a.border,borderRadius:10,minWidth:30,height:40,fontWeight:800,fontSize:15,boxShadow:"0 2px 0 "+a.border}},k)))),
@@ -241,11 +284,15 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
   }
 
   /* ---------- TRANG GIỚI THIỆU + CHỌN BỘ THẺ ---------- */
-  const best=window.meobooksServices.localStore.getBestScore("bt",deck.id);
+  const best=mode==="listen"?window.meobooksServices.localStore.getBestScore("bt",deck.id+":L"):window.meobooksServices.localStore.getBestScore("bt",deck.id);
+  const modeCard=(k,t,d)=>E("button",{key:k,onClick:()=>{setMode(k);lsSet("bt_mode",k)},className:"tap-fx",style:{...card,border:"2px solid "+(mode===k?a.accent:a.border),borderRadius:18,padding:"14px 16px",textAlign:"left",flex:"1 1 260px"}},E("div",{style:{fontSize:15,fontWeight:800}},(mode===k?"✓ ":"")+t),E("div",{style:{fontSize:12,lineHeight:1.55,opacity:.8,marginTop:4}},d));
   return E("div",{className:"space-y-7",style:{color:a.text,maxWidth:860,margin:"0 auto"}},
     E("div",{style:{textAlign:"center"}},
       E("span",{style:{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 14px",borderRadius:99,border:"1px solid #9db4f5",background:"#eef3ff",color:"#3a5bd0",fontSize:11,fontWeight:800,letterSpacing:1}},btIc(BT_ICONS.spark,"#3a5bd0",14),"BẮN TỪ"),
       E("p",{style:{fontSize:14,lineHeight:1.75,maxWidth:700,margin:"16px auto 0",opacity:.9}},"Bắn Từ biến bộ thẻ của bạn thành một game gõ phím kiểu arcade. Các từ tiếng Nhật rơi từ đỉnh màn hình, kanji ở trên và cách đọc bằng kana bên dưới — gõ cách đọc bằng romaji để khóa mục tiêu và bắn hạ từng từ trước khi nó chạm tới phi thuyền. Bạn đi qua bộ thẻ theo từng nhóm, và nhịp độ tăng dần sau mỗi nhóm.")),
+    E("div",{style:{display:"flex",flexWrap:"wrap",gap:12}},
+      modeCard("type","Bắn Từ cổ điển","Từ tiếng Nhật rơi xuống, bạn gõ cách đọc bằng romaji để bắn hạ."),
+      modeCard("listen","Thính Xạ Thủ (mới)","Giọng đọc TIẾNG VIỆT đọc nghĩa của từ — bạn nghe rồi bắn đúng từ TIẾNG NHẬT tương ứng đang rơi (bấm/chạm hoặc gõ romaji).")),
     E("div",{style:{...card,border:"1px solid "+a.border,borderRadius:20,padding:20}},
       E("h3",{style:{fontSize:15,fontWeight:800,marginBottom:10}},"Chọn bộ thẻ"),
       all.length<1?E("p",{style:{fontSize:13,opacity:.8}},"Chưa có từ nào có cách đọc bằng kana trong kho từ vựng. Hãy thêm từ vào mục Từ vựng trước nhé!"):E(React.Fragment,null,
