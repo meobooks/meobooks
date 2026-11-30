@@ -303,11 +303,11 @@ useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)|
   // Đồng bộ từ bảng từ vựng trong Notebook sang Kho từ vựng thống nhất (có cảnh báo trùng)
   const syncNotebookRowsToVocab=async(rows,forceDup=false)=>{
     if(!k||!Ge.ready)return;
-    const list=(Array.isArray(rows)?rows:(k.vocabRows||[])).filter(r=>r.word&&r.meaning);
+    const list=(Array.isArray(rows)?rows:(k.vocabRows||[])).filter(r=>(r.word||r.kanji)&&r.meaning);
     if(!list.length)return K("Hãy nhập ít nhất 1 từ vựng có nghĩa nhé!");
     const items=list.map(r=>({
-      word:r.word,
-      kanji:r.kanji&&r.kanji!==r.word?r.kanji:"",
+      word:r.word||r.kanji,
+      kanji:r.kanji&&r.kanji!==(r.word||r.kanji)?r.kanji:"",
       reading:r.reading||"",
       meaning:r.meaning,
       word_type:r.pos||"",
