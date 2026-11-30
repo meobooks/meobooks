@@ -22,7 +22,7 @@ t('src/ui/index.js gom makeNoiTu', () => {
 
 t('legacy: NoiTu lấy từ meoFeat.ui, classOf truyền qua hàm bọc (tránh TDZ), không còn định nghĩa lại', () => {
   const legacy = read('public/legacy/index.html');
-  assert.ok(legacy.includes('const NoiTu=meoFeat.ui.makeNoiTu({front,cleanT,nbOf,classOf:(...args)=>classOf(...args),nbDeckPicker,ntSnd,shuffle,JLoading,MochiMascot,meoFeat});'));
+  assert.ok(legacy.includes('const NoiTu=meoFeat.ui.makeNoiTu({front,cleanT,nbOf,classOf:(...args)=>classOf(...args),nbDeckPicker,ntSnd,shuffle,JLoading,MochiMascot,meoFeat,btIc,BT_ICONS});'));
   assert.ok(!legacy.includes('function NoiTu('));
 });
 
