@@ -35,6 +35,12 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       ss.speak(u);
     }catch(x){}
   };
+  const pickDecoys=(g,tgt,k)=>{
+    const tk=tgt.p.kana,t0=tk[0],tl=tk.length,tt=tgt.v.word_type;
+    const cand=(g.pool||[]).filter(x=>x.v.id!==tgt.v.id&&x.p.kana!==tk);
+    const sc=x=>(x.p.kana[0]===t0?2:0)+(Math.abs(x.p.kana.length-tl)<=1?1:0)+(tt&&x.v.word_type===tt?1:0)+Math.random()*.9;
+    return cand.map(x=>({x,s:sc(x)})).sort((a,b)=>b.s-a.s).slice(0,Math.max(0,k)).map(o=>o.x);
+  };
   const meanOf=v=>String(v.meaning||"").split(/[,;/、，]/)[0].trim();
   const step=(g,dt)=>{
     g.lasers=g.lasers.filter(l=>(l.t-=dt)>0);g.bursts=(g.bursts||[]).filter(b=>(b.t-=dt)>0);
@@ -45,7 +51,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     g.words=g.words.filter(w=>!(w.dead&&(w.dead-=dt)<=0));
     g.spawnT-=dt;
     const live=g.words.filter(w=>!w.dead);
-    if(g.queue.length&&g.spawnT<=0&&live.length<cap){
+    if(!g.listen&&g.queue.length&&g.spawnT<=0&&live.length<cap){
       const W=fieldRef.current?fieldRef.current.clientWidth:600,lanes=Math.max(2,Math.min(6,Math.floor(W/150)));
       const busy=new Set(live.filter(w=>w.y<.3).map(w=>w.lane)),free=[...Array(lanes).keys()].filter(i=>!busy.has(i));
       if(!free.length)g.spawnT=.25;
@@ -53,15 +59,17 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     }
     if(g.listen){
       g.targets=(g.targets||[]).filter(id=>g.words.some(w=>w.id===id&&!w.dead));
-      if(!g.targets.length){
-        /* Đáp án chọn ngẫu nhiên trong các từ mới xuất hiện ở nửa trên màn (không phải từ gần đáy) */
-        const top=g.words.filter(w=>!w.dead&&w.y<.45),pick=top.sort(()=>Math.random()-.5).slice(0,Math.min(3,top.length));
-        if(pick.length){
-          g.targets=pick.map(w=>w.id);
-          const clues=pick.map(w=>meanOf(w.it.v)).sort(()=>Math.random()-.5);
-          g.clues=clues;g.targetT=clues.join(" · ");
-          speakVi(clues.join(". "));
-        }else g.targetT="";
+      if(!g.targets.length&&g.queue.length){
+        /* Mỗi lượt: 1 từ đúng + các đáp án nhiễu, xáo vị trí ngẫu nhiên. Nhiễu không ảnh hưởng tiến trình. */
+        const W=fieldRef.current?fieldRef.current.clientWidth:600,lanes=Math.max(2,Math.min(6,Math.floor(W/150)));
+        const tgt=g.queue.shift();
+        g.words.forEach(w=>{if(!w.dead)w.dead=.25});
+        const n=Math.min(4,lanes),laneList=[...Array(lanes).keys()].sort(()=>Math.random()-.5);
+        const items=[tgt,...pickDecoys(g,tgt,n-1)].sort(()=>Math.random()-.5);
+        const spawned=items.map((it,i)=>({id:++g.id,it,lane:laneList[i],x:(laneList[i]+.5)/lanes*100,y:-.08-Math.random()*.1}));
+        g.words.push(...spawned);
+        g.targets=[spawned.find(w=>w.it===tgt).id];
+        const clue=meanOf(tgt.v);g.clues=[clue];g.targetT=clue;speakVi(clue);
       }
     }
     g.words.forEach(w=>{
@@ -78,7 +86,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     });
     if(g.shake>0)g.shake-=dt;
     if(g.lives<=0){g.status="over";finish(g,false);return}
-    if(!g.queue.length&&!g.words.some(w=>!w.dead)){
+    if(!g.queue.length&&!g.words.some(w=>!w.dead&&(!g.listen||(g.targets||[]).includes(w.id)))){
       g.cleared++;
       if(g.wave>=g.waves.length-1){g.status="over";finish(g,true)}
       else{g.status="break";g.breakT=1.8}
@@ -154,7 +162,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     l=l.slice(0,cnt==="all"?l.length:+cnt);
     const waves=[];for(let i=0;i<l.length;i+=8)waves.push(l.slice(i,i+8));
     if(waves.length>1&&waves[waves.length-1].length<4){const t=waves.pop();waves[waves.length-1].push(...t)}
-    G.current={waves,wave:0,queue:[...waves[0]],words:[],spawnT:.6,lives:5,score:0,combo:0,maxCombo:0,hits:0,wrong:0,locked:null,typed:"",lasers:[],missed:[],recent:[],hitList:[],status:"play",breakT:0,id:0,cleared:0,listen,targets:[],clues:[],targetT:"",deckId:deck.id+(listen?":L":""),flash:0,shake:0,bursts:[],mul:({slow:1,mid:1.6,fast:2.5})[lsGet("bt_spd","slow")]||1};
+    G.current={pool:deck.list,waves,wave:0,queue:[...waves[0]],words:[],spawnT:.6,lives:5,score:0,combo:0,maxCombo:0,hits:0,wrong:0,locked:null,typed:"",lasers:[],missed:[],recent:[],hitList:[],status:"play",breakT:0,id:0,cleared:0,listen,targets:[],clues:[],targetT:"",deckId:deck.id+(listen?":L":""),flash:0,shake:0,bursts:[],mul:({slow:1,mid:1.6,fast:2.5})[lsGet("bt_spd","slow")]||1};
     setRes(null);setScreen("play");
   };
 
@@ -232,7 +240,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
           btn("Thoát",()=>{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}g.status="over";setScreen("intro")}))),
       g.listen&&E("div",{style:{...chip,display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,borderRadius:16,padding:"8px 14px"}},
         E("span",{style:{fontSize:18}},"🔊"),
-        E("span",{style:{fontSize:13,fontWeight:800,flex:1,minWidth:140}},txtOn?(g.targetT?"Nghe các nghĩa: \""+g.targetT+"\" → bắn đủ "+(g.targets||[]).length+" từ tiếng Nhật tương ứng":"Chuẩn bị..."):"Nghe nhiều nghĩa tiếng Việt cùng lúc rồi bắn đủ các từ tiếng Nhật tương ứng"),
+        E("span",{style:{fontSize:13,fontWeight:800,flex:1,minWidth:140}},txtOn?(g.targetT?"Nghe nghĩa: \""+g.targetT+"\" → bắn từ tiếng Nhật tương ứng":"Chuẩn bị..."):"Nghe nghĩa tiếng Việt rồi bắn đúng từ tiếng Nhật giữa các lựa chọn"),
         btn("Nghe lại",()=>speakVi(g.targetT)),
         btn(txtOn?"Ẩn chữ gợi ý":"Hiện chữ gợi ý",()=>{const n=!txtOn;lsSet(txtKey,n?"1":"0");setTxtOn(n)})),
       E("div",{ref:fieldRef,className:"bt-field"+(g.shake>0?" bt-shake":""),style:{borderColor:g.flash>0?"#e0457b":a.border,backgroundColor:a.bg,backgroundImage:"radial-gradient("+a.accent+"88 1px,transparent 1.6px),radial-gradient("+a.accent+"55 1px,transparent 1.5px),linear-gradient(180deg,"+a.sidebar+" 0%,"+a.bg+" 100%)",backgroundSize:"83px 83px,131px 131px,auto",backgroundPosition:"0 0,41px 57px,0 0",color:a.text}},
@@ -297,7 +305,7 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
   return E("div",{className:"space-y-7",style:{color:a.text,maxWidth:860,margin:"0 auto"}},
     E("div",{style:{textAlign:"center"}},
       E("span",{style:{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 14px",borderRadius:99,border:"1px solid #9db4f5",background:"#eef3ff",color:"#3a5bd0",fontSize:11,fontWeight:800,letterSpacing:1}},btIc(BT_ICONS.spark,"#3a5bd0",14),fixedMode==="listen"?"THÍNH XẠ THỦ":"BẮN TỪ"),
-      E("p",{style:{fontSize:14,lineHeight:1.75,maxWidth:700,margin:"16px auto 0",opacity:.9}},fixedMode==="listen"?"Thính Xạ Thủ đọc nghĩa tiếng Việt của nhiều từ cùng lúc, theo thứ tự đã xáo trộn. Bạn phải nghe, nhận ra và bắn đủ mọi từ tiếng Nhật tương ứng đang rơi trước khi chúng chạm đáy.":"Bắn Từ biến bộ thẻ của bạn thành một game gõ phím kiểu arcade. Các từ tiếng Nhật rơi từ đỉnh màn hình, kanji ở trên và cách đọc bằng kana bên dưới — gõ cách đọc bằng romaji để khóa mục tiêu và bắn hạ từng từ trước khi nó chạm tới phi thuyền. Bạn đi qua bộ thẻ theo từng nhóm, và nhịp độ tăng dần sau mỗi nhóm.")),
+      E("p",{style:{fontSize:14,lineHeight:1.75,maxWidth:700,margin:"16px auto 0",opacity:.9}},fixedMode==="listen"?"Thính Xạ Thủ đọc một nghĩa tiếng Việt mỗi lượt. Bạn phải nghe, nhận ra và bắn đúng từ tiếng Nhật tương ứng giữa các lựa chọn xáo trộn. Các lựa chọn sai chỉ để gây nhiễu.":"Bắn Từ biến bộ thẻ của bạn thành một game gõ phím kiểu arcade. Các từ tiếng Nhật rơi từ đỉnh màn hình, kanji ở trên và cách đọc bằng kana bên dưới — gõ cách đọc bằng romaji để khóa mục tiêu và bắn hạ từng từ trước khi nó chạm tới phi thuyền. Bạn đi qua bộ thẻ theo từng nhóm, và nhịp độ tăng dần sau mỗi nhóm.")),
     !fixedMode&&E("div",{style:{display:"flex",flexWrap:"wrap",gap:12}},
       modeCard("type","Bắn Từ cổ điển","Từ tiếng Nhật rơi xuống, bạn gõ cách đọc bằng romaji để bắn hạ."),
       modeCard("listen","Thính Xạ Thủ (mới)","Giọng đọc TIẾNG VIỆT đọc nghĩa của từ — bạn nghe rồi bắn đúng từ TIẾNG NHẬT tương ứng đang rơi (bấm/chạm hoặc gõ romaji).")),
