@@ -54,7 +54,8 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
     if(g.listen){
       g.targets=(g.targets||[]).filter(id=>g.words.some(w=>w.id===id&&!w.dead));
       if(!g.targets.length){
-        const live=g.words.filter(w=>!w.dead),pick=[...live].sort(()=>Math.random()-.5).slice(0,Math.min(3,live.length));
+        /* Đáp án chọn ngẫu nhiên trong các từ mới xuất hiện ở nửa trên màn (không phải từ gần đáy) */
+        const top=g.words.filter(w=>!w.dead&&w.y<.45),pick=top.sort(()=>Math.random()-.5).slice(0,Math.min(3,top.length));
         if(pick.length){
           g.targets=pick.map(w=>w.id);
           const clues=pick.map(w=>meanOf(w.it.v)).sort(()=>Math.random()-.5);
@@ -67,6 +68,8 @@ export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf
       if(w.dead)return;
       w.y+=spd*dt;
       if(w.y>=.74){
+        /* Thính Xạ Thủ: từ nhiễu (không phải đáp án) rơi xuống thì bỏ qua, không mất mạng */
+        if(g.listen&&!(g.targets||[]).includes(w.id)){w.dead=.25;return}
         w.dead=.25;w.miss=true;g.lives--;g.combo=0;g.queue.push(w.it);g.shake=.3;
         if(!g.missed.find(m=>m.v.id===w.it.v.id))g.missed.push(w.it);
         if(g.locked===w.id){g.locked=null;g.typed=""}
