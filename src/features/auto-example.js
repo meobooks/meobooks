@@ -1,7 +1,7 @@
 // Tự tạo câu ví dụ cho từ mới thêm vào kho (qua AI, dùng API key đã nhập). Dựng prompt và kiểm tra kết quả là hàm thuần.
 // Câu chỉ được nhận khi Xây Câu có thể cắt được, để trò chơi dùng được ngay.
 import { askClaude } from './lookup.js';
-import { buildItems } from './sentence-bridge.js';
+import { buildItems, findTarget } from './sentence-bridge.js';
 
 const LATIN_RE = /[A-Za-zÀ-ỹĐđ]/;
 
@@ -89,4 +89,24 @@ export const backfillExamples = async (vocab, { askFn = askClaude, onPatch, onPr
 export const canUseSentence = (v, jp, vi) => {
   if (!String(jp || '').trim() || !String(vi || '').trim()) return false;
   return buildItems([{ ...v, example_jp: String(jp).trim(), example_vi: String(vi).trim() }]).length === 1;
+};
+
+// Đọc nhiều dòng "câu tiếng Nhật | bản dịch" (ngăn bằng | hoặc tab). Dòng trống bị bỏ qua.
+export const parseBulkLines = (text) =>
+  String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const parts = l.split(/\s*\|\s*|\t/);
+    return { jp: (parts[0] || '').trim(), vi: parts.slice(1).join(' | ').trim() };
+  }).filter((x) => x.jp);
+
+// Ghép mỗi dòng với một từ còn thiếu (kiểu 'new') có mặt trong câu và dùng được. Mỗi từ chỉ nhận một câu.
+export const matchBulk = (lines, vocab) => {
+  const used = new Set();
+  const pairs = [];
+  let skipped = 0;
+  lines.forEach(({ jp, vi }) => {
+    const v = (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'new'
+      && findTarget(x, jp) && canUseSentence(x, jp, vi));
+    if (v) { used.add(v.id); pairs.push({ v, jp, vi }); } else skipped++;
+  });
+  return { pairs, skipped };
 };

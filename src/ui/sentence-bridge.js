@@ -6,7 +6,7 @@ import {
   readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
-import { needsExample, backfillExamples, canUseSentence } from '../features/auto-example.js';
+import { needsExample, backfillExamples, canUseSentence, parseBulkLines, matchBulk } from '../features/auto-example.js';
 import { JLoading } from './shared.js';
 
 const E = React.createElement;
@@ -41,7 +41,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [keyDraft, setKeyDraft] = useState('');
   const [manualOpen, setManualOpen] = useState(false);
   const [manualShow, setManualShow] = useState(10);
-  const [drafts, setDrafts] = useState({}); // {done,total} khi đang tạo câu cho cả kho
+  const [drafts, setDrafts] = useState({});
+  const [bulkText, setBulkText] = useState(''); // {done,total} khi đang tạo câu cho cả kho
   const [items, setItems] = useState([]);
   const [idx, setIdx] = useState(0);
   const [placed, setPlaced] = useState(0);
@@ -73,6 +74,14 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     jl.updateVocab(v.id, { example_jp: jp, example_vi: vi });
     setDrafts((x) => { const n = { ...x }; delete n[v.id]; return n; });
     toast('Đã lưu câu.');
+  };
+  // Dán nhiều câu cùng lúc. Mỗi dòng: câu tiếng Nhật | bản dịch. Dòng không khớp bị bỏ qua và được báo lại.
+  const saveBulk = () => {
+    const { pairs, skipped } = matchBulk(parseBulkLines(bulkText), jl.vocab);
+    if (!pairs.length) { toast('Không dòng nào khớp từ còn thiếu. Kiểm tra: câu chứa đúng từ và có bản dịch sau dấu |.'); return; }
+    pairs.forEach(({ v, jp, vi }) => jl.updateVocab(v.id, { example_jp: jp, example_vi: vi }));
+    setBulkText('');
+    toast('Đã lưu ' + pairs.length + ' câu, bỏ qua ' + skipped + ' dòng.');
   };
   const hasKey = !!window.meobooksServices.localStore.getAiKey();
   // Ô nhập key khi trình duyệt chưa có key. Key chỉ lưu trên trình duyệt này, cùng khóa mà app vẫn dùng.
@@ -227,6 +236,17 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           className: 'tap-fx',
           style: { ...chip, justifySelf: 'start', cursor: 'pointer' },
         }, (manualOpen ? '▾ ' : '▸ ') + 'Thêm câu thủ công (' + missingList.length + ' từ còn thiếu)'),
+        manualOpen && E('div', { style: { display: 'grid', gap: 8, border: '1px dashed ' + a.border, borderRadius: 14, padding: 10 } },
+          E('div', { style: { fontWeight: 800 } }, 'Thêm hàng loạt'),
+          E('div', { style: { fontSize: 12, opacity: 0.75 } }, 'Mỗi dòng: câu tiếng Nhật | bản dịch tiếng Việt. Câu phải chứa đúng từ cần học.'),
+          E('textarea', {
+            value: bulkText,
+            rows: 5,
+            placeholder: '毎日学校へ行きます | Tôi đi học mỗi ngày.',
+            onChange: (e) => setBulkText(e.target.value),
+            style: { padding: '8px 10px', borderRadius: 10, border: '1px solid ' + a.border, fontSize: 13, color: a.text, background: a.card, width: '100%' },
+          }),
+          E('button', { onClick: saveBulk, className: 'tap-fx', style: { ...chip, justifySelf: 'start', cursor: 'pointer' } }, 'Lưu hàng loạt')),
         manualOpen && missingList.slice(0, manualShow).map((v) => {
           const d = drafts[v.id] || {};
           const inputStyle = { padding: '8px 10px', borderRadius: 10, border: '1px solid ' + a.border, fontSize: 13, color: a.text, background: a.card, width: '100%' };

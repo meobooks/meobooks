@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as S from '../src/features/sentence-bridge.js';
-import { buildExamplePrompt, validateExample, canUseSentence } from '../src/features/auto-example.js';
+import { buildExamplePrompt, validateExample, canUseSentence, parseBulkLines, matchBulk } from '../src/features/auto-example.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let passed = 0;
@@ -216,6 +216,23 @@ t('thêm câu thủ công: chỉ nhận câu dùng được trong Xây Câu', ()
   assert.equal(canUseSentence(v, '毎日家へ行きます', 'Tôi về nhà.'), false);
   assert.equal(canUseSentence(v, '毎日学校へ行きます', ''), false);
   assert.equal(canUseSentence(v, '', 'x'), false);
+});
+
+t('thêm hàng loạt: đọc dòng "câu | bản dịch" và ghép với từ còn thiếu', () => {
+  const lines = parseBulkLines('毎日学校へ行きます | Tôi đi học mỗi ngày.\n\n私はパンを食べます\t Tôi ăn bánh mì.\n猫です | Là con mèo.');
+  assert.deepEqual(lines.map((l) => l.jp), ['毎日学校へ行きます', '私はパンを食べます', '猫です']);
+  assert.equal(lines[1].vi, 'Tôi ăn bánh mì.');
+  const vocab = [
+    { id: 1, kanji: '学校', reading: 'がっこう', meaning: 'trường học' },
+    { id: 2, word: 'パン', meaning: 'bánh mì' },
+    { id: 3, word: '猫', meaning: 'con mèo', example_jp: '猫です', example_vi: 'Là con mèo.' },
+    { id: 4, word: '犬', meaning: 'con chó' },
+  ];
+  const r = matchBulk(lines, vocab);
+  assert.deepEqual(r.pairs.map((p) => p.v.id), [1, 2]);
+  assert.equal(r.skipped, 1);
+  const dup = matchBulk(parseBulkLines('毎日学校へ行きます | a\n学校へ行く | b'), vocab);
+  assert.equal(dup.pairs.length, 1);
 });
 
 t('src/ui/sentence-bridge.js: có mục thêm câu thủ công', () => {
