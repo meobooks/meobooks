@@ -26,7 +26,7 @@ export const NAV_GROUPS=[
 ];
 export const NAV_TO_PATH={roadmap:"roadmap",games:"games",jyt:"ytlisten",home:"dashboard",notebooks:"notebooks",vocab:"vocabulary",jstudy:"study",jgame:"gamification",planner:"planner",settings:"profile",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
 export const ROUTE_TO_NAV={roadmap:"roadmap",games:"games",ytlisten:"jyt",dashboard:"home",gamification:"jgame",notebooks:"notebooks",notebook:"notebooks",notes:"notebooks",vocabulary:"vocab",study:"jstudy",planner:"planner",profile:"settings",settings:"settings",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
-export const DEF_COLS=[{id:"word",label:"Từ vựng"},{id:"reading",label:"Cách đọc"},{id:"kanji",label:"Hán tự"},{id:"meaning",label:"Nghĩa"},{id:"pos",label:"Từ loại"},{id:"example",label:"Ví dụ"},{id:"note",label:"Ghi chú"}];
+export const DEF_COLS=[{id:"word",label:"Từ vựng"},{id:"reading",label:"Cách đọc"},{id:"meaning",label:"Nghĩa"},{id:"note",label:"Ghi chú"}];
 export const FIXED_COLS={word:"Từ vựng",reading:"Cách đọc",meaning:"Nghĩa"};
 export const UI_STYLES=[
   {id:"anime",name:"Anime Kawaii",desc:"Bo tròn mềm, nền lấp lánh chấm nhỏ"},

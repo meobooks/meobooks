@@ -15,7 +15,10 @@ export const parseVocabPaste = (text, now = Date.now()) =>
     .trim()
     .split('\n')
     .map((s, r) => {
-      const x = s.split(/[-|:;\t]/).map((i) => i.trim());
+      // Ưu tiên tách bằng Tab, rồi đến dấu có khoảng trắng hai bên (" - ", " | "...) để nghĩa chứa
+      // dấu - : ; (vd "ăn; uống") không bị cắt mất chữ; cuối cùng mới dùng cách tách cũ.
+      const parts = s.includes('\t') ? s.split('\t') : /\s[-|:;]\s/.test(s) ? s.split(/\s+[-|:;]\s+/) : s.split(/[-|:;]/);
+      const x = parts.map((i) => i.trim());
       return {
         id: 'v-bulk-' + now + '-' + r,
         word: x[0] || '',

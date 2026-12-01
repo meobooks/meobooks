@@ -8,10 +8,10 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 t('src/ui/noi-tu.js xuất makeNoiTu nhận các phụ thuộc đã truyền vào', () => {
   const s = read('src/ui/noi-tu.js');
-  assert.ok(s.includes('export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat })'));
+  assert.ok(s.includes('export function makeNoiTu({ front, cleanT, nbOf, classOf, nbDeckPicker, ntSnd, shuffle, JLoading, MochiMascot, meoFeat, btIc=defaultBtIc, BT_ICONS=UI_BT_ICONS })'));
   assert.ok(s.includes('Nối Từ'));
   assert.ok(s.includes('meoFeat.noitu.playPool(deck.list,usedSet,order)'));
-  assert.ok(s.includes('const maxN=Math.min(100,playPool.length);'), 'slider dùng maxN phải được khai báo');
+  assert.ok(s.includes('const maxN=playPool.length;'), 'slider dùng maxN phải được khai báo');
 });
 
 t('src/ui/index.js gom makeNoiTu', () => {
@@ -22,7 +22,7 @@ t('src/ui/index.js gom makeNoiTu', () => {
 
 t('legacy: NoiTu lấy từ meoFeat.ui, classOf truyền qua hàm bọc (tránh TDZ), không còn định nghĩa lại', () => {
   const legacy = read('public/legacy/index.html');
-  assert.ok(legacy.includes('const NoiTu=meoFeat.ui.makeNoiTu({front,cleanT,nbOf,classOf:(...args)=>classOf(...args),nbDeckPicker,ntSnd,shuffle,JLoading,MochiMascot,meoFeat});'));
+  assert.ok(legacy.includes('const NoiTu=meoFeat.ui.makeNoiTu({front,cleanT,nbOf,classOf:(...args)=>classOf(...args),nbDeckPicker,ntSnd,shuffle,JLoading,MochiMascot,meoFeat,btIc,BT_ICONS});'));
   assert.ok(!legacy.includes('function NoiTu('));
 });
 

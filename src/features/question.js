@@ -4,6 +4,9 @@ import { shuffleArr } from './smart-session.js';
 // Chữ hiển thị chính của từ: kanji nếu có, nếu không thì từ gốc
 export const front = (o) => o.kanji || o.word;
 
+// Từ chưa có nghĩa vẫn phải hiện đáp án đúng (không để ô trống): người học bấm "✎ Sửa" để bổ sung
+export const NO_MEANING = '(chưa có nghĩa — bấm ✎ Sửa)';
+
 // Chọn tối đa 4 đáp án (gồm đáp án đúng `correct`), lấy nhiễu từ `pool` (bỏ chính từ `a`), rồi xáo thứ tự
 export const pickOpts = (pool, a, getter, correct, rng = Math.random) => {
   const set = new Set([correct]);
@@ -29,7 +32,7 @@ export const hintOf = (v) => {
 // Dựng câu hỏi cho một từ theo chế độ `mode`; `pool` là toàn bộ từ vựng dùng để lấy đáp án nhiễu
 export const buildQuestion = (mode, a, pool, rng = Math.random) => {
   const hint = hintOf(a);
-  if (mode === 'jp_to_vi') return { v: a, mode, prompt: front(a), sub: a.reading && a.reading !== front(a) ? a.reading : '', correct: a.meaning, options: pickOpts(pool, a, (b) => b.meaning, a.meaning, rng), hint };
+  if (mode === 'jp_to_vi') { const m = a.meaning || NO_MEANING; return { v: a, mode, prompt: front(a), sub: a.reading && a.reading !== front(a) ? a.reading : '', correct: m, options: pickOpts(pool, a, (b) => b.meaning, m, rng), hint }; }
   if (mode === 'vi_to_jp') return { v: a, mode, prompt: a.meaning, correct: front(a), options: pickOpts(pool, a, front, front(a), rng), hint };
   if (mode === 'type_reading') return { v: a, mode, prompt: front(a), sub: 'Điền cách đọc (hiragana / romaji)', correct: a.reading || front(a), accepts: [a.reading, a.word, a.kanji].filter(Boolean), hint: hint.filter((x) => !x.startsWith('Cách đọc')) };
   if (mode === 'type_meaning') return { v: a, mode, prompt: front(a), sub: (a.reading && a.reading !== front(a) ? '(' + a.reading + ') ' : '') + 'Điền nghĩa tiếng Việt', correct: a.meaning, accepts: String(a.meaning || '').split(/[,;/、，]/).map((x) => x.trim()).concat([a.meaning]).filter(Boolean), hint: hint.filter((x) => !x.startsWith('Nghĩa')) };

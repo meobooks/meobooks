@@ -26,7 +26,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       })();
       return()=>{alive=false};
     },[]);
-    if(open)return E(RmLesson,{lesson:open,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
+    if(open)return E(RmLesson,{lesson:open,lang:lg,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
     const lvE=meoFeat.roadmap.resolveLevel(RM_LV_BY_LANG[lg],lv);const lb=meoFeat.roadmap.booksFor(books,lvE,lg);
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};
     return E("div",{className:"max-w-3xl mx-auto space-y-6"},

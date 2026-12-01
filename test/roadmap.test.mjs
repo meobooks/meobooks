@@ -63,6 +63,20 @@ const vocabTableSrc = readFileSync(new URL('../src/ui/vocab-table.js', import.me
 assert.equal(vocabTableSrc.includes('export function VocabTable('), true);
 console.log('ok - VocabTable nằm trong src/ui/vocab-table.js và legacy dùng parseVocabLines');
 
+// Bổ sung: 9 cột (Giải thích, Cách dùng) và tương thích ngược với bài 7 cột
+const nine = parseVocabLines('1|爱|ài|yêu|我爱你。|Wǒ ài nǐ.|Tôi yêu bạn.|Động từ.|Dùng 爱 + tân ngữ.');
+assert.equal(nine[0].explanation, 'Động từ.');
+assert.equal(nine[0].usage, 'Dùng 爱 + tân ngữ.');
+const seven = parseVocabLines('1|爱|ài|yêu|我爱你。|Wǒ ài nǐ.|Tôi yêu bạn.');
+assert.equal(seven[0].explanation, '');
+assert.equal(seven[0].usage, '');
+assert.equal(seven[0].word, '爱');
+const mixed = parseVocabLines('1|爱|ài|yêu|x|y|z|Giải thích|\n2|吧|ba|nhé|x|y|z');
+assert.equal(mixed[0].explanation, 'Giải thích');
+assert.equal(mixed[0].usage, '');
+assert.equal(mixed[1].usage, '');
+console.log('ok - parseVocabLines: 9 cột, 7 cột và cột 9 trống');
+
 // Kho từ: tick mở chọn sổ, bỏ tick xóa khỏi kho; App gắn khoAdd/khoRemove
 const legacyKho = readFileSync(new URL('../public/legacy/index.html', import.meta.url), 'utf8');
 assert.equal(appSrc.includes('khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E'), true);

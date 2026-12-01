@@ -12,7 +12,7 @@ export function makeUseJlpt(deps) {
     !o||!a||L.current===o.id||(L.current=o.id,(async()=>{
       var m;const y=dayKey(),l=weekKey();let p={vocab:[],srs:{},profile:EMPTY_PROFILE,quests:[],ach:[],log:[],sessions:0};
       if(b)try{
-        const[C,g,T,H,S,d,E]=await Promise.all([supabase.from("vocab_items").select("*").order("created_at",{ascending:!1}),supabase.from("srs_records").select("*"),supabase.from("profiles").select("*").eq("id",o.id).maybeSingle(),supabase.from("user_quests").select("*").in("period_key",[y,l]),supabase.from("user_achievements").select("achievement_id"),supabase.from("exp_log").select("*").order("created_at",{ascending:!1}).limit(15),supabase.from("study_sessions").select("id",{count:"exact",head:!0})]),G=[C,g,T,H,S,d].find(U=>U.error);
+        const[C,g,T,H,S,d,E]=await Promise.race([new Promise((_,rj)=>setTimeout(()=>rj(new Error("Hết thời gian chờ máy chủ")),3000)),Promise.all([supabase.from("vocab_items").select("*").order("created_at",{ascending:!1}),supabase.from("srs_records").select("*"),supabase.from("profiles").select("*").eq("id",o.id).maybeSingle(),supabase.from("user_quests").select("*").in("period_key",[y,l]),supabase.from("user_achievements").select("achievement_id"),supabase.from("exp_log").select("*").order("created_at",{ascending:!1}).limit(15),supabase.from("study_sessions").select("id",{count:"exact",head:!0})])]),G=[C,g,T,H,S,d].find(U=>U.error);
         if(G)throw G.error;
         let J=T.data;J||(J={id:o.id,display_name:((m=o.user_metadata)==null?void 0:m.display_name)||"",...EMPTY_PROFILE},await supabase.from("profiles").upsert(J));
         p={vocab:C.data||[],srs:Object.fromEntries((g.data||[]).map(U=>[U.vocab_id,U])),profile:J,quests:H.data||[],ach:(S.data||[]).map(U=>U.achievement_id),log:d.data||[],sessions:E.count||0};
@@ -31,7 +31,7 @@ export function makeUseJlpt(deps) {
       }catch(C){console.error(C),c("Không tải được dữ liệu từ vựng từ máy chủ, đang dùng dữ liệu cục bộ"),L.current=null;try{const loc=window.meobooksServices.localStore.getJlptLocal(o.id);if(loc)p={...p,...loc}}catch{}}
       else try{const C=window.meobooksServices.localStore.getJlptLocal(o.id);C&&(p={...p,...C,quests:(C.quests||[]).filter(g=>g.period_key===y||g.period_key===l)})}catch{}
       const h=QUEST_DEFS.filter(C=>!p.quests.some(g=>g.quest_id===C.id&&g.period_key===(C.type==="daily"?y:l))).map(C=>({quest_id:C.id,quest_type:C.type,progress:0,target:C.target,completed:!1,claimed:!1,period_key:C.type==="daily"?y:l}));
-      if(h.length)if(b){const{data:C}=await supabase.from("user_quests").insert(h).select();p.quests=[...p.quests,...C||[]]}else p.quests=[...p.quests,...h.map(C=>({...C,id:jlId()}))];
+      if(h.length)if(b){try{const{data:C}=await supabase.from("user_quests").insert(h).select();p.quests=[...p.quests,...C||[]]}catch(x){console.error(x)}}else p.quests=[...p.quests,...h.map(C=>({...C,id:jlId()}))];
       u({...p,ready:!0});
     })())
   },[o&&o.id,a]);

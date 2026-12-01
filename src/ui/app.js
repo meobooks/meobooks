@@ -48,8 +48,9 @@ useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)|
     if(!supabase||e.id==="preview-user"){applyLocal();return}
     if(!navigator.onLine){applyLocal(),p("offline");return}
     try{
-      meoCloudLoaded=false;const{data:F,error:_}=await window.meobooksServices.sync.fetchRow(e.id);
+      if(window.meoLoadedFor!==e.id)meoCloudLoaded=false;const{data:F,error:_}=await window.meobooksServices.sync.fetchRow(e.id);
       if(_){console.error("Supabase fetch error:",_),p("error"),m(_.message||JSON.stringify(_)),applyLocal();return}
+      window.meoLoadedFor=e.id;
       const plan=meoFeat.syncPolicy.cloudLoadPlan({hasLocal:!!localObj,cloudRow:F});
       if(plan==="merge"){
         // Tự động hợp nhất (Merge) dữ liệu trên máy & dữ liệu trên tài khoản Supabase để đảm bảo không bao giờ mất dữ liệu
@@ -188,7 +189,7 @@ useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)|
 
   const _e=(e=NOTE_TEMPLATES[0],t=null)=>{
     var _;const s="page-"+Date.now(),r=t||pe||((_=E[0])==null?void 0:_.id)||"nb-jp",x=E.find(O=>O.id===r);
-    const F=[{id:s,notebookId:r,title:`${e.name.split("(")[0].trim()} - ${new Date().toLocaleDateString("vi-VN")}`,type:e.type,subject:(x==null?void 0:x.subject)||"Japanese",content:e.defaultContent||"",vocabRows:e.defaultVocab?JSON.parse(JSON.stringify(e.defaultVocab)):[],customColumns:[{id:"word",label:"Từ vựng"},{id:"reading",label:"Cách đọc"},{id:"kanji",label:"Hán tự"},{id:"meaning",label:"Nghĩa"},{id:"pos",label:"Từ loại"},{id:"example",label:"Ví dụ"},{id:"note",label:"Ghi chú"}],grammarData:e.defaultGrammar?{...e.defaultGrammar}:NOTE_TEMPLATES[2].defaultGrammar,kanjiData:e.defaultKanji?{...e.defaultKanji}:NOTE_TEMPLATES[3].defaultKanji,readingData:e.defaultReading?{...e.defaultReading}:NOTE_TEMPLATES[4].defaultReading,listeningData:e.defaultListening?{...e.defaultListening}:NOTE_TEMPLATES[5].defaultListening,writingData:e.defaultWriting?{...e.defaultWriting}:NOTE_TEMPLATES[6].defaultWriting,stickers:[],paperStyle:S.paperStyle||"cream",fontFamily:S.fontFamily||"'Nunito', sans-serif",fontSize:S.fontSize||16,favorite:!1,trashed:!1,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()},...J];
+    const F=[{id:s,notebookId:r,title:`${e.name.split("(")[0].trim()} - ${new Date().toLocaleDateString("vi-VN")}`,type:e.type,subject:(x==null?void 0:x.subject)||"Japanese",content:e.defaultContent||"",vocabRows:e.defaultVocab?JSON.parse(JSON.stringify(e.defaultVocab)):[],customColumns:DEF_COLS,grammarData:e.defaultGrammar?{...e.defaultGrammar}:NOTE_TEMPLATES[2].defaultGrammar,kanjiData:e.defaultKanji?{...e.defaultKanji}:NOTE_TEMPLATES[3].defaultKanji,readingData:e.defaultReading?{...e.defaultReading}:NOTE_TEMPLATES[4].defaultReading,listeningData:e.defaultListening?{...e.defaultListening}:NOTE_TEMPLATES[5].defaultListening,writingData:e.defaultWriting?{...e.defaultWriting}:NOTE_TEMPLATES[6].defaultWriting,stickers:[],paperStyle:S.paperStyle||"cream",fontFamily:S.fontFamily||"'Nunito', sans-serif",fontSize:S.fontSize||16,favorite:!1,trashed:!1,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()},...J];
     U(F),W({pages:F}),npRef.current=s,setRm(!1),ce(s),M("editor"),xe(!1),K("Đã tạo trang ghi chép mới!")
   };
 
@@ -303,11 +304,11 @@ useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)|
   // Đồng bộ từ bảng từ vựng trong Notebook sang Kho từ vựng thống nhất (có cảnh báo trùng)
   const syncNotebookRowsToVocab=async(rows,forceDup=false)=>{
     if(!k||!Ge.ready)return;
-    const list=(Array.isArray(rows)?rows:(k.vocabRows||[])).filter(r=>r.word&&r.meaning);
+    const list=(Array.isArray(rows)?rows:(k.vocabRows||[])).filter(r=>(r.word||r.kanji)&&r.meaning);
     if(!list.length)return K("Hãy nhập ít nhất 1 từ vựng có nghĩa nhé!");
     const items=list.map(r=>({
-      word:r.word,
-      kanji:r.kanji&&r.kanji!==r.word?r.kanji:"",
+      word:r.word||r.kanji,
+      kanji:r.kanji&&r.kanji!==(r.word||r.kanji)?r.kanji:"",
       reading:r.reading||"",
       meaning:r.meaning,
       word_type:r.pos||"",
@@ -616,7 +617,7 @@ return H("div",{className:"min-h-screen bg-gradient-to-br from-[#F8DDE8] via-[#F
 
         w==="vocab"&&React.createElement(JlptVocab,{jl:Ge,theme:n,notebooks:E,stats:S.vstats||{},onSyncToNotebook:syncWordToNotebook}),
 
-        w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
+        w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,onSyncToNotebook:syncWordToNotebook,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
 
         w==="roadmap"&&React.createElement(N2Roadmap,{theme:n,subject:activeSubj,khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E,done:S.roadmapDone||{},onDone:ids=>{const add=Array.isArray(ids)?ids:[ids];const m={...(S.roadmapDone||{})};add.forEach(k=>{m[k]=true});fe({roadmapDone:m})}}),
 

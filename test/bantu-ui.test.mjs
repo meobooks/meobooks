@@ -9,7 +9,7 @@ const idx = readFileSync('src/ui/index.js', 'utf8');
 
 t('src/ui/bantu.js xuất makeBanTu với đầy đủ dependency', () => {
   assert.ok(mod.includes('export function makeBanTu({ JLoading, btOf, btProg, btIc, BT_ICONS, cleanT, nbOf, nbDeckPicker, classOf, front, shuffle })'));
-  assert.ok(mod.includes('return function BanTu({jl,theme:a'));
+  assert.ok(mod.includes('const BanTuCore=function BanTu({jl,theme:a'));
 });
 
 t('src/ui/index.js gom makeBanTu', () => {

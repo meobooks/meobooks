@@ -7,10 +7,10 @@ const legacy = readFileSync(new URL('../public/legacy/index.html', import.meta.u
 let passed = 0;
 function t(name, fn) { fn(); passed++; console.log('ok -', name); }
 
-t('roundSize: kẹp trong [10, min(100, số từ)]', () => {
+t('roundSize: kẹp trong [10, số từ có sẵn]', () => {
   assert.equal(N.roundSize(20, 50), 20);
   assert.equal(N.roundSize(5, 50), 10);
-  assert.equal(N.roundSize(200, 150), 100);
+  assert.equal(N.roundSize(200, 150), 150);
   assert.equal(N.roundSize(20, 15), 15);
 });
 
