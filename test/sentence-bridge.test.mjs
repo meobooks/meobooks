@@ -204,6 +204,12 @@ t('src/ui/sentence-bridge.js: có chế độ fresh, nút chơi lại, và đán
   console.log('ok - backfill: tạo câu, chỉ dịch khi có câu tiếng Nhật, dừng khi lỗi liên tiếp');
 }
 
+t('src/ui/sentence-bridge.js: có ô nhập API key khi chưa có key', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(s.includes("setRaw('mochi_ai_key', k)"));
+  assert.ok(s.includes('!hasKey &&'));
+});
+
 t('src/ui/sentence-bridge.js: có nút tạo câu cho các từ còn thiếu', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(s.includes('backfillExamples(jl.vocab'));
