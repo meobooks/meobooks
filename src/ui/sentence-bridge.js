@@ -210,7 +210,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         },
       }),
 
-      // HUD: chỉ hiện từ được đánh dấu. Câu dịch và câu tiếng Nhật chỉ hiện khi xây đúng xong.
+      // HUD: đề bài là câu tiếng Việt để người chơi tự dịch. Câu tiếng Nhật chỉ hiện khi xây đúng xong.
       E('div', {
         style: {
           position: 'absolute',
@@ -226,8 +226,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         E('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, fontWeight: 800, color: SCENE.ink } },
           E('span', { style: { opacity: 0.7 } }, 'Từ:'),
           E('span', { style: { backgroundColor: SCENE.amber, color: SCENE.ink, borderRadius: 8, padding: '2px 10px', fontSize: 15 } }, cur.target),
-          !solved && E('span', { style: { opacity: 0.75, fontWeight: 700 } }, 'Xây câu có từ này')),
-        solved && E('div', {
+          E('span', { style: { opacity: 0.75, fontWeight: 700 } }, solved ? 'Đã dịch đúng' : 'Dịch câu này sang tiếng Nhật')),
+        E('div', {
           style: {
             marginTop: 6,
             backgroundColor: 'rgba(59,43,29,0.82)',
@@ -238,7 +238,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
             fontWeight: 800,
             lineHeight: 1.45,
           },
-        }, cur.sentence, E('br'), cur.vi || '(chưa có bản dịch câu)')),
+        }, solved ? [cur.sentence, E('br', { key: 'br' }), cur.vi] : cur.vi)),
 
       // Ván cầu: các cụm đã lát và ô trống chờ
       E('div', {

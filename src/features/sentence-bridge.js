@@ -69,7 +69,8 @@ export const buildItems = (vocab = [], rng = Math.random) => {
   (vocab || []).forEach((v) => {
     // Một số câu ví dụ có bản dịch tiếng Việt nối liền phía sau: chỉ giữ phần tiếng Nhật trước chữ Latin đầu tiên
     const sentence = String(v.example_jp || '').split(LATIN_RE)[0].trim();
-    if (!sentence || seen.has(sentence)) return;
+    // Cần bản dịch tiếng Việt: đó là đề bài để người chơi tự dịch
+    if (!sentence || !String(v.example_vi || '').trim() || seen.has(sentence)) return;
     const target = findTarget(v, sentence);
     const sp = target && splitChunks(sentence, target);
     if (!sp) return;

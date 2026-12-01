@@ -50,7 +50,7 @@ t('splitChunks: trả về null khi không đủ điều kiện', () => {
 
 t('buildItems: bỏ phần bản dịch tiếng Việt lẫn trong câu ví dụ', () => {
   const items = S.buildItems([
-    { id: 9, word: '害', reading: 'がい', meaning: 'tác hại', example_jp: 'タバコは健康に害がある Thuốc lá có hại cho sức khỏe' },
+    { id: 9, word: '害', reading: 'がい', meaning: 'tác hại', example_jp: 'タバコは健康に害がある Thuốc lá có hại cho sức khỏe', example_vi: 'Thuốc lá có hại cho sức khỏe.' },
   ], () => 0.5);
   assert.equal(items.length, 1);
   assert.equal(items[0].sentence, 'タバコは健康に害がある');
@@ -136,8 +136,17 @@ t('src/ui/sentence-bridge.js: một nút quay lại, câu dịch chỉ hiện kh
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(!s.includes('back()'));
   assert.ok(s.includes('const solved = !!msg?.complete;'));
-  assert.ok(s.includes('solved && E('));
+  assert.ok(s.includes('solved ?'));
   assert.ok(read('src/ui/jlpt-hook.js').includes("autoExample(x)"));
+});
+
+t('buildItems: chỉ nhận câu có bản dịch tiếng Việt để người chơi tự dịch', () => {
+  const items = S.buildItems([
+    { id: 1, word: 'パン', meaning: 'bánh mì', example_jp: '私はパンを食べます' },
+    { id: 2, word: 'パン', meaning: 'bánh mì', example_jp: '私はパンを食べます', example_vi: 'Tôi ăn bánh mì.' },
+  ], () => 0.5);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].vi, 'Tôi ăn bánh mì.');
 });
 
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
