@@ -1,5 +1,5 @@
-// Trò chơi Xây Câu: đọc nghĩa câu ví dụ, tìm từ được đánh dấu, rồi chạm các cụm theo đúng thứ tự để lát ván qua hẻm núi.
-// Sai thứ tự thì mất một mạng nhưng không lộ đáp án.
+// Trò chơi Xây Câu: đọc nghĩa câu ví dụ, tìm từ được đánh dấu, rồi chạm các cụm theo đúng thứ tự để lát ván qua con sông.
+// Sai thứ tự thì mất một mạng nhưng không lộ đáp án. Mochi nhỏ đi qua cầu theo số cụm đã lát.
 import React, { useMemo, useState } from 'react';
 import {
   LIVES, PRACTICE_SIZES, buildItems, shuffleTiles, judgeTap, sentenceScore, bridgeXp,
@@ -10,13 +10,27 @@ import { JLoading } from './shared.js';
 const E = React.createElement;
 
 const HOW = [
-  ['Đọc nghĩa của câu và tìm từ được đánh dấu.'],
-  ['Chạm các cụm từ theo đúng thứ tự để lát ván qua hẻm núi — mỗi cụm là một từ kèm các trợ từ đi sau nó.'],
-  ['Chọn sai sẽ mất một mạng nhưng không bao giờ lộ đáp án — bạn vẫn tiếp tục tự giải.'],
-  ['Hoàn thành câu và chú mèo sẽ nhảy sang bờ bên kia — rồi câu tiếp theo bắt đầu.'],
+  'Đọc nghĩa của câu và tìm từ được đánh dấu.',
+  'Chạm các cụm từ theo đúng thứ tự để lát ván qua con sông — mỗi cụm là một từ kèm các trợ từ đi sau nó.',
+  'Chọn sai sẽ mất một mạng nhưng không bao giờ lộ đáp án — bạn vẫn tiếp tục tự giải.',
+  'Hoàn thành câu và Mochi sẽ sang bờ bên kia — rồi câu tiếp theo bắt đầu.',
 ];
 
-export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {} }) {
+// Bảng màu cảnh: cố định để giống ảnh tham chiếu, không đổi theo giao diện
+const SCENE = {
+  sky: 'linear-gradient(180deg, #8fd0f5 0%, #cfeaff 60%, #e6f5ff 100%)',
+  grass: '#7fc96a',
+  grassDark: '#5aa64c',
+  bank: '#6b4a32',
+  water: 'linear-gradient(180deg, #5fb8ea 0%, #2f8fd0 100%)',
+  plank: '#fff4dc',
+  plankEdge: '#d9a441',
+  amber: '#f5b82e',
+  amberEdge: '#c98a0c',
+  ink: '#3b2b1d',
+};
+
+export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}, Mochi = null }) {
   const [screen, setScreen] = useState('intro'); // intro | play | end
   const [size, setSize] = useState(5);
   const [items, setItems] = useState([]);
@@ -71,7 +85,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         const d = done + 1;
         setTotal((t) => t + sentenceScore({ n: cur.chunks.length, wrong }));
         setDone(d);
-        setMsg({ ok: true, complete: true, text: 'Cầu đã nối xong! Chú mèo sang bờ bên kia.' });
+        setMsg({ ok: true, complete: true, text: 'Cầu đã nối xong! Mochi sang bờ bên kia.' });
       } else {
         setMsg(null);
       }
@@ -116,7 +130,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         E('ol', { style: { display: 'grid', gap: 8, paddingLeft: 0, listStyle: 'none' } },
           HOW.map((t, i) => E('li', { key: i, style: { display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.5 } },
             E('span', { style: { flex: 'none', width: 24, height: 24, borderRadius: 99, background: a.accent, color: onAcc, fontWeight: 800, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, i + 1),
-            E('span', null, t[0]))))),
+            E('span', null, t)))),
+      ),
       E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 16, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
         E('span', { style: { fontSize: 13, fontWeight: 800 } }, 'Số câu mỗi lượt:'),
         PRACTICE_SIZES.map((n) => E('button', {
@@ -135,8 +150,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     return E('div', { className: 'space-y-4', style: { color: a.text } },
       back(),
       E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 20, textAlign: 'center' } },
-        E('div', { style: { fontSize: 40 } }, '🐱'),
-        E('h3', { style: { fontSize: 20, fontWeight: 800, marginTop: 6 } }, lives > 0 ? 'Qua hẻm núi rồi!' : 'Cầu chưa xong'),
+        Mochi ? E('div', { style: { display: 'flex', justifyContent: 'center' } }, E(Mochi, { mood: 'happy', size: 96 })) : E('div', { style: { fontSize: 40 } }, '🐱'),
+        E('h3', { style: { fontSize: 20, fontWeight: 800, marginTop: 6 } }, lives > 0 ? 'Qua sông rồi!' : 'Cầu chưa xong'),
         E('p', { style: { fontSize: 14, marginTop: 8 } }, 'Đã xây ' + done + ' / ' + items.length + ' câu · Điểm ' + total),
         E('p', { style: { fontSize: 12, opacity: 0.75, marginTop: 4 } }, 'XP nhận: ' + bridgeXp(done)),
         E('div', { style: { display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16, flexWrap: 'wrap' } },
@@ -145,10 +160,24 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   }
 
   // ---------- màn chơi ----------
+  const n = cur.chunks.length;
   const trayTiles = tiles.filter((k) => k >= placed);
-  const planks = cur.chunks.map((text, k) => ({ text, k }));
+  const mochiAction = msg?.complete ? 'smile' : (msg && !msg.ok) ? 'angry' : placed > 0 ? 'walk' : 'happy';
+  // Mochi đứng trên bờ trái lúc đầu, rồi đi dần sang bờ phải theo số cụm đã lát
+  const mochiLeft = 6 + (placed / n) * 76;
 
-  return E('div', { className: 'space-y-4', style: { color: a.text } },
+  const bankStyle = (side) => ({
+    position: 'absolute',
+    top: '42%',
+    bottom: 0,
+    [side]: 0,
+    width: '34%',
+    background: 'linear-gradient(180deg, ' + SCENE.grass + ' 0%, ' + SCENE.grassDark + ' 100%)',
+    borderTop: '6px solid ' + SCENE.bank,
+    borderRadius: side === 'left' ? '0 40px 0 0' : '40px 0 0 0',
+  });
+
+  return E('div', { className: 'space-y-3', style: { color: a.text } },
     E('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, justifyContent: 'space-between' } },
       back(),
       E('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
@@ -156,53 +185,123 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         E('span', { style: chip }, 'Câu ' + (idx + 1) + ' / ' + items.length),
         E('span', { style: chip }, 'Điểm ' + total))),
 
-    E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14 } },
-      E('div', { style: { fontSize: 12, opacity: 0.7, fontWeight: 700 } }, 'Nghĩa của câu'),
-      E('div', { style: { fontSize: 16, fontWeight: 800, marginTop: 4, lineHeight: 1.5 } },
-        cur.vi || ('(chưa có bản dịch câu) · Nghĩa từ: ' + (cur.meaning || '?'))),
-      E('div', { style: { fontSize: 13, marginTop: 8 } },
-        'Từ được đánh dấu: ',
-        E('b', { style: { color: a.accent, fontSize: 15 } }, cur.target),
-        cur.meaning ? E('span', { style: { opacity: 0.75 } }, ' — ' + cur.meaning) : null)),
-
-    // Hẻm núi và ván cầu: các cụm đã lát hiện trên cầu, chú mèo đứng ở đầu ván
+    // Cảnh chơi: nền trời, đồi, hai bờ, dòng sông và cây cầu ván
     E('div', {
       style: {
-        borderRadius: 18,
-        padding: '18px 14px',
-        background: 'linear-gradient(180deg, ' + a.accentSoft + ' 0%, #bfe0f7 55%, #9ccbee 100%)',
-        border: '1px solid ' + a.border,
+        position: 'relative',
+        width: '100%',
+        height: 360,
+        borderRadius: 22,
+        overflow: 'hidden',
+        background: SCENE.sky,
+        boxShadow: '0 6px 18px rgba(0,0,0,0.12)',
+        border: '3px solid ' + SCENE.plankEdge,
       },
     },
-      E('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, minHeight: 64 } },
-        E('span', { style: { fontSize: 26, marginRight: 4 } }, '🐱'),
-        planks.map(({ text, k }) => k < placed
+      // Đồi xa
+      E('div', { style: { position: 'absolute', left: '-10%', right: '-10%', top: '22%', height: '40%', borderRadius: '50%', background: '#5fa856' } }),
+      E('div', { style: { position: 'absolute', left: '25%', right: '-20%', top: '30%', height: '40%', borderRadius: '50%', background: '#4b9446' } }),
+      // Hai bờ và sông
+      E('div', { style: bankStyle('left') }),
+      E('div', { style: bankStyle('right') }),
+      E('div', {
+        style: {
+          position: 'absolute',
+          top: '42%',
+          bottom: 0,
+          left: '34%',
+          right: '34%',
+          background: SCENE.water,
+          borderTop: '6px solid ' + SCENE.bank,
+        },
+      }),
+
+      // HUD: đề bài, nằm trên cùng cảnh
+      E('div', {
+        style: {
+          position: 'absolute',
+          top: 10,
+          left: 10,
+          right: 10,
+          backgroundColor: 'rgba(255,255,255,0.88)',
+          borderRadius: 16,
+          padding: '8px 12px',
+          border: '1px solid ' + SCENE.plankEdge,
+        },
+      },
+        E('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, fontWeight: 800, color: SCENE.ink } },
+          E('span', { style: { opacity: 0.7 } }, 'Từ:'),
+          E('span', { style: { backgroundColor: SCENE.amber, color: SCENE.ink, borderRadius: 8, padding: '2px 10px', fontSize: 15 } }, cur.target),
+          cur.meaning ? E('span', { style: { opacity: 0.75, fontWeight: 700 } }, cur.meaning) : null),
+        E('div', {
+          style: {
+            marginTop: 6,
+            backgroundColor: 'rgba(59,43,29,0.82)',
+            color: '#fff',
+            borderRadius: 10,
+            padding: '6px 10px',
+            fontSize: 14,
+            fontWeight: 800,
+            lineHeight: 1.45,
+          },
+        }, cur.vi || ('(chưa có bản dịch câu) · Nghĩa từ: ' + (cur.meaning || '?')))),
+
+      // Ván cầu: các cụm đã lát và ô trống chờ
+      E('div', {
+        style: {
+          position: 'absolute',
+          top: '52%',
+          left: '6%',
+          right: '6%',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: 6,
+        },
+      },
+        cur.chunks.map((text, k) => k < placed
           ? E('span', {
             key: k,
             style: {
-              backgroundColor: '#fff',
-              border: '2px solid ' + a.accent,
-              borderRadius: 10,
+              backgroundColor: SCENE.plank,
+              border: '2px solid ' + SCENE.plankEdge,
+              borderRadius: 8,
               padding: '6px 10px',
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: 800,
-              boxShadow: '0 2px 0 ' + a.border,
+              color: SCENE.ink,
+              boxShadow: '0 3px 0 ' + SCENE.plankEdge,
             },
           }, text)
           : E('span', {
             key: k,
             style: {
-              border: '2px dashed #7aa9d6',
-              borderRadius: 10,
+              border: '2px dashed ' + SCENE.amber,
+              borderRadius: 8,
               padding: '6px 14px',
               minWidth: 48,
               textAlign: 'center',
-              fontSize: 16,
-              opacity: 0.5,
-              color: '#3c6a98',
+              fontSize: 15,
+              fontWeight: 800,
+              color: SCENE.amberEdge,
+              backgroundColor: 'rgba(255,255,255,0.35)',
             },
-          }, '?')),
-        E('span', { style: { fontSize: 22, marginLeft: 'auto' } }, '🏁'))),
+          }, '?'))),
+
+      // Mochi nhỏ đứng trên ván, đi dần qua cầu
+      Mochi && E('div', {
+        style: {
+          position: 'absolute',
+          top: '36%',
+          left: mochiLeft + '%',
+          transform: 'translateX(-50%)',
+          transition: 'left 0.6s ease',
+          width: 56,
+          height: 56,
+          pointerEvents: 'none',
+        },
+      }, E(Mochi, { mood: 'happy', action: mochiAction, size: 56 })),
+    ),
 
     msg && E('div', {
       style: {
@@ -216,21 +315,32 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
       },
     }, msg.text),
 
-    // Khay các cụm xáo trộn: chạm đúng thứ tự
-    !msg?.complete && E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' } },
+    // Khay cụm từ xáo trộn: chạm đúng thứ tự
+    !msg?.complete && E('div', {
+      style: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 10,
+        justifyContent: 'center',
+        padding: '12px 8px',
+        borderRadius: 18,
+        backgroundColor: 'rgba(59,43,29,0.08)',
+      },
+    },
       trayTiles.map((k) => E('button', {
         key: k,
         onClick: () => tap(k),
         className: 'tap-fx',
         style: {
-          ...card,
-          border: '2px solid ' + a.border,
+          backgroundColor: SCENE.amber,
+          border: 'none',
+          borderBottom: '4px solid ' + SCENE.amberEdge,
           borderRadius: 14,
           padding: '10px 16px',
-          fontSize: 18,
+          fontSize: 17,
           fontWeight: 800,
-          color: a.text,
-          boxShadow: '0 3px 0 ' + a.border,
+          color: SCENE.ink,
+          cursor: 'pointer',
         },
       }, cur.chunks[k]))),
 

@@ -111,6 +111,13 @@ t('src/ui/games-hub.js có thẻ Xây Câu và nhánh cauchu', () => {
   assert.ok(s.includes('Xây Câu'));
 });
 
+t('src/ui/sentence-bridge.js dùng Mochi nhỏ thay cho nhân vật cũ', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(s.includes('Mochi = null'));
+  assert.ok(s.includes('action: mochiAction'));
+  assert.ok(read('src/ui/games-hub.js').includes('Mochi:MochiMascot'));
+});
+
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(!s.includes("'Câu gốc: '"));
