@@ -204,10 +204,10 @@ t('src/ui/sentence-bridge.js: có chế độ fresh, nút chơi lại, và đán
   console.log('ok - backfill: tạo câu, chỉ dịch khi có câu tiếng Nhật, dừng khi lỗi liên tiếp');
 }
 
-t('src/ui/sentence-bridge.js: có ô nhập API key khi chưa có key', () => {
+t('src/ui/sentence-bridge.js: không còn ô nhập key, vẫn có nút xóa key', () => {
   const s = read('src/ui/sentence-bridge.js');
-  assert.ok(s.includes("setRaw('mochi_ai_key', k)"));
-  assert.ok(s.includes('!hasKey &&'));
+  assert.ok(!s.includes('Dán API key'));
+  assert.ok(!s.includes("setRaw('mochi_ai_key', k)"));
   assert.ok(s.includes("setRaw('mochi_ai_key', '')"));
 });
 

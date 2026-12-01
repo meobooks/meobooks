@@ -38,7 +38,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [mode, setMode] = useState('fresh'); // fresh: bỏ câu đã chơi | all: tất cả
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(null);
-  const [keyDraft, setKeyDraft] = useState('');
   const [manualOpen, setManualOpen] = useState(false);
   const [manualShow, setManualShow] = useState(10);
   const [drafts, setDrafts] = useState({});
@@ -84,16 +83,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     toast('Đã lưu ' + pairs.length + ' câu, bỏ qua ' + skipped + ' dòng.');
   };
   const hasKey = !!window.meobooksServices.localStore.getAiKey();
-  // Ô nhập key khi trình duyệt chưa có key. Key chỉ lưu trên trình duyệt này, cùng khóa mà app vẫn dùng.
-  const saveKey = () => {
-    const k = keyDraft.trim();
-    if (!k) return;
-    window.meobooksServices.localStore.setRaw('mochi_ai_key', k);
-    setKeyDraft('');
-    setTick((t) => t + 1);
-    toast('Đã lưu API key trên trình duyệt này.');
-  };
-
   // Xóa key đã lưu trên trình duyệt này
   const clearKey = () => {
     window.meobooksServices.localStore.setRaw('mochi_ai_key', '');
@@ -102,7 +91,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   };
 
   const runBackfill = async () => {
-    if (!window.meobooksServices.localStore.getAiKey()) { toast('Nhập API key Anthropic trước để tạo câu.'); return; }
+    if (!window.meobooksServices.localStore.getAiKey()) { toast('Chưa có API key Anthropic trên trình duyệt này.'); return; }
     setBusy({ done: 0, total: missingCount });
     const res = await backfillExamples(jl.vocab, {
       onPatch: (id, patch) => jl.updateVocab(id, patch),
@@ -222,15 +211,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         }, 'Chơi lại từ đầu')),
       (missingCount > 0 || busy) && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
         E('span', null, 'Còn ' + missingCount + ' từ chưa có câu hoặc bản dịch.'),
-        !hasKey && E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, width: '100%' } },
-          E('input', {
-            type: 'password',
-            value: keyDraft,
-            placeholder: 'Dán API key Anthropic (sk-ant-…)',
-            onChange: (e) => setKeyDraft(e.target.value),
-            style: { flex: '1 1 220px', padding: '8px 12px', borderRadius: 12, border: '1px solid ' + a.border, fontSize: 13, color: a.text, background: a.card },
-          }),
-          E('button', { onClick: saveKey, className: 'tap-fx', style: { ...chip, cursor: 'pointer' } }, 'Lưu key')),
         E('button', {
           onClick: runBackfill,
           disabled: !!busy,
