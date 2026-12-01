@@ -1,6 +1,7 @@
 // Hook dữ liệu JLPT, chuyển từ public/legacy/index.html (tách JLPT bước 3).
 // Phụ thuộc của app cũ (client Supabase, helper, hằng số) được truyền vào qua makeUseJlpt.
 import { useEffect, useRef, useState } from 'react';
+import { autoExample } from '../features/auto-example.js';
 
 export function makeUseJlpt(deps) {
   const { supabase, dayKey, weekKey, jlId, norm, levelOf, addDaysKey, ACH_DEFS, EMPTY_PROFILE, QUEST_DEFS, sm2, meoFeat } = deps;
@@ -62,6 +63,8 @@ export function makeUseJlpt(deps) {
     if(!filtered.length)return{added:0,dups:dupList,items:[]};
     let p;if(b){const{data:m,error:C}=await supabase.from("vocab_items").insert(filtered).select();if(C)return console.error(C),c("Lỗi thêm từ vựng"),{added:0,dups:dupList,items:[]};p=m,await D(supabase.from("srs_records").upsert(p.map(g=>({user_id:o.id,vocab_id:g.id})),{onConflict:"user_id,vocab_id"}))}else{const m=new Date().toISOString();p=filtered.map(C=>({...C,id:jlId(),user_id:o.id,created_at:m,updated_at:m}))}
     const h=Object.fromEntries(p.map(m=>[m.id,{vocab_id:m.id,ease_factor:2.5,interval_days:0,repetitions:0,next_review:dayKey(),last_reviewed:null}]));
+    // Từ chưa có câu ví dụ: nhờ AI tạo nền, không chờ. Lỗi hoặc chưa có API key thì bỏ qua.
+    p.filter(x=>!x.example_jp).forEach(x=>{autoExample(x).then(ex=>{if(ex)q(x.id,ex)}).catch(()=>{})});
     return u(m=>({vocab:[...p,...m.vocab],srs:{...m.srs,...h}})),await z(),await B("add",p.length),await j(p.length>0?Math.min(5,Math.max(1,Math.ceil(p.length/5))):0,"vocab_add"),await w(),{added:p.length,dups:dupList,items:p};
   };
   const q=async(y,l)=>{u(p=>({vocab:p.vocab.map(h=>h.id===y?{...h,...l}:h)})),b&&await D(supabase.from("vocab_items").update({...l,updated_at:new Date().toISOString()}).eq("id",y))};

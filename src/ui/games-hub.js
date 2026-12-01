@@ -8,7 +8,7 @@ export function makeGamesHub({ BanTu, NoiTu, MochiMascot }) {
     const E=React.createElement,[game,setGame]=useState(null);
     if(game==="cauchu")return E("div",{className:"space-y-4"},
       E("button",{onClick:()=>setGame(null),className:"tap-fx",style:{backgroundColor:a.accentSoft,color:a.text,borderRadius:12,padding:"6px 14px",fontSize:12,fontWeight:800}},"← Trò chơi"),
-      E(SentenceBridge,{jl,theme:a,onXp,toast}));
+      E(SentenceBridge,{jl,theme:a,onXp,toast,Mochi:MochiMascot}));
     if(game==="bantu")return E("div",{className:"space-y-4"},
       E("button",{onClick:()=>setGame(null),className:"tap-fx",style:{backgroundColor:a.accentSoft,color:a.text,borderRadius:12,padding:"6px 14px",fontSize:12,fontWeight:800}},"← Trò chơi"),
       E(BanTu,{jl,theme:a,notebooks,nbViews,stats,onXp,toast,fixedMode:"type"}));

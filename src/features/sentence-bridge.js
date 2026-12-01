@@ -2,11 +2,16 @@
 // Mỗi cụm là một từ kèm các trợ từ đi sau nó, ví dụ: 私は | パンを | 食べます.
 
 export const LIVES = 3;
-export const PRACTICE_SIZES = [5, 8, 10];
+// Số câu mỗi lượt; 0 nghĩa là tất cả câu còn lại
+export const ROUND_SIZES = [5, 10, 20, 0];
+// Lưu riêng cho Xây Câu, không dùng chung với Nối Từ / Bắn Từ
+export const XC_PLAYED_KEY = 'xc_played';
 
 // Trợ từ kết thúc một cụm. Trợ từ đứng liền nhau (には) chỉ cắt sau trợ từ cuối.
 const PARTICLE_RE = /から|まで|より|は|が|を|に|で|と|も|へ|の|や/g;
 // Dấu và khoảng trắng không hiển thị trên ván cầu
+// Chữ Latin hoặc tiếng Việt có dấu: dấu hiệu phần dịch lẫn vào câu tiếng Nhật
+const LATIN_RE = /[A-Za-zÀ-ỹĐđ]/;
 const PUNCT_RE = /[\s、。，．,.!?！？「」『』（）()…・~〜"'“”‘’]/g;
 
 // Từ được đánh dấu trong câu: thử kanji, rồi từ gốc, rồi cách đọc. Trả về chuỗi xuất hiện trong câu hoặc ''.
@@ -65,8 +70,10 @@ export const buildItems = (vocab = [], rng = Math.random) => {
   const seen = new Set();
   const out = [];
   (vocab || []).forEach((v) => {
-    const sentence = String(v.example_jp || '').trim();
-    if (!sentence || seen.has(sentence)) return;
+    // Một số câu ví dụ có bản dịch tiếng Việt nối liền phía sau: chỉ giữ phần tiếng Nhật trước chữ Latin đầu tiên
+    const sentence = String(v.example_jp || '').split(LATIN_RE)[0].trim();
+    // Cần bản dịch tiếng Việt: đó là đề bài để người chơi tự dịch
+    if (!sentence || !String(v.example_vi || '').trim() || seen.has(sentence)) return;
     const target = findTarget(v, sentence);
     const sp = target && splitChunks(sentence, target);
     if (!sp) return;
@@ -103,3 +110,16 @@ export const sentenceScore = ({ n, wrong }) => Math.max(0, 10 + n * 2 - wrong * 
 
 // XP nhận khi kết thúc: 1 mỗi 2 câu hoàn thành, từ 1 đến 10 (0 nếu chưa xong câu nào).
 export const bridgeXp = (done) => (done > 0 ? Math.min(10, Math.max(1, Math.floor(done / 2))) : 0);
+
+// Các câu đã chơi đúng (theo id từ vựng)
+export const readXcPlayed = (get) => {
+  try { const a = JSON.parse(get(XC_PLAYED_KEY, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+};
+export const writeXcPlayed = (set, ids) => set(XC_PLAYED_KEY, JSON.stringify([...new Set(ids)]));
+
+// Chế độ 'fresh' bỏ các câu đã chơi; 'all' giữ tất cả
+export const pickMode = (items, playedIds, mode) =>
+  mode === 'fresh' ? items.filter((x) => !playedIds.includes(x.id)) : items;
+
+// Cắt một lượt: size 0 là lấy hết
+export const takeRound = (items, size) => (size > 0 ? items.slice(0, size) : items);

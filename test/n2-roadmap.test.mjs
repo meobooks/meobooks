@@ -12,6 +12,7 @@ t('src/ui/n2-roadmap.js xuất makeN2Roadmap nhận các phụ thuộc đã truy
   assert.ok(s.includes('Lantern Lane'));
   assert.ok(s.includes('roadmap_books'));
   assert.ok(s.includes('roadmap_lessons'));
+  assert.ok(s.includes('E(RmLesson,{lesson:open,lang:lg,theme:a,'));
 });
 
 t('src/ui/index.js gom makeN2Roadmap', () => {

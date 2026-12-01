@@ -14,6 +14,13 @@ t('src/ui/rm-lesson.js xuất makeRmLesson nhận rmNorm, VocabTable, meoFeat', 
   assert.ok(s.includes('meoFeat.roadmap.parseVocabLines(l.content)'));
 });
 
+t('RmLesson nhận lang và dùng VocabFlip cho bài tiếng Trung, VocabTable cho còn lại', () => {
+  const s = read('src/ui/rm-lesson.js');
+  assert.ok(s.includes("import { VocabFlip } from './vocab-flip.js';"));
+  assert.ok(s.includes('function RmLesson({lesson:l,lang,theme:a,'));
+  assert.ok(s.includes('E(lang==="zh"?VocabFlip:VocabTable,{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks})'));
+});
+
 t('src/ui/index.js gom makeRmLesson', () => {
   const s = read('src/ui/index.js');
   assert.ok(s.includes("import { makeRmLesson } from './rm-lesson.js';"));

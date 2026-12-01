@@ -14,7 +14,8 @@ export function booksFor(books, level, lang) {
 // Chuẩn hóa chuỗi để so khớp: bỏ khoảng trắng thừa, chữ thường.
 export const rmNorm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 
-// Phân tích nội dung bài từ vựng dạng bảng: mỗi dòng "STT|Từ|Pinyin|Nghĩa|Câu ví dụ|Pinyin ví dụ|Dịch nghĩa".
+// Phân tích nội dung bài từ vựng dạng bảng: mỗi dòng "STT|Từ|Pinyin|Nghĩa|Câu ví dụ|Pinyin ví dụ|Dịch nghĩa|Giải thích|Cách dùng".
+// Cột 8 và 9 không bắt buộc: bài cũ chỉ có 7 cột vẫn chạy, hai trường đó để trống.
 // Trả về null nếu nội dung không đúng dạng này (khi đó hiển thị như đoạn văn).
 export function parseVocabLines(text) {
   const lines = String(text || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -29,5 +30,7 @@ export function parseVocabLines(text) {
     example: r[4],
     examplePinyin: r[5],
     exampleMeaning: r[6],
+    explanation: r[7] || "",
+    usage: r[8] || "",
   }));
 }

@@ -9,8 +9,15 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 t('src/ui/vocab-table.js xuất VocabTable và giữ khóa kho từ', () => {
   const s = read('src/ui/vocab-table.js');
   assert.ok(s.includes('export function VocabTable({rows,lessonId,theme:a,khoAdd,khoRemove,notebooks})'));
-  assert.ok(s.includes('const key="rm_kho_"+lessonId;'));
+  assert.ok(s.includes("import { useKho, KhoPicker, KhoMsg } from './kho-tick.js';"));
+  assert.ok(s.includes('const kho=useKho({rows,lessonId,khoAdd,khoRemove,notebooks});'));
+});
+
+t('src/ui/kho-tick.js giữ khóa kho từ và thông báo chọn sổ (dùng chung VocabTable và VocabFlip)', () => {
+  const s = read('src/ui/kho-tick.js');
+  assert.ok(s.includes('export const khoKey = (lessonId) => "rm_kho_" + lessonId;'));
   assert.ok(s.includes('Chưa có sổ nào. Hãy tạo sổ trước.'));
+  assert.ok(s.includes('export function useKho('));
 });
 
 t('src/ui/index.js gom VocabTable', () => {
