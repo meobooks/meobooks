@@ -7,6 +7,8 @@ export const PRACTICE_SIZES = [5, 8, 10];
 // Trợ từ kết thúc một cụm. Trợ từ đứng liền nhau (には) chỉ cắt sau trợ từ cuối.
 const PARTICLE_RE = /から|まで|より|は|が|を|に|で|と|も|へ|の|や/g;
 // Dấu và khoảng trắng không hiển thị trên ván cầu
+// Chữ Latin hoặc tiếng Việt có dấu: dấu hiệu phần dịch lẫn vào câu tiếng Nhật
+const LATIN_RE = /[A-Za-zÀ-ỹĐđ]/;
 const PUNCT_RE = /[\s、。，．,.!?！？「」『』（）()…・~〜"'“”‘’]/g;
 
 // Từ được đánh dấu trong câu: thử kanji, rồi từ gốc, rồi cách đọc. Trả về chuỗi xuất hiện trong câu hoặc ''.
@@ -65,7 +67,8 @@ export const buildItems = (vocab = [], rng = Math.random) => {
   const seen = new Set();
   const out = [];
   (vocab || []).forEach((v) => {
-    const sentence = String(v.example_jp || '').trim();
+    // Một số câu ví dụ có bản dịch tiếng Việt nối liền phía sau: chỉ giữ phần tiếng Nhật trước chữ Latin đầu tiên
+    const sentence = String(v.example_jp || '').split(LATIN_RE)[0].trim();
     if (!sentence || seen.has(sentence)) return;
     const target = findTarget(v, sentence);
     const sp = target && splitChunks(sentence, target);

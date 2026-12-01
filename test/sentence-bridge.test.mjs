@@ -47,6 +47,15 @@ t('splitChunks: trả về null khi không đủ điều kiện', () => {
   assert.equal(S.splitChunks('猫', '猫'), null); // chỉ một cụm
 });
 
+t('buildItems: bỏ phần bản dịch tiếng Việt lẫn trong câu ví dụ', () => {
+  const items = S.buildItems([
+    { id: 9, word: '害', reading: 'がい', meaning: 'tác hại', example_jp: 'タバコは健康に害がある Thuốc lá có hại cho sức khỏe' },
+  ], () => 0.5);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].sentence, 'タバコは健康に害がある');
+  assert.ok(items[0].chunks.every((c) => !/[A-Za-z]/.test(c)));
+});
+
 t('findTarget: thử kanji, rồi từ gốc, rồi cách đọc', () => {
   assert.equal(S.findTarget({ kanji: '学校', word: 'がっこう', reading: 'がっこう' }, '学校へ行く'), '学校');
   assert.equal(S.findTarget({ word: 'がっこう', reading: 'がっこう' }, 'がっこうへ行く'), 'がっこう');
