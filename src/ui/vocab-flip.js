@@ -92,14 +92,14 @@ function FlipCard({ row, theme: a, kho }) {
     onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(true) } },
     style: { ...faceBase, cursor: "pointer", pointerEvents: flipped ? "none" : "auto" },
   },
-    E("label", { className: "self-end inline-flex items-center gap-1 text-xs font-extrabold px-2 py-1 rounded-lg", style: { backgroundColor: a.accentSoft, color: a.text }, onClick: (e) => e.stopPropagation() },
+    E("label", { style: { alignSelf: "flex-end", display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 12, fontSize: 12, fontWeight: 800, backgroundColor: a.accentSoft, color: a.text, cursor: "pointer" }, onClick: (e) => e.stopPropagation() },
       E("input", { type: "checkbox", checked: !!kho.map[row.stt], disabled: kho.busy, onChange: () => kho.onTick(row.stt) }),
       "Kho từ"),
     E("div", { className: "vf-front-body" },
       E("div", { className: "vf-hanzi" },
         E("div", { style: { fontSize: "clamp(96px, 28vw, 180px)", fontWeight: 800, lineHeight: 1.05, whiteSpace: "nowrap" } }, row.word),
         row.pinyin && E("div", { className: "text-xl font-bold mt-2", style: { color: a.accent } }, row.pinyin)),
-      E("div", { className: "vf-info space-y-2" },
+      E("div", { className: "vf-info" },
         row.meaning && E(Block, { label: "Nghĩa", a }, row.meaning),
         row.explanation && E(Block, { label: "Giải thích", a }, row.explanation),
         row.example && E(Block, { label: "✍️ Ví dụ", a },
@@ -135,12 +135,13 @@ export function VocabFlip({ rows, lessonId, theme: a, khoAdd, khoRemove, noteboo
   const row = rows[i];
   const navBtn = (label, fn, disabled) => E("button", { onClick: fn, disabled, className: "tap-fx px-4 py-2 rounded-xl text-xs font-extrabold disabled:opacity-40", style: { backgroundColor: a.accentSoft, color: a.text } }, label);
   return E("div", { className: "space-y-3" },
-    E("style", null, ".vf-front-body{display:flex;flex-direction:column;gap:16px;align-items:flex-start}" +
-      "@media (min-width:720px){.vf-front-body{flex-direction:row;gap:28px}.vf-hanzi{flex:0 0 auto}.vf-info{flex:1;min-width:0}}"),
+    E("style", null, ".vf-front-body{display:flex;flex-direction:column;gap:16px;align-items:stretch;width:100%}" +
+      ".vf-info{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}" +
+      "@media (min-width:720px){.vf-front-body{flex-direction:row;align-items:flex-start;gap:28px}.vf-hanzi{flex:0 0 auto}.vf-info{flex:1}}"),
     E(KhoPicker, { kho, theme: a }),
     E(KhoMsg, { kho }),
     row && E(FlipCard, { key: row.stt, row, theme: a, kho }),
-    E("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
+    E("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", paddingBottom: 72 } },
       navBtn("← Thẻ trước", () => setIdx(Math.max(0, i - 1)), i === 0),
       E("span", { className: "text-xs font-extrabold" }, (i + 1) + " / " + total),
       navBtn("Thẻ sau →", () => setIdx(Math.min(total - 1, i + 1)), i >= total - 1)));
