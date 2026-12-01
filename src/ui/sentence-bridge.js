@@ -94,6 +94,13 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     toast('Đã lưu API key trên trình duyệt này.');
   };
 
+  // Xóa key đã lưu trên trình duyệt này
+  const clearKey = () => {
+    window.meobooksServices.localStore.setRaw('mochi_ai_key', '');
+    setTick((t) => t + 1);
+    toast('Đã xóa API key trên trình duyệt này.');
+  };
+
   const runBackfill = async () => {
     if (!window.meobooksServices.localStore.getAiKey()) { toast('Nhập API key Anthropic trước để tạo câu.'); return; }
     setBusy({ done: 0, total: missingCount });
@@ -229,7 +236,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           disabled: !!busy,
           className: 'tap-fx',
           style: { ...chip, marginLeft: 'auto', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 },
-        }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu')),
+        }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu'),
+        hasKey && E('button', { onClick: clearKey, className: 'tap-fx', style: { ...chip, cursor: 'pointer', background: '#fff1f1', color: '#b00020' } }, 'Xóa API key')),
       missingList.length > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
         E('button', {
           onClick: () => setManualOpen((o) => !o),

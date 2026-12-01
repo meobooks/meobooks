@@ -208,6 +208,7 @@ t('src/ui/sentence-bridge.js: có ô nhập API key khi chưa có key', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(s.includes("setRaw('mochi_ai_key', k)"));
   assert.ok(s.includes('!hasKey &&'));
+  assert.ok(s.includes("setRaw('mochi_ai_key', '')"));
 });
 
 t('thêm câu thủ công: chỉ nhận câu dùng được trong Xây Câu', () => {
