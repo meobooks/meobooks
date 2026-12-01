@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as S from '../src/features/sentence-bridge.js';
+import { buildExamplePrompt, validateExample } from '../src/features/auto-example.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let passed = 0;
@@ -116,6 +117,27 @@ t('src/ui/sentence-bridge.js dùng Mochi nhỏ thay cho nhân vật cũ', () => 
   assert.ok(s.includes('Mochi = null'));
   assert.ok(s.includes('action: mochiAction'));
   assert.ok(read('src/ui/games-hub.js').includes('Mochi:MochiMascot'));
+});
+
+t('auto-example: prompt có từ đích, validate loại câu lẫn Latin hoặc không cắt được', () => {
+  const v = { id: 1, kanji: '学校', reading: 'がっこう', meaning: 'trường học' };
+  const prompt = buildExamplePrompt(v);
+  assert.ok(prompt.includes('"学校"'));
+  assert.ok(prompt.includes('example_jp'));
+  assert.deepEqual(validateExample({ example_jp: '毎日学校へ行きます', example_vi: 'Tôi đi học mỗi ngày.' }, v),
+    { example_jp: '毎日学校へ行きます', example_vi: 'Tôi đi học mỗi ngày.' });
+  assert.equal(validateExample({ example_jp: '毎日学校へ行きます Hello', example_vi: 'x' }, v), null);
+  assert.equal(validateExample({ example_jp: '学校', example_vi: 'trường' }, v), null);
+  assert.equal(validateExample({ example_jp: '毎日学校へ行きます', example_vi: '' }, v), null);
+  assert.equal(validateExample(null, v), null);
+});
+
+t('src/ui/sentence-bridge.js: một nút quay lại, câu dịch chỉ hiện khi đã xây xong', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(!s.includes('back()'));
+  assert.ok(s.includes('const solved = !!msg?.complete;'));
+  assert.ok(s.includes('solved && E('));
+  assert.ok(read('src/ui/jlpt-hook.js').includes("autoExample(x)"));
 });
 
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {

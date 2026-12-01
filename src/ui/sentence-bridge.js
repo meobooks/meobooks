@@ -113,11 +113,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     setMsg(null);
   };
 
-  const back = () => E('button', {
-    onClick: () => setScreen('intro'),
-    className: 'tap-fx',
-    style: { backgroundColor: a.accentSoft, color: a.text, borderRadius: 12, padding: '6px 14px', fontSize: 12, fontWeight: 800 },
-  }, '← Trò chơi');
 
   // ---------- màn giới thiệu ----------
   if (screen === 'intro') {
@@ -148,7 +143,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   // ---------- màn kết thúc ----------
   if (screen === 'end') {
     return E('div', { className: 'space-y-4', style: { color: a.text } },
-      back(),
       E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 20, textAlign: 'center' } },
         Mochi ? E('div', { style: { display: 'flex', justifyContent: 'center' } }, E(Mochi, { mood: 'happy', size: 96 })) : E('div', { style: { fontSize: 40 } }, '🐱'),
         E('h3', { style: { fontSize: 20, fontWeight: 800, marginTop: 6 } }, lives > 0 ? 'Qua sông rồi!' : 'Cầu chưa xong'),
@@ -161,6 +155,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
 
   // ---------- màn chơi ----------
   const n = cur.chunks.length;
+  const solved = !!msg?.complete;
   const trayTiles = tiles.filter((k) => k >= placed);
   const mochiAction = msg?.complete ? 'smile' : (msg && !msg.ok) ? 'angry' : placed > 0 ? 'walk' : 'happy';
   // Mochi đứng trên bờ trái lúc đầu, rồi đi dần sang bờ phải theo số cụm đã lát
@@ -179,7 +174,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
 
   return E('div', { className: 'space-y-3', style: { color: a.text } },
     E('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, justifyContent: 'space-between' } },
-      back(),
       E('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
         E('span', { style: chip }, '❤️ ' + lives),
         E('span', { style: chip }, 'Câu ' + (idx + 1) + ' / ' + items.length),
@@ -216,7 +210,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         },
       }),
 
-      // HUD: đề bài, nằm trên cùng cảnh
+      // HUD: chỉ hiện từ được đánh dấu. Câu dịch và câu tiếng Nhật chỉ hiện khi xây đúng xong.
       E('div', {
         style: {
           position: 'absolute',
@@ -232,8 +226,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         E('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12, fontWeight: 800, color: SCENE.ink } },
           E('span', { style: { opacity: 0.7 } }, 'Từ:'),
           E('span', { style: { backgroundColor: SCENE.amber, color: SCENE.ink, borderRadius: 8, padding: '2px 10px', fontSize: 15 } }, cur.target),
-          cur.meaning ? E('span', { style: { opacity: 0.75, fontWeight: 700 } }, cur.meaning) : null),
-        E('div', {
+          !solved && E('span', { style: { opacity: 0.75, fontWeight: 700 } }, 'Xây câu có từ này')),
+        solved && E('div', {
           style: {
             marginTop: 6,
             backgroundColor: 'rgba(59,43,29,0.82)',
@@ -244,7 +238,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
             fontWeight: 800,
             lineHeight: 1.45,
           },
-        }, cur.vi || ('(chưa có bản dịch câu) · Nghĩa từ: ' + (cur.meaning || '?')))),
+        }, cur.sentence, E('br'), cur.vi || '(chưa có bản dịch câu)')),
 
       // Ván cầu: các cụm đã lát và ô trống chờ
       E('div', {
