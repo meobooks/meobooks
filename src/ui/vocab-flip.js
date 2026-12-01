@@ -78,8 +78,8 @@ function StrokePad({ char, theme: a, playToken }) {
       btn("Nét trước", () => { const n = Math.max(0, cur - 1); goTo(n); playStroke(n); }, !total || cur === 0),
       btn("Nét sau", () => { const n = Math.min(total - 1, cur + 1); goTo(n); playStroke(n); }, !total || cur >= total - 1),
       btn("Xem nét này", () => playStroke(cur), !total)),
-    E("label", { className: "inline-flex items-center gap-2 text-xs font-extrabold", onClick: (e) => e.stopPropagation() },
-      E("input", { type: "checkbox", checked: loop, onChange: (e) => toggleLoop(e.target.checked) }),
+    E("label", { style: { display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, cursor: "pointer" }, onClick: (e) => e.stopPropagation() },
+      E("input", { type: "checkbox", checked: loop, onChange: (e) => toggleLoop(e.target.checked), style: { margin: 0, width: 16, height: 16 } }),
       "Lặp lại liên tục"));
 }
 
