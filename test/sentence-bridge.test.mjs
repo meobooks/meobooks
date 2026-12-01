@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as S from '../src/features/sentence-bridge.js';
-import { buildExamplePrompt, validateExample } from '../src/features/auto-example.js';
+import { buildExamplePrompt, validateExample, canUseSentence } from '../src/features/auto-example.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let passed = 0;
@@ -208,6 +208,20 @@ t('src/ui/sentence-bridge.js: có ô nhập API key khi chưa có key', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(s.includes("setRaw('mochi_ai_key', k)"));
   assert.ok(s.includes('!hasKey &&'));
+});
+
+t('thêm câu thủ công: chỉ nhận câu dùng được trong Xây Câu', () => {
+  const v = { id: 1, kanji: '学校', reading: 'がっこう', meaning: 'trường học' };
+  assert.equal(canUseSentence(v, '毎日学校へ行きます', 'Tôi đi học mỗi ngày.'), true);
+  assert.equal(canUseSentence(v, '毎日家へ行きます', 'Tôi về nhà.'), false);
+  assert.equal(canUseSentence(v, '毎日学校へ行きます', ''), false);
+  assert.equal(canUseSentence(v, '', 'x'), false);
+});
+
+t('src/ui/sentence-bridge.js: có mục thêm câu thủ công', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(s.includes('Thêm câu thủ công'));
+  assert.ok(s.includes('jl.updateVocab(v.id, { example_jp: jp, example_vi: vi })'));
 });
 
 t('src/ui/sentence-bridge.js: có nút tạo câu cho các từ còn thiếu', () => {

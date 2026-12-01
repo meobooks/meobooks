@@ -6,7 +6,7 @@ import {
   readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
-import { needsExample, backfillExamples } from '../features/auto-example.js';
+import { needsExample, backfillExamples, canUseSentence } from '../features/auto-example.js';
 import { JLoading } from './shared.js';
 
 const E = React.createElement;
@@ -38,7 +38,10 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [mode, setMode] = useState('fresh'); // fresh: bỏ câu đã chơi | all: tất cả
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(null);
-  const [keyDraft, setKeyDraft] = useState(''); // {done,total} khi đang tạo câu cho cả kho
+  const [keyDraft, setKeyDraft] = useState('');
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualShow, setManualShow] = useState(10);
+  const [drafts, setDrafts] = useState({}); // {done,total} khi đang tạo câu cho cả kho
   const [items, setItems] = useState([]);
   const [idx, setIdx] = useState(0);
   const [placed, setPlaced] = useState(0);
@@ -56,6 +59,21 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const freshCount = all.filter((x) => !playedIds.includes(x.id)).length;
   const missingCount = jl.ready ? jl.vocab.filter((v) => needsExample(v)).length : 0;
 
+  const missingList = jl.ready ? jl.vocab.filter((v) => needsExample(v)) : [];
+  const setDraft = (id, field, value) => setDrafts((d) => ({ ...d, [id]: { ...d[id], [field]: value } }));
+  // Lưu câu tự nhập. Chỉ nhận câu mà trò chơi dùng được.
+  const saveManual = (v) => {
+    const d = drafts[v.id] || {};
+    const jp = String(d.jp ?? v.example_jp ?? '').trim();
+    const vi = String(d.vi ?? v.example_vi ?? '').trim();
+    if (!canUseSentence(v, jp, vi)) {
+      toast('Câu cần có bản dịch tiếng Việt, và phải chứa từ "' + (v.kanji || v.word || '') + '" để cắt được thành cụm.');
+      return;
+    }
+    jl.updateVocab(v.id, { example_jp: jp, example_vi: vi });
+    setDrafts((x) => { const n = { ...x }; delete n[v.id]; return n; });
+    toast('Đã lưu câu.');
+  };
   const hasKey = !!window.meobooksServices.localStore.getAiKey();
   // Ô nhập key khi trình duyệt chưa có key. Key chỉ lưu trên trình duyệt này, cùng khóa mà app vẫn dùng.
   const saveKey = () => {
@@ -203,6 +221,36 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           className: 'tap-fx',
           style: { ...chip, marginLeft: 'auto', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 },
         }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu')),
+      missingList.length > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
+        E('button', {
+          onClick: () => setManualOpen((o) => !o),
+          className: 'tap-fx',
+          style: { ...chip, justifySelf: 'start', cursor: 'pointer' },
+        }, (manualOpen ? '▾ ' : '▸ ') + 'Thêm câu thủ công (' + missingList.length + ' từ còn thiếu)'),
+        manualOpen && missingList.slice(0, manualShow).map((v) => {
+          const d = drafts[v.id] || {};
+          const inputStyle = { padding: '8px 10px', borderRadius: 10, border: '1px solid ' + a.border, fontSize: 13, color: a.text, background: a.card, width: '100%' };
+          return E('div', { key: v.id, style: { border: '1px solid ' + a.border, borderRadius: 14, padding: 10, display: 'grid', gap: 6 } },
+            E('div', { style: { fontWeight: 800 } }, (v.kanji || v.word || '') + (v.meaning ? ' — ' + v.meaning : '')),
+            E('input', {
+              value: d.jp ?? v.example_jp ?? '',
+              placeholder: 'Câu tiếng Nhật, chứa từ trên',
+              onChange: (e) => setDraft(v.id, 'jp', e.target.value),
+              style: inputStyle,
+            }),
+            E('input', {
+              value: d.vi ?? v.example_vi ?? '',
+              placeholder: 'Bản dịch tiếng Việt',
+              onChange: (e) => setDraft(v.id, 'vi', e.target.value),
+              style: inputStyle,
+            }),
+            E('button', { onClick: () => saveManual(v), className: 'tap-fx', style: { ...chip, justifySelf: 'start', cursor: 'pointer' } }, 'Lưu câu'));
+        }),
+        manualOpen && missingList.length > manualShow && E('button', {
+          onClick: () => setManualShow((n) => n + 10),
+          className: 'tap-fx',
+          style: { ...chip, justifySelf: 'start', cursor: 'pointer' },
+        }, 'Hiện thêm 10 từ')),
       all.length === 0
         ? E('p', { style: { fontSize: 13, opacity: 0.8 } }, 'Thêm câu ví dụ (tiếng Nhật, có bản dịch tiếng Việt) vào từ vựng để bắt đầu xây cầu.')
         : E('button', { onClick: start, className: 'tap-fx', style: bigBtn }, 'Bắt đầu xây cầu'));

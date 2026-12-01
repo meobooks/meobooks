@@ -84,3 +84,9 @@ export const backfillExamples = async (vocab, { askFn = askClaude, onPatch, onPr
   }
   return { total: todo.length, done, filled, errors };
 };
+
+// Câu do người dùng nhập có dùng được trong Xây Câu không: có từ đánh dấu và cắt được thành cụm.
+export const canUseSentence = (v, jp, vi) => {
+  if (!String(jp || '').trim() || !String(vi || '').trim()) return false;
+  return buildItems([{ ...v, example_jp: String(jp).trim(), example_vi: String(vi).trim() }]).length === 1;
+};
