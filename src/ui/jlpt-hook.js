@@ -17,7 +17,12 @@ export function makeUseJlpt(deps) {
         let J=T.data;J||(J={id:o.id,display_name:((m=o.user_metadata)==null?void 0:m.display_name)||"",...EMPTY_PROFILE},await supabase.from("profiles").upsert(J));
         p={vocab:C.data||[],srs:Object.fromEntries((g.data||[]).map(U=>[U.vocab_id,U])),profile:J,quests:H.data||[],ach:(S.data||[]).map(U=>U.achievement_id),log:d.data||[],sessions:E.count||0};
         try{
-          const loc=window.meobooksServices.localStore.getJlptLocal(o.id);
+          // Chỉ chạy một lần cho mỗi tài khoản (di chuyển dữ liệu cũ từ máy lên máy chủ).
+          // Nếu không có cờ này, mọi lần tải sẽ insert lại các từ đã xóa còn sót trong cache cục bộ.
+          const migKey="jlpt_migrated_"+o.id;
+          const migDone=(()=>{try{return localStorage.getItem(migKey)==="1"}catch{return false}})();
+          const loc=migDone?null:window.meobooksServices.localStore.getJlptLocal(o.id);
+          if(!migDone){try{localStorage.setItem(migKey,"1")}catch{}}
           if(loc&&Array.isArray(loc.vocab)&&loc.vocab.length){
             const have=new Set(p.vocab.map(x=>norm(x.kanji||x.word)));
             const missing=loc.vocab.filter(x=>!have.has(norm(x.kanji||x.word)));
