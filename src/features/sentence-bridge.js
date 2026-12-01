@@ -1,0 +1,105 @@
+// Logic trò chơi Xây Câu: ghép câu ví dụ theo cụm từ để lát ván qua hẻm núi. Hàm thuần, không phụ thuộc React hay DOM.
+// Mỗi cụm là một từ kèm các trợ từ đi sau nó, ví dụ: 私は | パンを | 食べます.
+
+export const LIVES = 3;
+export const PRACTICE_SIZES = [5, 8, 10];
+
+// Trợ từ kết thúc một cụm. Trợ từ đứng liền nhau (には) chỉ cắt sau trợ từ cuối.
+const PARTICLE_RE = /から|まで|より|は|が|を|に|で|と|も|へ|の|や/g;
+// Dấu và khoảng trắng không hiển thị trên ván cầu
+const PUNCT_RE = /[\s、。，．,.!?！？「」『』（）()…・~〜"'“”‘’]/g;
+
+// Từ được đánh dấu trong câu: thử kanji, rồi từ gốc, rồi cách đọc. Trả về chuỗi xuất hiện trong câu hoặc ''.
+export const findTarget = (v, sentence) => {
+  const s = String(sentence || '');
+  for (const c of [v.kanji, v.word, v.reading]) {
+    const t = String(c || '').trim();
+    if (t && s.includes(t)) return t;
+  }
+  return '';
+};
+
+// Cắt câu thành các cụm theo thứ tự. Trả về { chunks, targetIdx } hoặc null nếu câu không dùng được.
+export const splitChunks = (sentence, target) => {
+  const s = String(sentence || '').replace(/[。！？!?.]+$/u, '').trim();
+  const t = String(target || '');
+  if (!s || !t) return null;
+  const i = s.indexOf(t);
+  if (i < 0) return null;
+  const j = i + t.length;
+
+  const cuts = new Set([0, s.length, i]);
+  const ms = [...s.matchAll(PARTICLE_RE)];
+  ms.forEach((m, k) => {
+    const end = m.index + m[0].length;
+    const next = ms[k + 1];
+    if (next && next.index === end) return;      // trợ từ liền nhau: cắt sau trợ từ cuối
+    if (m[0] === 'で' && s[end] === 'す') return; // です không phải trợ từ
+    cuts.add(end);
+  });
+
+  // Từ đánh dấu phải nằm trọn trong một cụm
+  const sorted = [...cuts].filter((c) => !(c > i && c < j)).sort((a, b) => a - b);
+  const chunks = [];
+  for (let k = 0; k < sorted.length - 1; k++) {
+    const start = sorted[k];
+    const text = s.slice(start, sorted[k + 1]).replace(PUNCT_RE, '');
+    if (text) chunks.push({ text, start });
+  }
+  const targetIdx = chunks.findIndex((c) => c.start === i);
+  if (targetIdx < 0 || chunks.length < 2 || chunks.length > 8) return null;
+  return { chunks: chunks.map((c) => c.text), targetIdx };
+};
+
+const shuffle = (arr, rng = Math.random) => {
+  const a = [...arr];
+  for (let c = a.length - 1; c > 0; c--) {
+    const b = Math.floor(rng() * (c + 1));
+    [a[c], a[b]] = [a[b], a[c]];
+  }
+  return a;
+};
+
+// Các câu dùng được từ kho từ vựng: có câu ví dụ, từ đánh dấu xuất hiện trong câu, cắt được thành nhiều cụm. Xáo trộn thứ tự.
+export const buildItems = (vocab = [], rng = Math.random) => {
+  const seen = new Set();
+  const out = [];
+  (vocab || []).forEach((v) => {
+    const sentence = String(v.example_jp || '').trim();
+    if (!sentence || seen.has(sentence)) return;
+    const target = findTarget(v, sentence);
+    const sp = target && splitChunks(sentence, target);
+    if (!sp) return;
+    seen.add(sentence);
+    out.push({
+      id: v.id ?? sentence,
+      sentence,
+      vi: String(v.example_vi || '').trim(),
+      target,
+      meaning: String(v.meaning || '').trim(),
+      reading: String(v.reading || '').trim(),
+      chunks: sp.chunks,
+      targetIdx: sp.targetIdx,
+    });
+  });
+  return shuffle(out, rng);
+};
+
+// Thứ tự hiển thị các cụm trên khay. Không bao giờ trùng thứ tự đúng (trừ khi chỉ có một cụm).
+export const shuffleTiles = (n, rng = Math.random) => {
+  const base = [...Array(n).keys()];
+  if (n < 2) return base;
+  let t = shuffle(base, rng);
+  let guard = 0;
+  while (t.every((x, k) => x === k) && guard++ < 20) t = shuffle(base, rng);
+  return t;
+};
+
+// Chạm cụm k khi đã lát `placed` cụm: đúng nếu k là cụm kế tiếp.
+export const judgeTap = (placed, k) => (k === placed ? 'ok' : 'wrong');
+
+// Điểm một câu: 10 điểm, thêm 2 cho mỗi cụm, phạt 3 điểm mỗi lần chạm sai. Không âm.
+export const sentenceScore = ({ n, wrong }) => Math.max(0, 10 + n * 2 - wrong * 3);
+
+// XP nhận khi kết thúc: 1 mỗi 2 câu hoàn thành, từ 1 đến 10 (0 nếu chưa xong câu nào).
+export const bridgeXp = (done) => (done > 0 ? Math.min(10, Math.max(1, Math.floor(done / 2))) : 0);

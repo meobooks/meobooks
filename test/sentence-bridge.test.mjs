@@ -1,0 +1,110 @@
+// Kiểm thử trò chơi Xây Câu: logic thuần trong src/features/sentence-bridge.js và việc gắn vào Trò chơi.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import * as S from '../src/features/sentence-bridge.js';
+
+const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+let passed = 0;
+function t(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+t('splitChunks: cụm = từ + trợ từ đi sau (theo ảnh: 私は | パンを)', () => {
+  const r = S.splitChunks('私はパンを食べます', 'パン');
+  assert.deepEqual(r.chunks, ['私は', 'パンを', '食べます']);
+  assert.equal(r.targetIdx, 1);
+});
+
+t('splitChunks: từ đánh dấu ở giữa câu, trợ từ gắn sau từ đó', () => {
+  const r = S.splitChunks('毎日学校へ行きます', '学校');
+  assert.deepEqual(r.chunks, ['毎日', '学校へ', '行きます']);
+  assert.equal(r.targetIdx, 1);
+});
+
+t('splitChunks: です không bị coi là trợ từ で', () => {
+  const r = S.splitChunks('わたしは学生です', '学生');
+  assert.deepEqual(r.chunks, ['わたしは', '学生です']);
+});
+
+t('splitChunks: trợ từ liền nhau (には) chỉ cắt sau trợ từ cuối', () => {
+  const r = S.splitChunks('東京には人が多いです', '東京');
+  assert.deepEqual(r.chunks, ['東京には', '人が', '多いです']);
+  assert.equal(r.targetIdx, 0);
+});
+
+t('splitChunks: bỏ dấu câu cuối và dấu 、', () => {
+  const r = S.splitChunks('昨日、友達と映画を見ました。', '友達');
+  assert.ok(r.chunks.every((c) => !/[、。]/.test(c)));
+  assert.equal(r.chunks[r.targetIdx].startsWith('友達'), true);
+});
+
+t('splitChunks: từ đánh dấu không bị cắt đôi', () => {
+  const r = S.splitChunks('ありがとうございます', 'ございま');
+  assert.ok(r === null || r.chunks.some((c) => c.includes('ございま')));
+});
+
+t('splitChunks: trả về null khi không đủ điều kiện', () => {
+  assert.equal(S.splitChunks('', 'a'), null);
+  assert.equal(S.splitChunks('猫です', '犬'), null);
+  assert.equal(S.splitChunks('猫', '猫'), null); // chỉ một cụm
+});
+
+t('findTarget: thử kanji, rồi từ gốc, rồi cách đọc', () => {
+  assert.equal(S.findTarget({ kanji: '学校', word: 'がっこう', reading: 'がっこう' }, '学校へ行く'), '学校');
+  assert.equal(S.findTarget({ word: 'がっこう', reading: 'がっこう' }, 'がっこうへ行く'), 'がっこう');
+  assert.equal(S.findTarget({ kanji: '学校' }, '家へ帰る'), '');
+});
+
+t('buildItems: chỉ giữ từ có câu ví dụ dùng được, không trùng câu', () => {
+  const vocab = [
+    { id: 1, kanji: '学校', reading: 'がっこう', meaning: 'trường học', example_jp: '毎日学校へ行きます', example_vi: 'Tôi đi học mỗi ngày.' },
+    { id: 2, kanji: '学校', reading: 'がっこう', meaning: 'trường học', example_jp: '毎日学校へ行きます' },
+    { id: 3, word: 'パン', meaning: 'bánh mì', example_jp: '私はパンを食べます', example_vi: 'Tôi ăn bánh mì.' },
+    { id: 4, word: '猫', meaning: 'con mèo' },
+    { id: 5, word: '犬', meaning: 'con chó', example_jp: '猫です' },
+  ];
+  const items = S.buildItems(vocab, () => 0.5);
+  assert.equal(items.length, 2);
+  assert.deepEqual(items.map((i) => i.id).sort(), [1, 3]);
+  const it = items.find((i) => i.id === 1);
+  assert.equal(it.target, '学校');
+  assert.equal(it.vi, 'Tôi đi học mỗi ngày.');
+  assert.equal(it.chunks[it.targetIdx], '学校へ');
+});
+
+t('shuffleTiles: là hoán vị của 0..n-1 và không trùng thứ tự đúng', () => {
+  for (let n = 2; n <= 8; n++) {
+    const tiles = S.shuffleTiles(n, () => 0.3);
+    assert.deepEqual([...tiles].sort((a, b) => a - b), [...Array(n).keys()]);
+    assert.notDeepEqual(tiles, [...Array(n).keys()]);
+  }
+  assert.deepEqual(S.shuffleTiles(1), [0]);
+});
+
+t('judgeTap: chỉ cụm kế tiếp mới đúng', () => {
+  assert.equal(S.judgeTap(0, 0), 'ok');
+  assert.equal(S.judgeTap(1, 2), 'wrong');
+  assert.equal(S.judgeTap(1, 1), 'ok');
+});
+
+t('sentenceScore và bridgeXp: không âm, kẹp đúng khoảng', () => {
+  assert.equal(S.sentenceScore({ n: 3, wrong: 0 }), 16);
+  assert.equal(S.sentenceScore({ n: 2, wrong: 10 }), 0);
+  assert.equal(S.bridgeXp(0), 0);
+  assert.equal(S.bridgeXp(1), 1);
+  assert.equal(S.bridgeXp(8), 4);
+  assert.equal(S.bridgeXp(100), 10);
+});
+
+t('src/ui/games-hub.js có thẻ Xây Câu và nhánh cauchu', () => {
+  const s = read('src/ui/games-hub.js');
+  assert.ok(s.includes("import { SentenceBridge } from './sentence-bridge.js';"));
+  assert.ok(s.includes('setGame("cauchu")'));
+  assert.ok(s.includes('game==="cauchu"'));
+  assert.ok(s.includes('Xây Câu'));
+});
+
+t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(!s.includes("'Câu gốc: '"));
+});
+
+console.log(`\n${passed} kiểm thử đạt`);
