@@ -35,7 +35,8 @@ t('CSS: grid chung ô, không position absolute, flex-start, backface và rotate
 
 t('bấm nút mặt sau không lật thẻ: lật chỉ gắn ở mặt trước, tick kho chặn lan truyền', () => {
   const s = read('src/ui/vocab-flip.js');
-  assert.ok(s.includes('onClick: () => setFlipped(true)'));
+  assert.ok(s.includes('onClick: () => { setFlipped(true); setTok((t) => t + 1); }'));
+  assert.ok(s.includes('onClick: () => setFlipped(false),'));
   assert.equal((s.match(/setFlipped\(true\)/g) || []).length, 2); // onClick và phím Enter/Space của mặt trước
   assert.ok(s.includes('onClick: (e) => e.stopPropagation() },\n      E("input", { type: "checkbox", checked: !!kho.map[row.stt]'));
   assert.ok(s.includes('onClick: (e) => e.stopPropagation() },\n      E("input", { type: "checkbox", checked: loop'));

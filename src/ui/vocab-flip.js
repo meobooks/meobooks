@@ -15,7 +15,7 @@ function Block({ label, children, a }) {
 }
 
 // Ô viết 300×300: phát liền mạch, từng nét, lặp lại. Mọi thao tác chỉ tác động lên canvas, không lật thẻ.
-function StrokePad({ char, theme: a }) {
+function StrokePad({ char, theme: a, playToken }) {
   const E = React.createElement;
   const host = React.useRef(null);
   const writer = React.useRef(null);
@@ -45,6 +45,11 @@ function StrokePad({ char, theme: a }) {
     return () => { loopRef.current = false; writer.current = null; };
   }, [char]);
 
+  // Mỗi lần lật sang mặt sau thì tự phát liền mạch một lần, sau khi dữ liệu nét đã tải xong.
+  React.useEffect(() => {
+    if (playToken > 0 && total > 0) playAll();
+  }, [playToken, total]);
+
   const goTo = (n) => { curRef.current = n; setCur(n); };
   const playAll = () => {
     const w = writer.current;
@@ -62,7 +67,7 @@ function StrokePad({ char, theme: a }) {
     go();
   };
   const toggleLoop = (v) => { loopRef.current = v; setLoop(v); };
-  const btn = (label, fn, disabled) => E("button", { key: label, onClick: fn, disabled, className: "tap-fx px-3 py-2 rounded-xl text-xs font-extrabold disabled:opacity-40", style: { backgroundColor: a.accentSoft, color: a.text } }, label);
+  const btn = (label, fn, disabled) => E("button", { key: label, onClick: (e) => { e.stopPropagation(); fn(); }, disabled, className: "tap-fx px-3 py-2 rounded-xl text-xs font-extrabold disabled:opacity-40", style: { backgroundColor: a.accentSoft, color: a.text } }, label);
 
   return E("div", { className: "space-y-3 flex flex-col items-center" },
     E("div", { ref: host, style: { width: 300, height: 300, maxWidth: "100%", border: "1px dashed " + a.border, borderRadius: 16, backgroundColor: a.card } }),
@@ -82,14 +87,15 @@ function StrokePad({ char, theme: a }) {
 function FlipCard({ row, theme: a, kho }) {
   const E = React.createElement;
   const [flipped, setFlipped] = React.useState(false);
+  const [tok, setTok] = React.useState(0);
   const chars = Array.from(row.word || "").filter((c) => HAN.test(c));
   const [ci, setCi] = React.useState(0);
   const char = chars[ci] || chars[0] || "";
   const faceBase = { gridArea: "1 / 1", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", display: "flex", flexDirection: "column", gap: 12, justifyContent: "flex-start", borderRadius: 24, padding: 20, border: "1px solid " + a.border, backgroundColor: a.card, color: a.text, minWidth: 0 };
   const front = E("div", {
     role: "button", tabIndex: 0, "aria-hidden": flipped,
-    onClick: () => setFlipped(true),
-    onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(true) } },
+    onClick: () => { setFlipped(true); setTok((t) => t + 1); },
+    onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped(true); setTok((t) => t + 1); } },
     style: { ...faceBase, cursor: "pointer", pointerEvents: flipped ? "none" : "auto" },
   },
     E("label", { style: { alignSelf: "flex-end", display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 12, fontSize: 12, fontWeight: 800, backgroundColor: a.accentSoft, color: a.text, cursor: "pointer" }, onClick: (e) => e.stopPropagation() },
@@ -111,15 +117,16 @@ function FlipCard({ row, theme: a, kho }) {
 
   const back = E("div", {
     "aria-hidden": !flipped,
-    style: { ...faceBase, transform: "rotateY(180deg)", pointerEvents: flipped ? "auto" : "none", alignItems: "center" },
+    onClick: () => setFlipped(false),
+    style: { ...faceBase, cursor: "pointer", transform: "rotateY(180deg)", pointerEvents: flipped ? "auto" : "none", alignItems: "center" },
   },
     E("div", { className: "flex items-center justify-between w-full gap-2" },
       E("p", { className: "text-sm font-extrabold" }, "Luyện viết " + (char || "")),
       E("button", { onClick: () => setFlipped(false), className: "tap-fx px-3 py-2 rounded-xl text-xs font-extrabold", style: { backgroundColor: a.accent, color: "#fff" } }, "Về mặt trước")),
     chars.length > 1 && E("div", { className: "flex flex-wrap gap-2 justify-center" },
-      chars.map((c, i) => E("button", { key: i, onClick: () => setCi(i), className: "tap-fx px-3 py-1 rounded-lg text-sm font-extrabold", style: { backgroundColor: i === ci ? a.accent : a.accentSoft, color: i === ci ? "#fff" : a.text } }, c))),
+      chars.map((c, i) => E("button", { key: i, onClick: (e) => { e.stopPropagation(); setCi(i); }, className: "tap-fx px-3 py-1 rounded-lg text-sm font-extrabold", style: { backgroundColor: i === ci ? a.accent : a.accentSoft, color: i === ci ? "#fff" : a.text } }, c))),
     char
-      ? E(StrokePad, { key: char, char, theme: a })
+      ? E(StrokePad, { key: char, char, theme: a, playToken: tok })
       : E("p", { className: "text-sm opacity-70" }, "Không có chữ Hán để viết."));
 
   return E("div", { style: { perspective: 1200 } },
@@ -135,9 +142,9 @@ export function VocabFlip({ rows, lessonId, theme: a, khoAdd, khoRemove, noteboo
   const row = rows[i];
   const navBtn = (label, fn, disabled) => E("button", { onClick: fn, disabled, className: "tap-fx px-4 py-2 rounded-xl text-xs font-extrabold disabled:opacity-40", style: { backgroundColor: a.accentSoft, color: a.text } }, label);
   return E("div", { className: "space-y-3" },
-    E("style", null, ".vf-front-body{display:flex;flex-direction:column;gap:16px;align-items:stretch;width:100%}" +
-      ".vf-info{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}" +
-      "@media (min-width:720px){.vf-front-body{flex-direction:row;align-items:flex-start;gap:28px}.vf-hanzi{flex:0 0 auto}.vf-info{flex:1}}"),
+    E("style", null, ".vf-front-body{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;width:100%}" +
+      ".vf-info{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;text-align:left}" +
+      "@media (min-width:720px){.vf-front-body{flex-direction:row;align-items:center;gap:28px;text-align:left}.vf-hanzi{flex:0 0 auto;text-align:center}.vf-info{flex:1}}"),
     E(KhoPicker, { kho, theme: a }),
     E(KhoMsg, { kho }),
     row && E(FlipCard, { key: row.stt, row, theme: a, kho }),
