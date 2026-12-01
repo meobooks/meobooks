@@ -1,9 +1,11 @@
 // Bài học trong lộ trình N2 (bài đọc, bài tập, từ vựng), chuyển từ public/legacy/index.html (tách giao diện bước 17).
-// rmNorm, VocabTable và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection).
+// rmNorm, VocabTable và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection). VocabFlip import trực tiếp.
+// Bài tiếng Trung (lang === "zh") hiển thị thẻ lật VocabFlip; các ngôn ngữ khác giữ bảng VocabTable.
 import React from 'react';
+import { VocabFlip } from './vocab-flip.js';
 
 export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
-  return function RmLesson({lesson:l,theme:a,done,doneMap,onDone,onBack,khoAdd,khoRemove,notebooks}){
+  return function RmLesson({lesson:l,lang,theme:a,done,doneMap,onDone,onBack,khoAdd,khoRemove,notebooks}){
     const E=React.createElement;
     const dm=doneMap||{};
     // Khi bài hoàn thành: báo cho app để thêm nhắc ôn vào việc cần làm.
@@ -145,7 +147,7 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
       !F&&E("h2",{className:"text-2xl font-extrabold"},l.title),
       !F&&l.note&&E("p",{className:"text-xs opacity-75 -mt-3"},l.note),
       !F&&E("div",{style:card,className:"p-6 rounded-3xl border space-y-3"},
-        vrows?E(VocabTable,{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks}):paras.length?paras.map((p,k)=>E("p",{key:k,className:"text-sm leading-relaxed whitespace-pre-line"},p)):E("p",{className:"text-sm opacity-70"},"Bài này chưa có nội dung đọc.")),
+        vrows?E(lang==="zh"?VocabFlip:VocabTable,{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks}):paras.length?paras.map((p,k)=>E("p",{key:k,className:"text-sm leading-relaxed whitespace-pre-line"},p)):E("p",{className:"text-sm opacity-70"},"Bài này chưa có nội dung đọc.")),
       block);
   };
 }
