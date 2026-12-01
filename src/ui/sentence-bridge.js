@@ -6,6 +6,7 @@ import {
   readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
+import { needsExample, backfillExamples } from '../features/auto-example.js';
 import { JLoading } from './shared.js';
 
 const E = React.createElement;
@@ -36,6 +37,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [size, setSize] = useState(10);
   const [mode, setMode] = useState('fresh'); // fresh: bỏ câu đã chơi | all: tất cả
   const [tick, setTick] = useState(0);
+  const [busy, setBusy] = useState(null); // {done,total} khi đang tạo câu cho cả kho
   const [items, setItems] = useState([]);
   const [idx, setIdx] = useState(0);
   const [placed, setPlaced] = useState(0);
@@ -51,6 +53,19 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const lsSet = (k, v) => window.meobooksServices.localStore.setRaw(k, v);
   const playedIds = readXcPlayed(lsGet);
   const freshCount = all.filter((x) => !playedIds.includes(x.id)).length;
+  const missingCount = jl.ready ? jl.vocab.filter((v) => needsExample(v)).length : 0;
+
+  const runBackfill = async () => {
+    if (!window.meobooksServices.localStore.getAiKey()) { toast('Nhập API key Anthropic trước để tạo câu.'); return; }
+    setBusy({ done: 0, total: missingCount });
+    const res = await backfillExamples(jl.vocab, {
+      onPatch: (id, patch) => jl.updateVocab(id, patch),
+      onProgress: (done, total) => setBusy({ done, total }),
+    });
+    setBusy(null);
+    setTick((t) => t + 1);
+    toast('Đã tạo ' + res.filled + '/' + res.total + ' câu' + (res.errors ? ' · lỗi ' + res.errors + ', kiểm tra API key' : '') + '.');
+  };
 
   if (!jl.ready) return E(JLoading, { theme: a });
 
@@ -159,6 +174,14 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           className: 'tap-fx',
           style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
         }, 'Chơi lại từ đầu')),
+      (missingCount > 0 || busy) && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
+        E('span', null, 'Còn ' + missingCount + ' từ chưa có câu hoặc bản dịch.'),
+        E('button', {
+          onClick: runBackfill,
+          disabled: !!busy,
+          className: 'tap-fx',
+          style: { ...chip, marginLeft: 'auto', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 },
+        }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu')),
       all.length === 0
         ? E('p', { style: { fontSize: 13, opacity: 0.8 } }, 'Thêm câu ví dụ (tiếng Nhật, có bản dịch tiếng Việt) vào từ vựng để bắt đầu xây cầu.')
         : E('button', { onClick: start, className: 'tap-fx', style: bigBtn }, 'Bắt đầu xây cầu'));

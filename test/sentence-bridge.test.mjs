@@ -172,6 +172,44 @@ t('src/ui/sentence-bridge.js: có chế độ fresh, nút chơi lại, và đán
   assert.ok(s.includes('writeXcPlayed(lsSet, [...readXcPlayed(lsGet), cur.id])'));
 });
 
+{ // backfill (bất đồng bộ, chạy trực tiếp)
+  const { backfillExamples, needsExample } = await import('../src/features/auto-example.js');
+  const vocab = [
+    { id: 1, word: '学校', reading: 'がっこう', meaning: 'trường học' },
+    { id: 2, word: 'パン', meaning: 'bánh mì', example_jp: '私はパンを食べます' },
+    { id: 3, word: '猫', meaning: 'con mèo', example_jp: '猫です', example_vi: 'Là con mèo.' },
+  ];
+  assert.equal(needsExample(vocab[0]), 'new');
+  assert.equal(needsExample(vocab[1]), 'translate');
+  assert.equal(needsExample(vocab[2]), null);
+  const calls = [];
+  const askFn = async (prompt) => {
+    calls.push(prompt);
+    if (prompt.includes('学校')) return { example_jp: '毎日学校へ行きます', example_vi: 'Tôi đi học mỗi ngày.' };
+    return { example_vi: 'Tôi ăn bánh mì.' };
+  };
+  const patches = {};
+  const res = await backfillExamples(vocab, { askFn, delayMs: 0, onPatch: (id, p) => { patches[id] = p; } });
+  assert.deepEqual(res, { total: 2, done: 2, filled: 2, errors: 0 });
+  assert.deepEqual(patches[1], { example_jp: '毎日学校へ行きます', example_vi: 'Tôi đi học mỗi ngày.' });
+  assert.deepEqual(patches[2], { example_vi: 'Tôi ăn bánh mì.' });
+  assert.equal(calls.length, 2);
+
+  const failing = async () => { throw new Error('no key'); };
+  const many = Array.from({ length: 6 }, (_, i) => ({ id: i + 10, word: '猫' + i, meaning: 'x' }));
+  const r2 = await backfillExamples(many, { askFn: failing, delayMs: 0, maxErrors: 3 });
+  assert.equal(r2.errors, 3);
+  assert.equal(r2.done, 2);
+  passed++;
+  console.log('ok - backfill: tạo câu, chỉ dịch khi có câu tiếng Nhật, dừng khi lỗi liên tiếp');
+}
+
+t('src/ui/sentence-bridge.js: có nút tạo câu cho các từ còn thiếu', () => {
+  const s = read('src/ui/sentence-bridge.js');
+  assert.ok(s.includes('backfillExamples(jl.vocab'));
+  assert.ok(s.includes('jl.updateVocab(id, patch)'));
+});
+
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(!s.includes("'Câu gốc: '"));

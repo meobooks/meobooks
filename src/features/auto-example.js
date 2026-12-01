@@ -37,3 +37,50 @@ export const autoExample = async (v) => {
     return null;
   }
 };
+
+// Từ cần bổ sung: 'new' chưa có câu; 'translate' có câu tiếng Nhật nhưng thiếu bản dịch; null nếu đủ.
+export const needsExample = (v) => {
+  if (!String(v.example_jp || '').trim()) return 'new';
+  if (!String(v.example_vi || '').trim()) return 'translate';
+  return null;
+};
+
+export const buildTranslatePrompt = (v) => [
+  'Dịch câu tiếng Nhật sau sang tiếng Việt tự nhiên. Không đổi câu tiếng Nhật.',
+  'Câu: ' + String(v.example_jp || '').trim(),
+  'Chỉ trả về JSON, không kèm giải thích: {"example_vi":"..."}',
+].join('\n');
+
+// Trả về phần cần lưu cho một từ, hoặc null nếu AI cho kết quả không dùng được. Lỗi gọi AI được ném ra.
+export const fillOne = async (v, askFn = askClaude) => {
+  const mode = needsExample(v);
+  if (!mode) return null;
+  if (mode === 'new') return validateExample(await askFn(buildExamplePrompt(v)), v);
+  const vi = String((await askFn(buildTranslatePrompt(v)))?.example_vi || '').trim();
+  return vi ? { example_vi: vi } : null;
+};
+
+// Chạy tuần tự cho cả kho. Dừng sớm khi lỗi liên tiếp (thường là sai hoặc thiếu API key).
+export const backfillExamples = async (vocab, { askFn = askClaude, onPatch, onProgress, delayMs = 300, maxErrors = 3 } = {}) => {
+  const todo = (vocab || []).filter((v) => needsExample(v));
+  let done = 0, filled = 0, errors = 0, consecutive = 0;
+  for (const v of todo) {
+    let patch = null;
+    try {
+      patch = await fillOne(v, askFn);
+      consecutive = 0;
+    } catch {
+      errors++;
+      consecutive++;
+      if (consecutive >= maxErrors) break;
+    }
+    if (patch) {
+      filled++;
+      if (onPatch) await onPatch(v.id, patch);
+    }
+    done++;
+    if (onProgress) onProgress(done, todo.length);
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+  }
+  return { total: todo.length, done, filled, errors };
+};
