@@ -2,7 +2,8 @@
 // Sai thứ tự thì mất một mạng nhưng không lộ đáp án. Mochi nhỏ đi qua cầu theo số cụm đã lát.
 import React, { useMemo, useState } from 'react';
 import {
-  LIVES, PRACTICE_SIZES, buildItems, shuffleTiles, judgeTap, sentenceScore, bridgeXp,
+  LIVES, ROUND_SIZES, buildItems, shuffleTiles, judgeTap, sentenceScore, bridgeXp,
+  readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
 import { JLoading } from './shared.js';
@@ -32,7 +33,9 @@ const SCENE = {
 
 export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}, Mochi = null }) {
   const [screen, setScreen] = useState('intro'); // intro | play | end
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(10);
+  const [mode, setMode] = useState('fresh'); // fresh: bỏ câu đã chơi | all: tất cả
+  const [tick, setTick] = useState(0);
   const [items, setItems] = useState([]);
   const [idx, setIdx] = useState(0);
   const [placed, setPlaced] = useState(0);
@@ -43,7 +46,11 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [done, setDone] = useState(0);
   const [msg, setMsg] = useState(null);
 
-  const available = useMemo(() => (jl.ready ? buildItems(jl.vocab).length : 0), [jl.vocab, jl.ready]);
+  const all = useMemo(() => (jl.ready ? buildItems(jl.vocab) : []), [jl.vocab, jl.ready, tick]);
+  const lsGet = (k, d) => window.meobooksServices.localStore.getRaw(k, d);
+  const lsSet = (k, v) => window.meobooksServices.localStore.setRaw(k, v);
+  const playedIds = readXcPlayed(lsGet);
+  const freshCount = all.filter((x) => !playedIds.includes(x.id)).length;
 
   if (!jl.ready) return E(JLoading, { theme: a });
 
@@ -60,8 +67,11 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   };
 
   const start = () => {
-    const list = buildItems(jl.vocab).slice(0, size);
-    if (!list.length) { toast('Chưa có câu ví dụ nào để xây cầu.'); return; }
+    const list = takeRound(pickMode(buildItems(jl.vocab), readXcPlayed(lsGet), mode), size);
+    if (!list.length) {
+      toast(all.length ? 'Đã chơi hết câu. Bấm "Chơi lại từ đầu" để bắt đầu lại.' : 'Chưa có câu ví dụ nào để xây cầu.');
+      return;
+    }
     setItems(list);
     setIdx(0);
     setPlaced(0);
@@ -85,6 +95,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         const d = done + 1;
         setTotal((t) => t + sentenceScore({ n: cur.chunks.length, wrong }));
         setDone(d);
+        writeXcPlayed(lsSet, [...readXcPlayed(lsGet), cur.id]);
+        setTick((t) => t + 1);
         setMsg({ ok: true, complete: true, text: 'Cầu đã nối xong! Mochi sang bờ bên kia.' });
       } else {
         setMsg(null);
@@ -128,15 +140,27 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
             E('span', null, t)))),
       ),
       E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 16, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
-        E('span', { style: { fontSize: 13, fontWeight: 800 } }, 'Số câu mỗi lượt:'),
-        PRACTICE_SIZES.map((n) => E('button', {
+        E('span', { style: { fontSize: 13, fontWeight: 800 } }, 'Chế độ:'),
+        [['fresh', 'Chỉ câu chưa chơi'], ['all', 'Tất cả câu']].map(([k, label]) => E('button', {
+          key: k,
+          onClick: () => setMode(k),
+          style: { ...chip, border: '2px solid ' + (mode === k ? a.accent : 'transparent'), cursor: 'pointer' },
+        }, label)),
+        E('span', { style: { fontSize: 13, fontWeight: 800, marginLeft: 8 } }, 'Số câu:'),
+        ROUND_SIZES.map((n) => E('button', {
           key: n,
           onClick: () => setSize(n),
           style: { ...chip, border: '2px solid ' + (size === n ? a.accent : 'transparent'), cursor: 'pointer' },
-        }, n + ' câu')),
-        E('span', { style: { fontSize: 12, opacity: 0.7, marginLeft: 'auto' } }, 'Có ' + available + ' câu ví dụ sẵn')),
-      available === 0
-        ? E('p', { style: { fontSize: 13, opacity: 0.8 } }, 'Thêm câu ví dụ (tiếng Nhật) vào từ vựng để bắt đầu xây cầu.')
+        }, n > 0 ? n + ' câu' : 'Tất cả'))),
+      E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
+        E('span', null, 'Có ' + all.length + ' câu · đã chơi ' + (all.length - freshCount) + ' · còn chưa chơi ' + freshCount),
+        E('button', {
+          onClick: () => { writeXcPlayed(lsSet, []); setTick((t) => t + 1); toast('Đã đặt lại. Bắt đầu từ đầu.'); },
+          className: 'tap-fx',
+          style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
+        }, 'Chơi lại từ đầu')),
+      all.length === 0
+        ? E('p', { style: { fontSize: 13, opacity: 0.8 } }, 'Thêm câu ví dụ (tiếng Nhật, có bản dịch tiếng Việt) vào từ vựng để bắt đầu xây cầu.')
         : E('button', { onClick: start, className: 'tap-fx', style: bigBtn }, 'Bắt đầu xây cầu'));
   }
 
