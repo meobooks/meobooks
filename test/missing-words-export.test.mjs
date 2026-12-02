@@ -33,7 +33,8 @@ assert.equal(matchBulk(lines, todo).pairs.length >= 1, true);
 // nối vào giao diện
 const ui = readFileSync(new URL('../src/ui/sentence-bridge.js', import.meta.url), 'utf8');
 assert.ok(ui.includes('buildMissingWordsText'));
-assert.ok(ui.includes("'Mở danh sách từ chưa có câu để sao chép'"));
+assert.ok(ui.includes("'Mở danh sách ' + noExampleCount + ' từ chưa có câu để sao chép'"));
+assert.ok(ui.includes('từ có câu nhưng thiếu bản dịch'));
 assert.ok(ui.includes("'Sao chép toàn bộ'"));
 assert.ok(!ui.includes('Tạo câu cho các từ còn thiếu'), 'đã bỏ nút tạo câu bằng AI');
 assert.ok(!ui.includes('backfillExamples') && !ui.includes('Xóa API key'));

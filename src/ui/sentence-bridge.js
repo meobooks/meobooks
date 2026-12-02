@@ -60,6 +60,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const missingCount = jl.ready ? jl.vocab.filter((v) => needsExample(v)).length : 0;
 
   const missingList = jl.ready ? jl.vocab.filter((v) => needsExample(v)) : [];
+  const noExampleCount = missingList.filter((v) => needsExample(v) === 'new').length;
+  const noTransCount = missingList.length - noExampleCount;
   // Sao chép danh sách từ chưa có câu (kèm hướng dẫn) để đưa sang AI bên ngoài
   const copyMissing = async () => {
     const { text, count } = buildMissingWordsText(jl.vocab);
@@ -205,12 +207,12 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
         }, 'Chơi lại từ đầu')),
       missingCount > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
         E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
-          E('span', null, 'Còn ' + missingCount + ' từ chưa có câu hoặc bản dịch.'),
+          E('span', null, 'Kho có ' + jl.vocab.length + ' từ · ' + noExampleCount + ' từ chưa có câu · ' + noTransCount + ' từ có câu nhưng thiếu bản dịch.'),
           E('button', {
             onClick: () => setCopyOpen((o) => !o),
             className: 'tap-fx',
             style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
-          }, (copyOpen ? '▾ ' : '▸ ') + 'Mở danh sách từ chưa có câu để sao chép')),
+          }, (copyOpen ? '▾ ' : '▸ ') + 'Mở danh sách ' + noExampleCount + ' từ chưa có câu để sao chép')),
         copyOpen && E('div', { style: { display: 'grid', gap: 8 } },
           E('div', { style: { fontSize: 12, opacity: 0.75 } }, 'Sao chép rồi dán sang AI. AI trả lời mỗi từ một dòng "câu tiếng Nhật | bản dịch", dán vào ô "Thêm hàng loạt" bên dưới.'),
           E('textarea', {
