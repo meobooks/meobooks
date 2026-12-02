@@ -85,24 +85,27 @@ export const backfillExamples = async (vocab, { askFn = askClaude, onPatch, onPr
   return { total: todo.length, done, filled, errors };
 };
 
-// Văn bản để sao chép sang AI bên ngoài: liệt kê các từ CHƯA có câu ví dụ (kiểu 'new'), kèm hướng dẫn trả lời
-// đúng định dạng "câu tiếng Nhật | bản dịch" mỗi dòng, để dán thẳng vào ô "Thêm hàng loạt" (parseBulkLines/matchBulk).
+// Văn bản để sao chép sang AI bên ngoài: liệt kê các từ chưa có câu ('new') và các từ có câu nhưng thiếu bản dịch ('translate').
+// AI trả lời mỗi từ một dòng "câu tiếng Nhật | bản dịch tiếng Việt" để dán thẳng vào ô "Thêm hàng loạt" (parseBulkLines/matchBulk).
 export const buildMissingWordsText = (vocab) => {
-  const list = (vocab || []).filter((v) => needsExample(v) === 'new' && String(v.kanji || v.word || '').trim());
+  const list = (vocab || []).filter((v) => needsExample(v) && String(v.kanji || v.word || '').trim());
   if (!list.length) return { text: '', count: 0 };
+  const nNew = list.filter((v) => needsExample(v) === 'new').length;
   const lines = list.map((v, i) => {
     const word = String(v.kanji || v.word || '').trim();
     const reading = String(v.reading || '').trim();
     const meaning = String(v.meaning || '').trim();
-    return (i + 1) + '. ' + word + (reading && reading !== word ? ' (' + reading + ')' : '') + (meaning ? ' — ' + meaning : '');
+    const head = (i + 1) + '. ' + word + (reading && reading !== word ? ' (' + reading + ')' : '') + (meaning ? ' — ' + meaning : '');
+    return needsExample(v) === 'translate' ? head + ' | Câu có sẵn: ' + String(v.example_jp).trim() : head;
   });
   const text = [
-    'Viết MỖI từ dưới đây một câu ví dụ tiếng Nhật tự nhiên, ngắn (khoảng 6–14 ký tự), trình độ JLPT N3–N2, kèm bản dịch tiếng Việt.',
-    'Yêu cầu: câu phải chứa đúng từ đó (viết đúng nguyên văn, có thể chia đuôi nếu cần); câu chỉ dùng chữ Nhật, không có chữ Latin; có trợ từ (は、が、を、に、で、と、も、へ、の) để tách được thành nhiều cụm.',
-    'Định dạng trả lời: mỗi từ đúng MỘT dòng, theo thứ tự danh sách, dạng: câu tiếng Nhật | bản dịch tiếng Việt',
-    'Không đánh số, không giải thích, không thêm dòng nào khác.',
+    'Với mỗi từ dưới đây, hãy trả lời đúng MỘT dòng.',
+    '- Từ KHÔNG kèm "Câu có sẵn": viết một câu ví dụ tiếng Nhật tự nhiên, ngắn (khoảng 6–14 ký tự), trình độ JLPT N3–N2. Câu phải chứa đúng từ đó (viết đúng nguyên văn, có thể chia đuôi nếu cần), chỉ dùng chữ Nhật, không có chữ Latin, có trợ từ (は、が、を、に、で、と、も、へ、の) để tách được thành nhiều cụm. Kèm bản dịch tiếng Việt tự nhiên.',
+    '- Từ CÓ "Câu có sẵn": GIỮ NGUYÊN câu tiếng Nhật đó (không sửa), chỉ dịch sang tiếng Việt tự nhiên.',
+    'Định dạng mỗi dòng: câu tiếng Nhật | bản dịch tiếng Việt',
+    'Giữ đúng thứ tự danh sách. Không đánh số, không giải thích, không thêm dòng nào khác.',
     '',
-    'Danh sách ' + list.length + ' từ:',
+    'Danh sách ' + list.length + ' từ (' + nNew + ' từ chưa có câu, ' + (list.length - nNew) + ' từ cần dịch):',
     ...lines,
   ].join('\n');
   return { text, count: list.length };
@@ -129,7 +132,11 @@ export const matchBulk = (lines, vocab) => {
   lines.forEach(({ jp, vi }) => {
     const v = (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'new'
       && findTarget(x, jp) && canUseSentence(x, jp, vi));
-    if (v) { used.add(v.id); pairs.push({ v, jp, vi }); } else skipped++;
+    if (v) { used.add(v.id); pairs.push({ v, jp, vi }); return; }
+    // Từ đã có câu tiếng Nhật nhưng thiếu bản dịch: nhận dòng có đúng câu đó kèm bản dịch, chỉ cập nhật bản dịch
+    const norm = (x) => String(x || '').replace(/\s+/g, '');
+    const t = vi && (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(x.example_jp) === norm(jp));
+    if (t) { used.add(t.id); pairs.push({ v: t, jp: String(t.example_jp).trim(), vi, translateOnly: true }); } else skipped++;
   });
   return { pairs, skipped };
 };
