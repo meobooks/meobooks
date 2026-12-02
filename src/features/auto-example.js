@@ -128,18 +128,29 @@ export const parseBulkLines = (text) =>
 
 // Ghép mỗi dòng với một từ còn thiếu (kiểu 'new') có mặt trong câu và dùng được. Mỗi từ chỉ nhận một câu.
 export const matchBulk = (lines, vocab) => {
+  const list = vocab || [];
   const used = new Set();
   const pairs = [];
   const skippedLines = [];
+  const skippedInfo = [];
+  let ptr = -1; // AI trả lời theo thứ tự danh sách: ưu tiên từ đứng sau từ vừa khớp, tránh dòng bị từ khác giành mất
+  const norm = (x) => String(x || '').replace(/\s+/g, '');
   lines.forEach(({ jp, vi }) => {
-    const v = (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'new'
-      && findTarget(x, jp) && canUseSentence(x, jp, vi));
-    if (v) { used.add(v.id); pairs.push({ v, jp, vi }); return; }
+    const ok = (x) => !used.has(x.id) && needsExample(x) === 'new' && findTarget(x, jp) && canUseSentence(x, jp, vi);
+    let idx = list.findIndex((x, i) => i > ptr && ok(x));
+    if (idx < 0) idx = list.findIndex(ok);
+    if (idx >= 0) { const v = list[idx]; used.add(v.id); ptr = idx; pairs.push({ v, jp, vi }); return; }
     // Từ đã có câu tiếng Nhật nhưng thiếu bản dịch: nhận dòng có đúng câu đó kèm bản dịch, chỉ cập nhật bản dịch
-    const norm = (x) => String(x || '').replace(/\s+/g, '');
-    const t = vi && (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(splitExample(x).jp) === norm(jp));
-    if (t) { used.add(t.id); pairs.push({ v: t, jp: splitExample(t).jp, vi, translateOnly: true }); } else skippedLines.push(jp);
+    const t = vi && list.find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(splitExample(x).jp) === norm(jp));
+    if (t) { used.add(t.id); pairs.push({ v: t, jp: splitExample(t).jp, vi, translateOnly: true }); return; }
+    // Không khớp: ghi lý do để báo cho người dùng
+    let reason = 'không có từ nào còn thiếu nằm trong câu (kiểm tra chính tả)';
+    if (!String(vi || '').trim()) reason = 'thiếu bản dịch sau dấu |';
+    else if (list.some((x) => needsExample(x) === 'new' && !used.has(x.id) && findTarget(x, jp))) reason = 'câu không chia được thành 2–8 cụm hoặc có chữ Latin';
+    else if (list.some((x) => !needsExample(x) && findTarget(x, jp))) reason = 'từ trong câu đã có câu ví dụ rồi';
+    skippedLines.push(jp);
+    skippedInfo.push({ jp, reason });
   });
   const skipped = skippedLines.length;
-  return { pairs, skipped, skippedLines };
+  return { pairs, skipped, skippedLines, skippedInfo };
 };
