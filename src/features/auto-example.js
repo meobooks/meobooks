@@ -85,6 +85,29 @@ export const backfillExamples = async (vocab, { askFn = askClaude, onPatch, onPr
   return { total: todo.length, done, filled, errors };
 };
 
+// Văn bản để sao chép sang AI bên ngoài: liệt kê các từ CHƯA có câu ví dụ (kiểu 'new'), kèm hướng dẫn trả lời
+// đúng định dạng "câu tiếng Nhật | bản dịch" mỗi dòng, để dán thẳng vào ô "Thêm hàng loạt" (parseBulkLines/matchBulk).
+export const buildMissingWordsText = (vocab) => {
+  const list = (vocab || []).filter((v) => needsExample(v) === 'new' && String(v.kanji || v.word || '').trim());
+  if (!list.length) return { text: '', count: 0 };
+  const lines = list.map((v, i) => {
+    const word = String(v.kanji || v.word || '').trim();
+    const reading = String(v.reading || '').trim();
+    const meaning = String(v.meaning || '').trim();
+    return (i + 1) + '. ' + word + (reading && reading !== word ? ' (' + reading + ')' : '') + (meaning ? ' — ' + meaning : '');
+  });
+  const text = [
+    'Viết MỖI từ dưới đây một câu ví dụ tiếng Nhật tự nhiên, ngắn (khoảng 6–14 ký tự), trình độ JLPT N3–N2, kèm bản dịch tiếng Việt.',
+    'Yêu cầu: câu phải chứa đúng từ đó (viết đúng nguyên văn, có thể chia đuôi nếu cần); câu chỉ dùng chữ Nhật, không có chữ Latin; có trợ từ (は、が、を、に、で、と、も、へ、の) để tách được thành nhiều cụm.',
+    'Định dạng trả lời: mỗi từ đúng MỘT dòng, theo thứ tự danh sách, dạng: câu tiếng Nhật | bản dịch tiếng Việt',
+    'Không đánh số, không giải thích, không thêm dòng nào khác.',
+    '',
+    'Danh sách ' + list.length + ' từ:',
+    ...lines,
+  ].join('\n');
+  return { text, count: list.length };
+};
+
 // Câu do người dùng nhập có dùng được trong Xây Câu không: có từ đánh dấu và cắt được thành cụm.
 export const canUseSentence = (v, jp, vi) => {
   if (!String(jp || '').trim() || !String(vi || '').trim()) return false;

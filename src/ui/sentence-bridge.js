@@ -6,7 +6,7 @@ import {
   readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
-import { needsExample, backfillExamples, canUseSentence, parseBulkLines, matchBulk } from '../features/auto-example.js';
+import { needsExample, backfillExamples, canUseSentence, parseBulkLines, matchBulk, buildMissingWordsText } from '../features/auto-example.js';
 import { JLoading } from './shared.js';
 
 const E = React.createElement;
@@ -60,6 +60,20 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const missingCount = jl.ready ? jl.vocab.filter((v) => needsExample(v)).length : 0;
 
   const missingList = jl.ready ? jl.vocab.filter((v) => needsExample(v)) : [];
+  // Sao chép danh sách từ chưa có câu (kèm hướng dẫn) để đưa sang AI bên ngoài
+  const copyMissing = async () => {
+    const { text, count } = buildMissingWordsText(jl.vocab);
+    if (!count) { toast('Không có từ nào chưa có câu.'); return; }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    toast(ok ? 'Đã sao chép ' + count + ' từ chưa có câu. Dán vào AI, rồi dán câu trả lời vào ô "Thêm hàng loạt".' : 'Không sao chép được, hãy thử lại.');
+  };
   const setDraft = (id, field, value) => setDrafts((d) => ({ ...d, [id]: { ...d[id], [field]: value } }));
   // Lưu câu tự nhập. Chỉ nhận câu mà trò chơi dùng được.
   const saveManual = (v) => {
@@ -217,6 +231,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           className: 'tap-fx',
           style: { ...chip, marginLeft: 'auto', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 },
         }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu'),
+        missingCount > 0 && E('button', { onClick: copyMissing, className: 'tap-fx', style: { ...chip, cursor: 'pointer' } }, 'Sao chép từ chưa có câu (đưa sang AI)'),
         hasKey && E('button', { onClick: clearKey, className: 'tap-fx', style: { ...chip, cursor: 'pointer', background: '#fff1f1', color: '#b00020' } }, 'Xóa API key')),
       missingList.length > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
         E('button', {
