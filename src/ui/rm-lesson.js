@@ -7,7 +7,7 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
     const E=React.createElement;
     const dm=doneMap||{};
     // Khi bài hoàn thành: báo cho app để thêm nhắc ôn vào việc cần làm.
-    const finish=(keys)=>{onDone(keys);if(!done&&keys.includes(l.id))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}))};
+    const finish=(keys)=>{onDone(keys);if(!done&&keys.includes(l.id))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}));window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:l}}))};
     const exs=Array.isArray(l.exercises)?l.exercises:[];
     const nested=exs.length>0&&!!exs[0]&&Array.isArray(exs[0].questions);
     const sets=nested
