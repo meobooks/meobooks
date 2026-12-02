@@ -65,15 +65,26 @@ const shuffle = (arr, rng = Math.random) => {
   return a;
 };
 
+// Tách câu ví dụ của một từ thành phần tiếng Nhật và bản dịch. Bản dịch lấy từ example_vi; nếu trống thì lấy phần tiếng Việt
+// nối liền sau câu tiếng Nhật trong example_jp (vd "問題は単純だった。(Vấn đề đơn giản.)"), bỏ dấu ngoặc bao quanh.
+export const splitExample = (v) => {
+  const raw = String((v && v.example_jp) || '').trim();
+  const i = raw.search(LATIN_RE);
+  const jp = (i < 0 ? raw : raw.slice(0, i)).replace(/[（(\s—–:：|-]+$/, '').trim();
+  const embedded = i < 0 ? '' : raw.slice(i).replace(/[)）\s]+$/, '').trim();
+  const own = String((v && v.example_vi) || '').trim();
+  return { jp, vi: own || embedded, embedded: !own && !!embedded };
+};
+
 // Các câu dùng được từ kho từ vựng: có câu ví dụ, từ đánh dấu xuất hiện trong câu, cắt được thành nhiều cụm. Xáo trộn thứ tự.
 export const buildItems = (vocab = [], rng = Math.random) => {
   const seen = new Set();
   const out = [];
   (vocab || []).forEach((v) => {
     // Một số câu ví dụ có bản dịch tiếng Việt nối liền phía sau: chỉ giữ phần tiếng Nhật trước chữ Latin đầu tiên
-    const sentence = String(v.example_jp || '').split(LATIN_RE)[0].trim();
+    const { jp: sentence, vi: viText } = splitExample(v);
     // Cần bản dịch tiếng Việt: đó là đề bài để người chơi tự dịch
-    if (!sentence || !String(v.example_vi || '').trim() || seen.has(sentence)) return;
+    if (!sentence || !viText || seen.has(sentence)) return;
     const target = findTarget(v, sentence);
     const sp = target && splitChunks(sentence, target);
     if (!sp) return;
@@ -81,7 +92,7 @@ export const buildItems = (vocab = [], rng = Math.random) => {
     out.push({
       id: v.id ?? sentence,
       sentence,
-      vi: String(v.example_vi || '').trim(),
+      vi: viText,
       target,
       meaning: String(v.meaning || '').trim(),
       reading: String(v.reading || '').trim(),
