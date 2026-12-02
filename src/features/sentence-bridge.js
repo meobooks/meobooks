@@ -19,16 +19,23 @@ const PUNCT_RE = /[\s、。，．,.!?！？「」『』（）()…・~〜"'“�
 const KANJI_RE = /[\u4e00-\u9fff]/;
 const stemOf = (w) => (KANJI_RE.test(w) && /[うくぐすつぬぶむるい]$/.test(w) ? w.slice(0, -1) : '');
 
-// Từ được đánh dấu trong câu: thử nguyên văn kanji, từ gốc, cách đọc; nếu không có thì thử phần gốc của kanji / từ gốc
-// (dạng chia). Phần gốc một ký tự chỉ nhận khi đi liền một kana (okurigana) để tránh khớp nhầm vào từ ghép.
+// Một ô từ có thể ghi nhiều cách viết ngăn bằng dấu cách / ・ / ／ / dấu phẩy (vd "偏る　片寄る"): tách thành từng cách viết.
+const variantsOf = (c) => String(c || '').split(/[\s\u3000・／/、,，;；]+/).map((x) => x.trim()).filter(Boolean);
+
+// Từ được đánh dấu trong câu: thử nguyên văn kanji, từ gốc, cách đọc (cả ô, rồi từng cách viết); nếu không có thì thử phần gốc
+// của kanji / từ gốc (dạng chia). Phần gốc một ký tự chỉ nhận khi đi liền một kana (okurigana) để tránh khớp nhầm vào từ ghép.
 // Trả về chuỗi xuất hiện trong câu hoặc ''.
 export const findTarget = (v, sentence) => {
   const s = String(sentence || '');
-  for (const c of [v.kanji, v.word, v.reading]) {
+  const fields = [v.kanji, v.word, v.reading];
+  for (const c of fields) {
     const t = String(c || '').trim();
     if (t && s.includes(t)) return t;
   }
-  const stems = [v.kanji, v.word].map((c) => stemOf(String(c || '').trim())).filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const c of fields) {
+    for (const t of variantsOf(c)) if (s.includes(t)) return t;
+  }
+  const stems = [v.kanji, v.word].flatMap(variantsOf).map(stemOf).filter(Boolean).sort((a, b) => b.length - a.length);
   for (const t of stems) {
     if (t.length >= 2 ? s.includes(t) : new RegExp(t + '[ぁ-ん]').test(s)) return t;
   }

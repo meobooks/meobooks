@@ -102,7 +102,7 @@ export const buildMissingWordsText = (vocab) => {
   });
   const text = [
     'Với mỗi từ dưới đây, hãy trả lời đúng MỘT dòng.',
-    '- Từ KHÔNG kèm "Câu có sẵn": viết một câu ví dụ tiếng Nhật tự nhiên, ngắn (khoảng 6–14 ký tự), trình độ JLPT N3–N2. Câu phải chứa đúng từ đó (viết đúng nguyên văn, có thể chia đuôi nếu cần), chỉ dùng chữ Nhật, không có chữ Latin, có trợ từ (は、が、を、に、で、と、も、へ、の) để tách được thành nhiều cụm. Kèm bản dịch tiếng Việt tự nhiên.',
+    '- Từ KHÔNG kèm "Câu có sẵn": viết một câu ví dụ tiếng Nhật tự nhiên, ngắn (khoảng 6–14 ký tự), trình độ JLPT N3–N2. Câu phải chứa đúng từ đó, viết ĐÚNG NGUYÊN VĂN ở dạng từ điển như trong danh sách: KHÔNG chia đuôi, KHÔNG đổi thể (không dùng ます/ない/た/て/ば/được động/sai khiến…, ví dụ từ 偏る thì viết 偏る chứ không viết 偏らない hay 偏った); nếu từ có nhiều cách viết ngăn bằng dấu cách thì chỉ dùng đúng MỘT cách viết, giữ nguyên chữ. Có thể dùng dạng từ điển ngay trước danh từ hoặc trước ように、ために、こと、の. Chỉ dùng chữ Nhật, không có chữ Latin, có trợ từ (は、が、を、に、で、と、も、へ、の) để tách được thành nhiều cụm. Kèm bản dịch tiếng Việt tự nhiên.',
     '- Từ CÓ "Câu có sẵn": GIỮ NGUYÊN câu tiếng Nhật đó (không sửa), chỉ dịch sang tiếng Việt tự nhiên.',
     'Định dạng mỗi dòng: câu tiếng Nhật | bản dịch tiếng Việt',
     'Giữ đúng thứ tự danh sách. Không đánh số, không giải thích, không thêm dòng nào khác.',
