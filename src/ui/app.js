@@ -7,7 +7,9 @@ import { LearningJournal } from './learning-journal.js';
 import { NotebookMerger } from './notebook-merger.js';
 
 export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, EMPTY_PROFILE, NAV_TO_PATH, lvlInfo, mergeData, navFromHash, norm, useJlpt, cleanT, nbOf, withNb, GamesHub, NAV_GROUPS, UI_STYLES, DEF_COLS, FIXED_COLS, normCols, classOf, JlptVocab, JlptStudy, JlptGame, ReadView, BookViewer, NbEditModal, SHOP_ITEMS, MochiPet, planToday, SmartPlan, N2Roadmap, YtListening, DEFAULT_SUBJECTS, SubjectPicker, NOTE_TEMPLATES, MochiMascot, dayKey, supabase, createInitialSeed, PAPER_STYLES, loadFont, growOf, THEMES, RANKS, MOCHI_QUOTES, FONT_GROUPS, uiBgStyle, planCfg, ageText, MOCHI_STICKERS }) {
+  const GrammarReview=meoFeat.ui.makeGrammarReview({supabase,meoFeat});
   return function App(){
+  const[studyTab,setStudyTab]=useState("vocab");
   const[authBusy,setAuthBusy]=useState(!1),[recovery,setRecovery]=useState(()=>meobooksServices.auth.isRecoveryBoot()),[rcForm,setRcForm]=useState({pw:"",pw2:""}),[rcBusy,setRcBusy]=useState(!1),[rcMsg,setRcMsg]=useState(""),[rcDone,setRcDone]=useState(!1),[authOpen,setAuthOpen]=useState(()=>!!meobooksServices.auth.bootAuthError()),[o,a]=useState(null),[c,b]=useState(!0),[v,A]=useState("login"),[f,L]=useState({name:"",email:"",password:"",confirmPassword:"",remember:!0}),[u,D]=useState(!1),[R,j]=useState(()=>meobooksServices.auth.bootAuthError()),[z,B]=useState(""),[w,M]=useState(()=>{const e=navFromHash();return e==="editor"?"home":e});
   useEffect(()=>{const e="#/"+(NAV_TO_PATH[w]||"dashboard");location.hash!==e&&(location.hash=e)},[w]);
   useEffect(()=>{const e=()=>{const t=navFromHash();t!=="editor"&&M(t)};return window.addEventListener("hashchange",e),()=>window.removeEventListener("hashchange",e)},[]);
@@ -15,6 +17,8 @@ export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, 
   useEffect(()=>{de.current={prefs:S,notebooks:Eall,pages:J,flashcards:X,tasks:ne}},[S,Eall,J,X,ne]);
   const[activeSubj,setActiveSubj]=useState(null),[subjects,setSubjects]=useState(DEFAULT_SUBJECTS),[honorOpen,setHonorOpen]=useState(false);
 useEffect(()=>{const onLessonDone=ev=>{const title=(ev.detail&&ev.detail.title)||'';if(!title)return;const k=new Date().toLocaleDateString('sv-SE');const text='Ôn ngữ pháp: '+title;const cur=de.current.tasks||[];if(cur.some(x=>x.title===text&&x.deadline===k&&!x.completed))return;const s=[{id:'task-'+Date.now(),title:text,deadline:k,subject:activeSubj,completed:!1,createdAt:new Date().toISOString()},...cur];se(s),W({tasks:s});};window.addEventListener('meo:lesson-done',onLessonDone);return()=>window.removeEventListener('meo:lesson-done',onLessonDone)},[activeSubj]);
+  // Grammar Review: khi vừa học xong một bài ngữ pháp ở Lantern Lane, đưa ngay vào kho ôn tập (không trùng lặp)
+  useEffect(()=>{const onGrammarDone=ev=>{try{const l=ev.detail&&ev.detail.lesson;const G=meoFeat.grammarReview;if(!l||!G.isGrammarLesson(l))return;const s0=de.current.prefs||{};const cur=G.normalizeState(s0.grammarReview);const r=G.syncBank(cur.bank,[l],[],{[l.id]:true});if(!r.changed)return;const O={...s0,grammarReview:{...cur,bank:r.bank}};de.current.prefs=O,d(O),W({prefs:O})}catch(e){console.error(e)}};window.addEventListener('meo:grammar-lesson-done',onGrammarDone);return()=>window.removeEventListener('meo:grammar-lesson-done',onGrammarDone)},[]);
   useEffect(()=>{if(!o)return;try{const r=window.meobooksServices.localStore.getSubjects(o.id);setSubjects(r||DEFAULT_SUBJECTS)}catch{setSubjects(DEFAULT_SUBJECTS)}},[o]);
   const saveSubjects=list=>{setSubjects(list);if(o)try{window.meobooksServices.localStore.setSubjects(o.id,list)}catch{}};
   // Sổ hệ thống không có từ vựng nên không đưa vào Học bài và Playroom.
@@ -617,7 +621,11 @@ return H("div",{className:"min-h-screen bg-gradient-to-br from-[#F8DDE8] via-[#F
 
         w==="vocab"&&React.createElement(JlptVocab,{jl:Ge,theme:n,notebooks:E,stats:S.vstats||{},onSyncToNotebook:syncWordToNotebook}),
 
+        w==="jstudy"&&React.createElement("div",{className:"flex flex-wrap gap-2 mb-4"},[["vocab","Từ vựng"],["grammar","Ngữ pháp (Grammar Review)"]].map(([id,t])=>React.createElement("button",{key:id,onClick:()=>setStudyTab(id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:studyTab===id?n.accent:n.accentSoft,color:studyTab===id?"#fff":n.text}},t))),
+        w==="jstudy"&&React.createElement("div",{style:{display:studyTab==="vocab"?"block":"none"}},
         w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,onSyncToNotebook:syncWordToNotebook,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
+        ),
+        w==="jstudy"&&studyTab==="grammar"&&React.createElement(GrammarReview,{theme:n,state:S.grammarReview,done:S.roadmapDone||{},onSave:gr=>{const s0=de.current.prefs||{},O={...s0,grammarReview:gr};de.current.prefs=O,d(O),W({prefs:O})},onOpenLesson:id=>{window.__meoOpenLesson=id;M("roadmap")}}),
 
         w==="roadmap"&&React.createElement(N2Roadmap,{theme:n,subject:activeSubj,khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E,done:S.roadmapDone||{},onDone:ids=>{const add=Array.isArray(ids)?ids:[ids];const m={...(S.roadmapDone||{})};add.forEach(k=>{m[k]=true});fe({roadmapDone:m})}}),
 

@@ -1,3 +1,4 @@
+import { mergeGrammarReview } from './grammar-review.js';
 // Hợp nhất dữ liệu máy và tài khoản (tách từ legacy). Hàm thuần: không gọi mạng hay localStorage.
 
 // Thời điểm cập nhật (ms) của một bản ghi; thiếu thì coi là 0
@@ -104,10 +105,17 @@ export const mergeData = (o, a) => {
     };
   });
 
+  // Grammar Review: gộp kho, tiến độ và lịch sử của hai bên (chỉ thêm khóa khi có dữ liệu)
+  const grMerged = mergeGrammarReview(o.prefs && o.prefs.grammarReview, a.prefs && a.prefs.grammarReview);
+  const grammarPart = grMerged ? { grammarReview: grMerged } : {};
+  // Bài Lantern Lane đã học: chỉ có thể thêm (true), nên gộp hợp của hai bên để học ở máy này không mất khi gộp với máy kia
+  const rmA = (a.prefs && a.prefs.roadmapDone) || null;
+  const rmO = (o.prefs && o.prefs.roadmapDone) || null;
+  const roadmapPart = rmA || rmO ? { roadmapDone: { ...(rmA || {}), ...(rmO || {}) } } : {};
   const tombs = mergeTombs(a.prefs && a.prefs.tombs, o.prefs && o.prefs.tombs);
   Object.keys(mergedNbViews).forEach((k) => { mergedNbViews[k] = applyTombs(mergedNbViews[k], tombs.nbViews); });
   return {
-    prefs: { ...(a.prefs || {}), ...(o.prefs || {}), activity, nbViews: mergedNbViews, vstats: mergedVstats, tombs },
+    prefs: { ...(a.prefs || {}), ...(o.prefs || {}), activity, nbViews: mergedNbViews, vstats: mergedVstats, tombs, ...roadmapPart, ...grammarPart },
     notebooks: applyTombs(mergeList(o.notebooks, a.notebooks).sort(byCreatedDesc), tombs.notebooks),
     pages: applyTombs(mergeList(o.pages, a.pages).sort(byCreatedDesc), tombs.pages),
     flashcards: mergeList(o.flashcards, a.flashcards),
