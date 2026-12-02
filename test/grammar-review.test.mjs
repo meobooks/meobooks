@@ -239,6 +239,13 @@ await t('mergeData gộp grammarReview của máy và tài khoản, không mất
   assert.equal('grammarReview' in none.prefs, false);
 });
 
+await t('mergeData gộp hợp roadmapDone của hai máy (học ở máy này không mất khi gộp với máy kia)', () => {
+  const e = { notebooks: [], pages: [], flashcards: [], tasks: [] };
+  const m = mergeData({ ...e, prefs: { roadmapDone: { l1: true } } }, { ...e, prefs: { roadmapDone: { l2: true, l3: true } } });
+  assert.deepEqual(m.prefs.roadmapDone, { l1: true, l2: true, l3: true });
+  assert.equal('roadmapDone' in mergeData({ ...e, prefs: {} }, { ...e, prefs: {} }).prefs, false);
+});
+
 await t('nối vào Study Nook: tab, đăng ký, đồng bộ khi học xong, mở bài gốc', () => {
   const ui = read('src/data/ui-data.js');
   assert.ok(!ui.includes('label:"Grammar Review"'), 'Grammar Review nằm trong Study Nook, không có mục menu riêng');
