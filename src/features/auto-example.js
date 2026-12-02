@@ -130,7 +130,7 @@ export const parseBulkLines = (text) =>
 export const matchBulk = (lines, vocab) => {
   const used = new Set();
   const pairs = [];
-  let skipped = 0;
+  const skippedLines = [];
   lines.forEach(({ jp, vi }) => {
     const v = (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'new'
       && findTarget(x, jp) && canUseSentence(x, jp, vi));
@@ -138,7 +138,8 @@ export const matchBulk = (lines, vocab) => {
     // Từ đã có câu tiếng Nhật nhưng thiếu bản dịch: nhận dòng có đúng câu đó kèm bản dịch, chỉ cập nhật bản dịch
     const norm = (x) => String(x || '').replace(/\s+/g, '');
     const t = vi && (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(splitExample(x).jp) === norm(jp));
-    if (t) { used.add(t.id); pairs.push({ v: t, jp: splitExample(t).jp, vi, translateOnly: true }); } else skipped++;
+    if (t) { used.add(t.id); pairs.push({ v: t, jp: splitExample(t).jp, vi, translateOnly: true }); } else skippedLines.push(jp);
   });
-  return { pairs, skipped };
+  const skipped = skippedLines.length;
+  return { pairs, skipped, skippedLines };
 };

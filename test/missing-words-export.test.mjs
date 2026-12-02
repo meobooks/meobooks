@@ -67,3 +67,24 @@ console.log('missing-words-export ok');
   assert.equal(splitExample({ example_jp: '水を飲む。' }).jp, '水を飲む。');
 }
 console.log('embedded translation ok');
+
+// câu dùng dạng chia của động từ / tính từ vẫn khớp từ ở dạng từ điển; câu viết sai chính tả thì bị bỏ và được báo
+{
+  const mk = (id, kanji, reading, meaning) => ({ id, kanji, reading, meaning });
+  const vs = [mk('1', '焦げる', 'こげる', 'cháy'), mk('2', '漏らす', 'もらす', 'làm lộ'), mk('3', '整う', 'ととのう', 'chuẩn bị xong'),
+    mk('4', '荒らす', 'あらす', 'lục lọi'), mk('5', '荒れる', 'あれる', 'động'), mk('6', '偏る', 'かたよる', 'lệch'), mk('7', 'しょっちゅう', 'しょっちゅう', 'suốt ngày')];
+  const text = 'パンが焦げてしまった。 | Bánh mì bị cháy.\n秘密を漏らさないで。 | Đừng làm lộ.\n準備が整って出発する。 | Sẵn sàng thì xuất phát.\n部屋を荒らされた。 | Phòng bị lục.\n海が荒れて船が出ない。 | Biển động.\n栄養が偏らないようにする。 | Đừng lệch.\n彼はしょっしゅう文句を言う。 | Suốt ngày phàn nàn.';
+  const m = matchBulk(parseBulkLines(text), vs);
+  assert.deepEqual(m.pairs.map((p) => p.v.id).sort(), ['1', '2', '3', '4', '5', '6']);
+  assert.equal(m.pairs.find((p) => p.v.id === '4').jp, '部屋を荒らされた。'); // 荒らす không bị 荒れる giành mất
+  assert.equal(m.skipped, 1);
+  assert.deepEqual(m.skippedLines, ['彼はしょっしゅう文句を言う。']);
+}
+{
+  const { findTarget } = await import('../src/features/sentence-bridge.js');
+  assert.equal(findTarget({ kanji: '終わる', reading: 'おわる' }, '宿題はほぼ終わった。'), '終わ');
+  assert.equal(findTarget({ kanji: '整う', reading: 'ととのう' }, '整理をする。'), ''); // gốc 1 ký tự phải đi liền kana
+  assert.equal(findTarget({ kanji: 'デモ', reading: 'でも' }, 'デ'), '');
+  assert.equal(findTarget({ kanji: '食べる' }, '食べる'), '食べる'); // nguyên văn vẫn ưu tiên
+}
+console.log('conjugated match ok');
