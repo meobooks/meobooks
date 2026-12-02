@@ -103,3 +103,17 @@ console.log('conjugated match ok');
   assert.ok(m.skippedInfo.find((x) => x.jp.startsWith('水')).reason.includes('bản dịch'));
 }
 console.log('order + reasons ok');
+
+// ô từ ghi nhiều cách viết "偏る　片寄る": khớp từng cách viết, kể cả dạng chia; prompt dặn AI giữ dạng từ điển
+{
+  const { findTarget } = await import('../src/features/sentence-bridge.js');
+  const v = { id: 'x', kanji: '偏る　片寄る', reading: 'かたよる', meaning: 'dồn về 1 phía' };
+  assert.equal(findTarget(v, '栄養が偏る原因を調べる。'), '偏る');
+  assert.equal(findTarget(v, '栄養が偏らないようにする。'), '偏');
+  assert.equal(findTarget(v, '重心が片寄っている。'), '片寄');
+  assert.equal(findTarget({ kanji: '整う　調う', reading: 'ととのう' }, '準備が整う。'), '整う');
+  assert.equal(matchBulk(parseBulkLines('栄養が偏る原因を調べる。 | Tìm nguyên nhân dinh dưỡng bị lệch.'), [v]).pairs.length, 1);
+  const { text } = buildMissingWordsText([v]);
+  assert.ok(text.includes('ĐÚNG NGUYÊN VĂN ở dạng từ điển') && text.includes('KHÔNG chia đuôi'));
+}
+console.log('multi-form words ok');
