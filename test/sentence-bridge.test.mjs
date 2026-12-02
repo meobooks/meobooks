@@ -204,11 +204,10 @@ t('src/ui/sentence-bridge.js: có chế độ fresh, nút chơi lại, và đán
   console.log('ok - backfill: tạo câu, chỉ dịch khi có câu tiếng Nhật, dừng khi lỗi liên tiếp');
 }
 
-t('src/ui/sentence-bridge.js: không còn ô nhập key, vẫn có nút xóa key', () => {
+t('src/ui/sentence-bridge.js: không còn ô nhập key và không còn nút xóa key (bỏ tạo câu bằng AI ở màn này)', () => {
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(!s.includes('Dán API key'));
-  assert.ok(!s.includes("setRaw('mochi_ai_key', k)"));
-  assert.ok(s.includes("setRaw('mochi_ai_key', '')"));
+  assert.ok(!s.includes("setRaw('mochi_ai_key'"));
 });
 
 t('thêm câu thủ công: chỉ nhận câu dùng được trong Xây Câu', () => {
@@ -242,10 +241,11 @@ t('src/ui/sentence-bridge.js: có mục thêm câu thủ công', () => {
   assert.ok(s.includes('jl.updateVocab(v.id, { example_jp: jp, example_vi: vi })'));
 });
 
-t('src/ui/sentence-bridge.js: có nút tạo câu cho các từ còn thiếu', () => {
+t('src/ui/sentence-bridge.js: thay nút tạo câu bằng danh sách từ chưa có câu để sao chép', () => {
   const s = read('src/ui/sentence-bridge.js');
-  assert.ok(s.includes('backfillExamples(jl.vocab'));
-  assert.ok(s.includes('jl.updateVocab(id, patch)'));
+  assert.ok(!s.includes('backfillExamples(jl.vocab'));
+  assert.ok(s.includes('buildMissingWordsText(jl.vocab)'));
+  assert.ok(s.includes('Mở danh sách từ chưa có câu để sao chép'));
 });
 
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
