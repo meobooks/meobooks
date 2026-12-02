@@ -33,9 +33,8 @@ npm run preview
   behavior before considering deployment.
 - The `base` value in `vite.config.js` assumes the GitHub Pages project path
   `/meobooks/`. Change it only if the repository's published URL uses another path.
-- The workflow deploys on pushes to both `main` and `migration-vite`. Before enabling
-  it, configure GitHub Pages to use **GitHub Actions** and consider restricting the
-  workflow to `migration-vite` until the migration is verified.
+- The workflow deploys on pushes to `main`. Before enabling it, configure GitHub Pages
+  to use **GitHub Actions** and allow the `main` branch in the `github-pages` environment.
 
 ## Giai đoạn 1 (đã hoàn thành)
 - Bản app cũ nằm ở `public/legacy/index.html`, hiển thị trong iframe toàn màn hình
@@ -157,7 +156,7 @@ hàm phụ), và `src/features/srs.js` (dayKey, addDaysKey, idxOf, DAYN, sm2, pl
 - **Realtime:** chỉ áp dữ liệu từ xa khi không còn thay đổi chưa lưu và dữ liệu mới hơn mốc đã biết. Không hợp nhất bằng mergeData vì các lần xóa trước khi có tombstone cho sổ tay và mục tiêu không được ghi lại, và flashcard chưa có tombstone.
 - **Xóa:** trang, view, sổ tay và mục tiêu có tombstone (không quay lại khi hợp nhất). Flashcard chưa có đường xóa trong giao diện cũ nên chưa có tombstone.
 - **Đã tách logic JLPT và đồng bộ** sang `src/features/` (buổi học, câu hỏi, tiến độ, từ vựng, nhập hàng loạt, hợp nhất dữ liệu, dữ liệu mặc định, quyết định tải/lưu). Phần còn lại vẫn trong `public/legacy/index.html`: giao diện React, và các lệnh gọi Supabase (`fetchRow`, `upsertRow`, `insertRow`). Cần kiểm trên tài khoản thử trước khi tách tiếp.
-- **Deploy:** môi trường `github-pages` phải cho phép nhánh `migration-vite`, và Pages phải dùng nguồn GitHub Actions.
+- **Deploy:** workflow `Deploy Pages` chạy khi có thay đổi vào nhánh `main`. Môi trường `github-pages` phải cho phép nhánh `main`, và Pages phải dùng nguồn GitHub Actions.
 
 ### Cách tách tính năng
 - Logic thuần nằm trong `src/features/`, được gắn lên `window.meobooksFeatures` ở `src/app/App.jsx`. Các module hiện có: pomodoro, mochi-pet, youtube-text, bantu, noitu, reader, roadmap, vocab, plan, srs, answer, smart-session, question, progression, study-flow, study-session, vocab-list, bulk-vocab, data-merge, seed, sync-policy.
