@@ -14,12 +14,23 @@ const PARTICLE_RE = /から|まで|より|は|が|を|に|で|と|も|へ|の|�
 const LATIN_RE = /[A-Za-zÀ-ỹĐđ]/;
 const PUNCT_RE = /[\s、。，．,.!?！？「」『』（）()…・~〜"'“”‘’]/g;
 
-// Từ được đánh dấu trong câu: thử kanji, rồi từ gốc, rồi cách đọc. Trả về chuỗi xuất hiện trong câu hoặc ''.
+// Phần gốc của động từ / tính từ đuôi い để nhận ra dạng chia trong câu (終わる → 終わ trong 終わった, 荒れる → 荒れ trong 荒れて).
+// Chỉ áp dụng cho từ có chữ Hán và kết thúc bằng một kana đuôi động từ / tính từ; từ katakana hoặc danh từ không có phần gốc.
+const KANJI_RE = /[\u4e00-\u9fff]/;
+const stemOf = (w) => (KANJI_RE.test(w) && /[うくぐすつぬぶむるい]$/.test(w) ? w.slice(0, -1) : '');
+
+// Từ được đánh dấu trong câu: thử nguyên văn kanji, từ gốc, cách đọc; nếu không có thì thử phần gốc của kanji / từ gốc
+// (dạng chia). Phần gốc một ký tự chỉ nhận khi đi liền một kana (okurigana) để tránh khớp nhầm vào từ ghép.
+// Trả về chuỗi xuất hiện trong câu hoặc ''.
 export const findTarget = (v, sentence) => {
   const s = String(sentence || '');
   for (const c of [v.kanji, v.word, v.reading]) {
     const t = String(c || '').trim();
     if (t && s.includes(t)) return t;
+  }
+  const stems = [v.kanji, v.word].map((c) => stemOf(String(c || '').trim())).filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const t of stems) {
+    if (t.length >= 2 ? s.includes(t) : new RegExp(t + '[ぁ-ん]').test(s)) return t;
   }
   return '';
 };
