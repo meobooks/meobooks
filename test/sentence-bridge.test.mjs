@@ -245,7 +245,7 @@ t('src/ui/sentence-bridge.js: thay nút tạo câu bằng danh sách từ chưa 
   const s = read('src/ui/sentence-bridge.js');
   assert.ok(!s.includes('backfillExamples(jl.vocab'));
   assert.ok(s.includes('buildMissingWordsText(jl.vocab)'));
-  assert.ok(s.includes('Mở danh sách từ chưa có câu để sao chép'));
+  assert.ok(s.includes("'Mở danh sách ' + missingCount + ' từ để sao chép'"));
 });
 
 t('src/ui/sentence-bridge.js không lộ câu gốc khi đang chơi', () => {
