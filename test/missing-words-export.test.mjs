@@ -47,3 +47,23 @@ assert.ok(m.pairs.some((p) => p.v.id === 'a' && !p.translateOnly));
 assert.equal(m.skipped, 1); // dòng thiếu bản dịch bị bỏ qua
 assert.ok(ui.includes('translateOnly ? { example_vi: vi }'));
 console.log('missing-words-export ok');
+
+// bản dịch nối liền trong example_jp được tính là đã có bản dịch
+{
+  const { splitExample, buildItems } = await import('../src/features/sentence-bridge.js');
+  const w = { id: 'z', kanji: '単純', reading: 'たんじゅん', meaning: 'đơn giản', example_jp: '問題は思ったより単純だった。(Vấn đề đơn giản hơn tôi nghĩ.)', example_vi: '' };
+  const sp = splitExample(w);
+  assert.equal(sp.jp, '問題は思ったより単純だった。');
+  assert.equal(sp.vi, 'Vấn đề đơn giản hơn tôi nghĩ.');
+  assert.equal(sp.embedded, true);
+  assert.equal(needsExample(w), null);
+  assert.equal(buildItems([w]).length, 1);
+  assert.equal(buildItems([w])[0].vi, 'Vấn đề đơn giản hơn tôi nghĩ.');
+  assert.equal(buildMissingWordsText([w]).count, 0);
+  // example_vi riêng luôn được ưu tiên; câu không có bản dịch vẫn là 'translate'; không có câu là 'new'
+  assert.equal(splitExample({ example_jp: '水を飲む。', example_vi: 'Uống nước.' }).vi, 'Uống nước.');
+  assert.equal(needsExample({ example_jp: '水を飲む。' }), 'translate');
+  assert.equal(needsExample({}), 'new');
+  assert.equal(splitExample({ example_jp: '水を飲む。' }).jp, '水を飲む。');
+}
+console.log('embedded translation ok');

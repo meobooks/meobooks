@@ -1,7 +1,7 @@
 // Tự tạo câu ví dụ cho từ mới thêm vào kho (qua AI, dùng API key đã nhập). Dựng prompt và kiểm tra kết quả là hàm thuần.
 // Câu chỉ được nhận khi Xây Câu có thể cắt được, để trò chơi dùng được ngay.
 import { askClaude } from './lookup.js';
-import { buildItems, findTarget } from './sentence-bridge.js';
+import { buildItems, findTarget, splitExample } from './sentence-bridge.js';
 
 const LATIN_RE = /[A-Za-zÀ-ỹĐđ]/;
 
@@ -39,9 +39,11 @@ export const autoExample = async (v) => {
 };
 
 // Từ cần bổ sung: 'new' chưa có câu; 'translate' có câu tiếng Nhật nhưng thiếu bản dịch; null nếu đủ.
+// Bản dịch nối liền trong example_jp (vd "câu。(Vấn đề…)") được tính là đã có bản dịch.
 export const needsExample = (v) => {
-  if (!String(v.example_jp || '').trim()) return 'new';
-  if (!String(v.example_vi || '').trim()) return 'translate';
+  const { jp, vi } = splitExample(v);
+  if (!jp) return 'new';
+  if (!vi) return 'translate';
   return null;
 };
 
@@ -96,7 +98,7 @@ export const buildMissingWordsText = (vocab) => {
     const reading = String(v.reading || '').trim();
     const meaning = String(v.meaning || '').trim();
     const head = (i + 1) + '. ' + word + (reading && reading !== word ? ' (' + reading + ')' : '') + (meaning ? ' — ' + meaning : '');
-    return needsExample(v) === 'translate' ? head + ' | Câu có sẵn: ' + String(v.example_jp).trim() : head;
+    return needsExample(v) === 'translate' ? head + ' | Câu có sẵn: ' + splitExample(v).jp : head;
   });
   const text = [
     'Với mỗi từ dưới đây, hãy trả lời đúng MỘT dòng.',
@@ -135,8 +137,8 @@ export const matchBulk = (lines, vocab) => {
     if (v) { used.add(v.id); pairs.push({ v, jp, vi }); return; }
     // Từ đã có câu tiếng Nhật nhưng thiếu bản dịch: nhận dòng có đúng câu đó kèm bản dịch, chỉ cập nhật bản dịch
     const norm = (x) => String(x || '').replace(/\s+/g, '');
-    const t = vi && (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(x.example_jp) === norm(jp));
-    if (t) { used.add(t.id); pairs.push({ v: t, jp: String(t.example_jp).trim(), vi, translateOnly: true }); } else skipped++;
+    const t = vi && (vocab || []).find((x) => !used.has(x.id) && needsExample(x) === 'translate' && norm(splitExample(x).jp) === norm(jp));
+    if (t) { used.add(t.id); pairs.push({ v: t, jp: splitExample(t).jp, vi, translateOnly: true }); } else skipped++;
   });
   return { pairs, skipped };
 };
