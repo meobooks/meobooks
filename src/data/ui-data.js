@@ -21,11 +21,11 @@ export const RM_LANGS=[{id:"ja",title:"Tiếng Nhật"},{id:"zh",title:"Tiếng 
 export const RM_LV_BY_LANG={ja:[{id:"n5",title:"N5"},{id:"n4",title:"N4"},{id:"n3",title:"N3"},{id:"n2",title:"N2"},{id:"n1",title:"N1"}],zh:[{id:"hsk1",title:"HSK 1"},{id:"hsk2",title:"HSK 2"},{id:"hsk3",title:"HSK 3"},{id:"hsk4",title:"HSK 4"},{id:"hsk5",title:"HSK 5"},{id:"hsk6",title:"HSK 6"},{id:"hsk7-9",title:"HSK 7–9"}],en:[{id:"a1",title:"A1"},{id:"a2",title:"A2"},{id:"b1",title:"B1"},{id:"b2",title:"B2"},{id:"c1",title:"C1"},{id:"c2",title:"C2"}]};
 export const SHOP_ITEMS=[{id:"none",name:"Không đồ",price:0},{id:"bow",name:"Nơ hồng",price:0},{id:"flower",name:"Hoa nhỏ",price:40},{id:"scarf",name:"Khăn quàng",price:70},{id:"glasses",name:"Kính tri thức",price:100},{id:"hat",name:"Mũ vàng kem",price:130},{id:"crown",name:"Vương miện",price:250}];
 export const NAV_GROUPS=[
-  [{id:"home",label:"Home"},{id:"roadmap",label:"Lantern Lane"},{id:"notebooks",label:"My Notebooks"},{id:"jyt",label:"Listening Lounge"},{id:"vocab",label:"Word Garden"},{id:"jstudy",label:"Study Nook"},{id:"games",label:"Playroom"},{id:"trash",label:"Trash"}],
+  [{id:"home",label:"Home"},{id:"roadmap",label:"Lantern Lane"},{id:"notebooks",label:"My Notebooks"},{id:"jyt",label:"Listening Lounge"},{id:"vocab",label:"Word Garden"},{id:"jstudy",label:"Study Nook"},{id:"grammar",label:"Grammar Review"},{id:"games",label:"Playroom"},{id:"trash",label:"Trash"}],
   [{id:"settings",label:"Settings"}]
 ];
-export const NAV_TO_PATH={roadmap:"roadmap",games:"games",jyt:"ytlisten",home:"dashboard",notebooks:"notebooks",vocab:"vocabulary",jstudy:"study",jgame:"gamification",planner:"planner",settings:"profile",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
-export const ROUTE_TO_NAV={roadmap:"roadmap",games:"games",ytlisten:"jyt",dashboard:"home",gamification:"jgame",notebooks:"notebooks",notebook:"notebooks",notes:"notebooks",vocabulary:"vocab",study:"jstudy",planner:"planner",profile:"settings",settings:"settings",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
+export const NAV_TO_PATH={roadmap:"roadmap",games:"games",jyt:"ytlisten",home:"dashboard",notebooks:"notebooks",vocab:"vocabulary",jstudy:"study",grammar:"grammar",jgame:"gamification",planner:"planner",settings:"profile",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
+export const ROUTE_TO_NAV={roadmap:"roadmap",games:"games",ytlisten:"jyt",dashboard:"home",gamification:"jgame",notebooks:"notebooks",notebook:"notebooks",notes:"notebooks",vocabulary:"vocab",study:"jstudy",grammar:"grammar",planner:"planner",profile:"settings",settings:"settings",favorites:"favorites",recent:"recent",trash:"trash",editor:"editor"};
 export const DEF_COLS=[{id:"word",label:"Từ vựng"},{id:"reading",label:"Cách đọc"},{id:"meaning",label:"Nghĩa"},{id:"note",label:"Ghi chú"}];
 export const FIXED_COLS={word:"Từ vựng",reading:"Cách đọc",meaning:"Nghĩa"};
 export const UI_STYLES=[

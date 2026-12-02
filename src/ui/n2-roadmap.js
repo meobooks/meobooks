@@ -23,6 +23,8 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
         if(!alive)return;
         if(b.error||l.error)setErr("Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮");
         setBooks(b.data||[]);setLessons(l.data||[]);setLoading(false);
+        // Grammar Review có thể yêu cầu mở thẳng một bài gốc
+        try{const want=window.__meoOpenLesson;if(want){window.__meoOpenLesson=null;const t=(l.data||[]).find(x=>x.id===want);if(t)setOpen(t)}}catch(e){}
       })();
       return()=>{alive=false};
     },[]);

@@ -18,6 +18,7 @@ import * as studyFlow from '../features/study-flow.js';
 import * as studySession from '../features/study-session.js';
 import * as vocabList from '../features/vocab-list.js';
 import * as bulkVocab from '../features/bulk-vocab.js';
+import * as grammarReview from '../features/grammar-review.js';
 import * as dataMerge from '../features/data-merge.js';
 import * as seed from '../features/seed.js';
 import * as syncPolicy from '../features/sync-policy.js';
@@ -31,7 +32,7 @@ import * as dialog from '../features/dialog.js';
 
 // Legacy là script thuần nên không import được từ src/. App gắn các hàm logic lên window
 // trước khi nạp app cũ; legacy đọc qua window.meobooksFeatures (cùng trang).
-window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, vocabList, bulkVocab, dataMerge, seed, syncPolicy, assets, uiData, helpers, lookup, sound, ytPlayer, dialog, ui };
+window.meobooksFeatures = { pomodoro, mochiPet, bantu, youtubeText, noitu, reader, roadmap, vocab, plan, srs, answer, smartSession, question, progression, studyFlow, studySession, grammarReview, vocabList, bulkVocab, dataMerge, seed, syncPolicy, assets, uiData, helpers, lookup, sound, ytPlayer, dialog, ui };
 
 // Giai đoạn 1: app cũ được nạp trực tiếp vào trang (không còn iframe).
 const LEGACY_URL = `${import.meta.env.BASE_URL}legacy/index.html`;
