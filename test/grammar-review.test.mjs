@@ -239,16 +239,16 @@ await t('mergeData gộp grammarReview của máy và tài khoản, không mất
   assert.equal('grammarReview' in none.prefs, false);
 });
 
-await t('nối vào app: menu, đường dẫn, đăng ký, đồng bộ khi học xong, mở bài gốc', () => {
+await t('nối vào Study Nook: tab, đăng ký, đồng bộ khi học xong, mở bài gốc', () => {
   const ui = read('src/data/ui-data.js');
-  assert.ok(ui.includes('{id:"grammar",label:"Grammar Review"}'));
-  assert.ok(ui.includes('grammar:"grammar"'));
+  assert.ok(!ui.includes('label:"Grammar Review"'), 'Grammar Review nằm trong Study Nook, không có mục menu riêng');
   assert.ok(read('src/app/App.jsx').includes("import * as grammarReview from '../features/grammar-review.js';"));
   assert.ok(read('src/app/App.jsx').includes('studySession, grammarReview,'));
   assert.ok(read('src/ui/index.js').includes('ui.makeGrammarReview = makeGrammarReview;'));
   const app = read('src/ui/app.js');
   assert.ok(app.includes('meoFeat.ui.makeGrammarReview({supabase,meoFeat})'));
-  assert.ok(app.includes('w==="grammar"&&React.createElement(GrammarReview'));
+  assert.ok(app.includes('w==="jstudy"&&studyTab==="grammar"&&React.createElement(GrammarReview'));
+  assert.ok(app.includes('const[studyTab,setStudyTab]=useState("vocab")'));
   assert.ok(app.includes("addEventListener('meo:grammar-lesson-done'"));
   assert.ok(read('src/ui/rm-lesson.js').includes('"meo:grammar-lesson-done"'));
   assert.ok(read('src/ui/n2-roadmap.js').includes('window.__meoOpenLesson'));
