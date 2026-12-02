@@ -9,6 +9,7 @@ import { NotebookMerger } from './notebook-merger.js';
 export function makeApp({ PomodoroWidget, GRAMMAR_FIELDS, G_PALETTES, InkLayer, EMPTY_PROFILE, NAV_TO_PATH, lvlInfo, mergeData, navFromHash, norm, useJlpt, cleanT, nbOf, withNb, GamesHub, NAV_GROUPS, UI_STYLES, DEF_COLS, FIXED_COLS, normCols, classOf, JlptVocab, JlptStudy, JlptGame, ReadView, BookViewer, NbEditModal, SHOP_ITEMS, MochiPet, planToday, SmartPlan, N2Roadmap, YtListening, DEFAULT_SUBJECTS, SubjectPicker, NOTE_TEMPLATES, MochiMascot, dayKey, supabase, createInitialSeed, PAPER_STYLES, loadFont, growOf, THEMES, RANKS, MOCHI_QUOTES, FONT_GROUPS, uiBgStyle, planCfg, ageText, MOCHI_STICKERS }) {
   const GrammarReview=meoFeat.ui.makeGrammarReview({supabase,meoFeat});
   return function App(){
+  const[studyTab,setStudyTab]=useState("vocab");
   const[authBusy,setAuthBusy]=useState(!1),[recovery,setRecovery]=useState(()=>meobooksServices.auth.isRecoveryBoot()),[rcForm,setRcForm]=useState({pw:"",pw2:""}),[rcBusy,setRcBusy]=useState(!1),[rcMsg,setRcMsg]=useState(""),[rcDone,setRcDone]=useState(!1),[authOpen,setAuthOpen]=useState(()=>!!meobooksServices.auth.bootAuthError()),[o,a]=useState(null),[c,b]=useState(!0),[v,A]=useState("login"),[f,L]=useState({name:"",email:"",password:"",confirmPassword:"",remember:!0}),[u,D]=useState(!1),[R,j]=useState(()=>meobooksServices.auth.bootAuthError()),[z,B]=useState(""),[w,M]=useState(()=>{const e=navFromHash();return e==="editor"?"home":e});
   useEffect(()=>{const e="#/"+(NAV_TO_PATH[w]||"dashboard");location.hash!==e&&(location.hash=e)},[w]);
   useEffect(()=>{const e=()=>{const t=navFromHash();t!=="editor"&&M(t)};return window.addEventListener("hashchange",e),()=>window.removeEventListener("hashchange",e)},[]);
@@ -620,8 +621,11 @@ return H("div",{className:"min-h-screen bg-gradient-to-br from-[#F8DDE8] via-[#F
 
         w==="vocab"&&React.createElement(JlptVocab,{jl:Ge,theme:n,notebooks:E,stats:S.vstats||{},onSyncToNotebook:syncWordToNotebook}),
 
-        w==="grammar"&&React.createElement(GrammarReview,{theme:n,state:S.grammarReview,done:S.roadmapDone||{},onSave:gr=>{const s0=de.current.prefs||{},O={...s0,grammarReview:gr};de.current.prefs=O,d(O),W({prefs:O})},onOpenLesson:id=>{window.__meoOpenLesson=id;M("roadmap")}}),
+        w==="jstudy"&&React.createElement("div",{className:"flex flex-wrap gap-2 mb-4"},[["vocab","Từ vựng"],["grammar","Ngữ pháp (Grammar Review)"]].map(([id,t])=>React.createElement("button",{key:id,onClick:()=>setStudyTab(id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:studyTab===id?n.accent:n.accentSoft,color:studyTab===id?"#fff":n.text}},t))),
+        w==="jstudy"&&React.createElement("div",{style:{display:studyTab==="vocab"?"block":"none"}},
         w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,onSyncToNotebook:syncWordToNotebook,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
+        ),
+        w==="jstudy"&&studyTab==="grammar"&&React.createElement(GrammarReview,{theme:n,state:S.grammarReview,done:S.roadmapDone||{},onSave:gr=>{const s0=de.current.prefs||{},O={...s0,grammarReview:gr};de.current.prefs=O,d(O),W({prefs:O})},onOpenLesson:id=>{window.__meoOpenLesson=id;M("roadmap")}}),
 
         w==="roadmap"&&React.createElement(N2Roadmap,{theme:n,subject:activeSubj,khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E,done:S.roadmapDone||{},onDone:ids=>{const add=Array.isArray(ids)?ids:[ids];const m={...(S.roadmapDone||{})};add.forEach(k=>{m[k]=true});fe({roadmapDone:m})}}),
 
