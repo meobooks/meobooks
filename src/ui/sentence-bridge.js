@@ -6,7 +6,7 @@ import {
   readXcPlayed, writeXcPlayed, pickMode, takeRound,
 } from '../features/sentence-bridge.js';
 import { ntSnd } from '../features/sound.js';
-import { needsExample, backfillExamples, canUseSentence, parseBulkLines, matchBulk } from '../features/auto-example.js';
+import { needsExample, canUseSentence, parseBulkLines, matchBulk, buildMissingWordsText } from '../features/auto-example.js';
 import { JLoading } from './shared.js';
 
 const E = React.createElement;
@@ -37,7 +37,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const [size, setSize] = useState(10);
   const [mode, setMode] = useState('fresh'); // fresh: bỏ câu đã chơi | all: tất cả
   const [tick, setTick] = useState(0);
-  const [busy, setBusy] = useState(null);
+  const [copyOpen, setCopyOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualShow, setManualShow] = useState(10);
   const [drafts, setDrafts] = useState({});
@@ -60,6 +60,20 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const missingCount = jl.ready ? jl.vocab.filter((v) => needsExample(v)).length : 0;
 
   const missingList = jl.ready ? jl.vocab.filter((v) => needsExample(v)) : [];
+  // Sao chép danh sách từ chưa có câu (kèm hướng dẫn) để đưa sang AI bên ngoài
+  const copyMissing = async () => {
+    const { text, count } = buildMissingWordsText(jl.vocab);
+    if (!count) { toast('Không có từ nào chưa có câu.'); return; }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    toast(ok ? 'Đã sao chép ' + count + ' từ chưa có câu. Dán vào AI, rồi dán câu trả lời vào ô "Thêm hàng loạt".' : 'Không sao chép được, hãy thử lại.');
+  };
   const setDraft = (id, field, value) => setDrafts((d) => ({ ...d, [id]: { ...d[id], [field]: value } }));
   // Lưu câu tự nhập. Chỉ nhận câu mà trò chơi dùng được.
   const saveManual = (v) => {
@@ -82,26 +96,6 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
     setBulkText('');
     toast('Đã lưu ' + pairs.length + ' câu, bỏ qua ' + skipped + ' dòng.');
   };
-  const hasKey = !!window.meobooksServices.localStore.getAiKey();
-  // Xóa key đã lưu trên trình duyệt này
-  const clearKey = () => {
-    window.meobooksServices.localStore.setRaw('mochi_ai_key', '');
-    setTick((t) => t + 1);
-    toast('Đã xóa API key trên trình duyệt này.');
-  };
-
-  const runBackfill = async () => {
-    if (!window.meobooksServices.localStore.getAiKey()) { toast('Chưa có API key Anthropic trên trình duyệt này.'); return; }
-    setBusy({ done: 0, total: missingCount });
-    const res = await backfillExamples(jl.vocab, {
-      onPatch: (id, patch) => jl.updateVocab(id, patch),
-      onProgress: (done, total) => setBusy({ done, total }),
-    });
-    setBusy(null);
-    setTick((t) => t + 1);
-    toast('Đã tạo ' + res.filled + '/' + res.total + ' câu' + (res.errors ? ' · lỗi ' + res.errors + ', kiểm tra API key' : '') + '.');
-  };
-
   if (!jl.ready) return E(JLoading, { theme: a });
 
   const card = { backgroundColor: a.card, borderColor: a.border, color: a.text };
@@ -209,15 +203,24 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
           className: 'tap-fx',
           style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
         }, 'Chơi lại từ đầu')),
-      (missingCount > 0 || busy) && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
-        E('span', null, 'Còn ' + missingCount + ' từ chưa có câu hoặc bản dịch.'),
-        E('button', {
-          onClick: runBackfill,
-          disabled: !!busy,
-          className: 'tap-fx',
-          style: { ...chip, marginLeft: 'auto', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 },
-        }, busy ? 'Đang tạo câu… ' + busy.done + '/' + busy.total : 'Tạo câu cho các từ còn thiếu'),
-        hasKey && E('button', { onClick: clearKey, className: 'tap-fx', style: { ...chip, cursor: 'pointer', background: '#fff1f1', color: '#b00020' } }, 'Xóa API key')),
+      missingCount > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
+        E('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
+          E('span', null, 'Còn ' + missingCount + ' từ chưa có câu hoặc bản dịch.'),
+          E('button', {
+            onClick: () => setCopyOpen((o) => !o),
+            className: 'tap-fx',
+            style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
+          }, (copyOpen ? '▾ ' : '▸ ') + 'Mở danh sách từ chưa có câu để sao chép')),
+        copyOpen && E('div', { style: { display: 'grid', gap: 8 } },
+          E('div', { style: { fontSize: 12, opacity: 0.75 } }, 'Sao chép rồi dán sang AI. AI trả lời mỗi từ một dòng "câu tiếng Nhật | bản dịch", dán vào ô "Thêm hàng loạt" bên dưới.'),
+          E('textarea', {
+            readOnly: true,
+            rows: 8,
+            value: buildMissingWordsText(jl.vocab).text,
+            onFocus: (e) => e.target.select(),
+            style: { padding: '8px 10px', borderRadius: 10, border: '1px solid ' + a.border, fontSize: 13, color: a.text, background: a.card, width: '100%' },
+          }),
+          E('button', { onClick: copyMissing, className: 'tap-fx', style: { ...chip, justifySelf: 'start', cursor: 'pointer' } }, 'Sao chép toàn bộ'))),
       missingList.length > 0 && E('div', { style: { ...card, border: '1px solid ' + a.border, borderRadius: 18, padding: 14, fontSize: 13, display: 'grid', gap: 10 } },
         E('button', {
           onClick: () => setManualOpen((o) => !o),

@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildMissingWordsText, parseBulkLines, matchBulk, needsExample } from '../src/features/auto-example.js';
+
+const vocab = [
+  { id: 'a', kanji: '食べる', reading: 'たべる', meaning: 'ăn' },
+  { id: 'b', word: 'がっこう', meaning: 'trường học' },
+  { id: 'c', kanji: '行く', reading: 'いく', meaning: 'đi', example_jp: '学校へ行く。', example_vi: 'Đi học.' },
+  { id: 'd', kanji: '飲む', reading: 'のむ', meaning: 'uống', example_jp: '水を飲む。' }, // thiếu bản dịch: không thuộc danh sách "chưa có câu"
+  { id: 'e', kanji: '', word: '' },
+];
+
+// chỉ liệt kê từ chưa có câu
+const { text, count } = buildMissingWordsText(vocab);
+assert.equal(count, 2);
+assert.ok(text.includes('1. 食べる (たべる) — ăn'));
+assert.ok(text.includes('2. がっこう — trường học'));
+assert.ok(!text.includes('行く') && !text.includes('飲む'));
+assert.ok(text.includes('Danh sách 2 từ'));
+assert.ok(text.includes('câu tiếng Nhật | bản dịch tiếng Việt'));
+
+// không có từ nào: rỗng
+assert.deepEqual(buildMissingWordsText([vocab[2]]), { text: '', count: 0 });
+assert.deepEqual(buildMissingWordsText(undefined), { text: '', count: 0 });
+
+// định dạng AI trả về dán lại được vào "Thêm hàng loạt"
+const reply = '毎日ご飯を食べる。 | Mỗi ngày tôi ăn cơm.\n私はがっこうへ行きます。 | Tôi đi đến trường.';
+const lines = parseBulkLines(reply);
+assert.equal(lines.length, 2);
+const todo = vocab.filter((v) => needsExample(v) === 'new' && (v.kanji || v.word));
+assert.equal(matchBulk(lines, todo).pairs.length >= 1, true);
+
+// nối vào giao diện
+const ui = readFileSync(new URL('../src/ui/sentence-bridge.js', import.meta.url), 'utf8');
+assert.ok(ui.includes('buildMissingWordsText'));
+assert.ok(ui.includes("'Mở danh sách từ chưa có câu để sao chép'"));
+assert.ok(ui.includes("'Sao chép toàn bộ'"));
+assert.ok(!ui.includes('Tạo câu cho các từ còn thiếu'), 'đã bỏ nút tạo câu bằng AI');
+assert.ok(!ui.includes('backfillExamples') && !ui.includes('Xóa API key'));
+console.log('missing-words-export ok');
