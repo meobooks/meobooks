@@ -92,7 +92,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   const saveBulk = () => {
     const { pairs, skipped } = matchBulk(parseBulkLines(bulkText), jl.vocab);
     if (!pairs.length) { toast('Không dòng nào khớp từ còn thiếu. Kiểm tra: câu chứa đúng từ và có bản dịch sau dấu |.'); return; }
-    pairs.forEach(({ v, jp, vi }) => jl.updateVocab(v.id, { example_jp: jp, example_vi: vi }));
+    pairs.forEach(({ v, jp, vi, translateOnly }) => jl.updateVocab(v.id, translateOnly ? { example_vi: vi } : { example_jp: jp, example_vi: vi }));
     setBulkText('');
     toast('Đã lưu ' + pairs.length + ' câu, bỏ qua ' + skipped + ' dòng.');
   };
@@ -210,7 +210,7 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
             onClick: () => setCopyOpen((o) => !o),
             className: 'tap-fx',
             style: { ...chip, marginLeft: 'auto', cursor: 'pointer' },
-          }, (copyOpen ? '▾ ' : '▸ ') + 'Mở danh sách từ chưa có câu để sao chép')),
+          }, (copyOpen ? '▾ ' : '▸ ') + 'Mở danh sách ' + missingCount + ' từ để sao chép')),
         copyOpen && E('div', { style: { display: 'grid', gap: 8 } },
           E('div', { style: { fontSize: 12, opacity: 0.75 } }, 'Sao chép rồi dán sang AI. AI trả lời mỗi từ một dòng "câu tiếng Nhật | bản dịch", dán vào ô "Thêm hàng loạt" bên dưới.'),
           E('textarea', {

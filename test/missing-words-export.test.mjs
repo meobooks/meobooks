@@ -12,11 +12,12 @@ const vocab = [
 
 // chỉ liệt kê từ chưa có câu
 const { text, count } = buildMissingWordsText(vocab);
-assert.equal(count, 2);
+assert.equal(count, 3);
 assert.ok(text.includes('1. 食べる (たべる) — ăn'));
 assert.ok(text.includes('2. がっこう — trường học'));
-assert.ok(!text.includes('行く') && !text.includes('飲む'));
-assert.ok(text.includes('Danh sách 2 từ'));
+assert.ok(!text.includes('行く'));
+assert.ok(text.includes('3. 飲む (のむ) — uống | Câu có sẵn: 水を飲む。'));
+assert.ok(text.includes('Danh sách 3 từ (2 từ chưa có câu, 1 từ cần dịch)'));
 assert.ok(text.includes('câu tiếng Nhật | bản dịch tiếng Việt'));
 
 // không có từ nào: rỗng
@@ -33,8 +34,16 @@ assert.equal(matchBulk(lines, todo).pairs.length >= 1, true);
 // nối vào giao diện
 const ui = readFileSync(new URL('../src/ui/sentence-bridge.js', import.meta.url), 'utf8');
 assert.ok(ui.includes('buildMissingWordsText'));
-assert.ok(ui.includes("'Mở danh sách từ chưa có câu để sao chép'"));
+assert.ok(ui.includes("'Mở danh sách ' + missingCount + ' từ để sao chép'"));
 assert.ok(ui.includes("'Sao chép toàn bộ'"));
 assert.ok(!ui.includes('Tạo câu cho các từ còn thiếu'), 'đã bỏ nút tạo câu bằng AI');
 assert.ok(!ui.includes('backfillExamples') && !ui.includes('Xóa API key'));
+
+// từ thiếu bản dịch: dòng có đúng câu sẵn + bản dịch chỉ cập nhật bản dịch, không đổi câu
+const m = matchBulk(parseBulkLines('水を　飲む。 | Uống nước.\n毎日ご飯を食べる。 | Mỗi ngày tôi ăn cơm.\n水を飲む。 | '), vocab.filter((v) => v.kanji || v.word));
+const tr = m.pairs.find((p) => p.v.id === 'd');
+assert.ok(tr && tr.translateOnly && tr.vi === 'Uống nước.' && tr.jp === '水を飲む。');
+assert.ok(m.pairs.some((p) => p.v.id === 'a' && !p.translateOnly));
+assert.equal(m.skipped, 1); // dòng thiếu bản dịch bị bỏ qua
+assert.ok(ui.includes('translateOnly ? { example_vi: vi }'));
 console.log('missing-words-export ok');
