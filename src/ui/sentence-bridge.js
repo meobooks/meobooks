@@ -90,8 +90,8 @@ export function SentenceBridge({ jl, theme: a, onXp = () => {}, toast = () => {}
   };
   // Dán nhiều câu cùng lúc. Mỗi dòng: câu tiếng Nhật | bản dịch. Dòng không khớp bị bỏ qua và được báo lại.
   const saveBulk = () => {
-    const { pairs, skipped, skippedLines } = matchBulk(parseBulkLines(bulkText), jl.vocab);
-    const lost = skippedLines.slice(0, 3).map((x) => x.length > 14 ? x.slice(0, 14) + '…' : x).join(' / ');
+    const { pairs, skipped, skippedInfo } = matchBulk(parseBulkLines(bulkText), jl.vocab);
+    const lost = skippedInfo.slice(0, 3).map(({ jp, reason }) => (jp.length > 14 ? jp.slice(0, 14) + '…' : jp) + ' (' + reason + ')').join(' / ');
     if (!pairs.length) { toast('Không dòng nào khớp từ còn thiếu. Kiểm tra: câu chứa đúng từ (viết đúng chính tả) và có bản dịch sau dấu |.' + (lost ? ' Dòng bị bỏ: ' + lost : '')); return; }
     pairs.forEach(({ v, jp, vi, translateOnly }) => jl.updateVocab(v.id, translateOnly ? { example_vi: vi } : { example_jp: jp, example_vi: vi }));
     setBulkText('');
