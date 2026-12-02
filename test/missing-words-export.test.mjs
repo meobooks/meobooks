@@ -88,3 +88,18 @@ console.log('embedded translation ok');
   assert.equal(findTarget({ kanji: '食べる' }, '食べる'), '食べる'); // nguyên văn vẫn ưu tiên
 }
 console.log('conjugated match ok');
+
+// thứ tự danh sách: dòng không bị từ khác đứng trước giành mất; lý do bỏ dòng được nêu rõ
+{
+  const vs = [{ id: 'a', kanji: '栄養', reading: 'えいよう', meaning: 'dinh dưỡng' }, { id: 'b', kanji: '偏る', reading: 'かたよる', meaning: 'lệch' },
+    { id: 'c', kanji: '準備', reading: 'じゅんび', meaning: 'chuẩn bị', example_jp: '準備をする。', example_vi: 'Chuẩn bị.' }];
+  // câu chứa cả 栄養 và 偏る: dòng 1 là của 栄養, dòng 2 là của 偏る
+  const m = matchBulk(parseBulkLines('栄養を取る。 | Bổ sung dinh dưỡng.\n栄養が偏らないようにする。 | Không để dinh dưỡng lệch.\n準備が整った。 | Chuẩn bị xong.\nこれは別の文です。 | Đây là câu khác.\n水を飲む。'), vs);
+  assert.equal(m.pairs.find((p) => p.v.id === 'a').jp, '栄養を取る。');
+  assert.equal(m.pairs.find((p) => p.v.id === 'b').jp, '栄養が偏らないようにする。');
+  assert.equal(m.skipped, 3);
+  assert.ok(m.skippedInfo.find((x) => x.jp.startsWith('準備')).reason.includes('đã có câu'));
+  assert.ok(m.skippedInfo.find((x) => x.jp.startsWith('これ')).reason.includes('chính tả'));
+  assert.ok(m.skippedInfo.find((x) => x.jp.startsWith('水')).reason.includes('bản dịch'));
+}
+console.log('order + reasons ok');
