@@ -316,12 +316,13 @@ export const KINDS = {
   recognizeCombo: { hideName: true, label: 'Cách kết hợp của cấu trúc trong câu' },
   fill: { hideName: true, label: 'Điền cấu trúc vào chỗ trống' },
   distinguish: { hideName: false, label: 'Phân biệt với cấu trúc gần nghĩa' },
+  typeName: { hideName: true, label: 'Gõ cấu trúc theo nghĩa' },
 };
 
 export const MODES = {
-  single: { label: 'Ôn từng ngữ pháp', kinds: ['nameByMeaning', 'meaning', 'combo', 'recognize', 'fill', 'distinguish'] },
+  single: { label: 'Ôn từng ngữ pháp', kinds: ['nameByMeaning', 'meaning', 'combo', 'recognize', 'fill', 'distinguish', 'typeName'] },
   mixed: { label: 'Ôn trộn ngữ pháp', kinds: ['nameByMeaning', 'nameByCombo', 'comboByMeaning', 'recognize', 'recognizeMeaning', 'recognizeCombo', 'fill'] },
-  meaning: { label: 'Ôn ý nghĩa', kinds: ['meaning', 'nameByMeaning', 'recognizeMeaning'] },
+  meaning: { label: 'Ôn ý nghĩa', kinds: ['meaning', 'nameByMeaning', 'recognizeMeaning', 'typeName'] },
   combo: { label: 'Ôn cách kết hợp', kinds: ['combo', 'comboByMeaning', 'nameByCombo', 'recognizeCombo', 'fill'] },
   sentence: { label: 'Nhận diện qua câu', kinds: ['recognize', 'recognizeMeaning', 'recognizeCombo', 'fill'] },
 };
@@ -339,7 +340,39 @@ const NEEDS = {
   recognizeCombo: (it) => it.example && it.connection,
   fill: (it) => it.example && blankStem(it),
   distinguish: (it) => it.difference,
+  typeName: (it) => it.meaning && stemsOf(it.name).length,
 };
+
+// Chuẩn hóa đáp án gõ: bỏ phần trong ngoặc, ký hiệu 〜/~/…/・/／, dấu cách và dấu câu; không phân biệt hoa thường.
+// Chỉ so phần ngữ pháp cốt lõi, nên "〜おかげで", "おかげで" và "お かげで" đều được coi là đúng.
+export const normTyped = (s) =>
+  str(s)
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/[〜～~…・／/、,，\s「」『』"'。.!！?？]/g, '')
+    .toLowerCase();
+
+// Các dạng đúng của mục để so với câu gõ (đã chuẩn hóa)
+export const acceptedForms = (item) =>
+  [...new Set([...stemsOf(item.name), str(item.name)].map(normTyped).filter(Boolean))];
+
+// Kiểm tra câu gõ của người học với đáp án của câu hỏi gõ
+export const typedMatches = (q, typed) => {
+  const v = normTyped(typed);
+  return !!v && (q.accepted || []).includes(v);
+};
+
+const explainOf = (item) => ({
+  name: item.name,
+  meaning: item.meaning,
+  connection: item.connection,
+  example: item.example,
+  translation: item.translation,
+  context: item.context,
+  similar: item.similar,
+  difference: item.difference,
+  mistake: item.mistake,
+  tip: item.tip,
+});
 
 // Chọn các phương án gây nhiễu từ dữ liệu thật của những cấu trúc KHÁC.
 // textOf(it): văn bản phương án; ok(it): loại bỏ mục không hợp lệ. Mức khó "hard" ưu tiên cùng sách/chương (dễ nhầm hơn).
@@ -365,6 +398,12 @@ const SENT_LABEL = '＿＿＿';
 // Dựng một câu hỏi trắc nghiệm. Trả về null nếu mục thiếu dữ liệu hoặc không đủ phương án nhiễu (không bịa phương án).
 export const buildQuestion = (item, kind, pool, difficulty = 'normal', rng = Math.random) => {
   if (!KINDS[kind] || !NEEDS[kind](item)) return null;
+  // Gõ cấu trúc theo nghĩa: không có phương án, người học tự gõ; chỉ cần phần ngữ pháp cốt lõi đúng
+  if (kind === 'typeName') {
+    const accepted = acceptedForms(item);
+    if (!accepted.length) return null;
+    return { key: item.key, lessonId: item.lessonId, kind, hideName: true, prompt: item.meaning, sub: '', hint: '', typed: true, accepted, options: [], answer: null, explain: explainOf(item) };
+  }
   const nOpt = (DIFFICULTY[difficulty] || DIFFICULTY.normal).options;
   const others = nOpt - 1;
   const stemInExample = (it) => stemsOf(it.name).some((s) => item.example.includes(s));
@@ -531,7 +570,7 @@ export const buildSingleSession = ({ item, pool, difficulty = 'normal', rng = Ma
 
 /* ---------------------------------------------------------------- Chấm điểm */
 
-export const isCorrect = (q, picked) => picked === q.answer;
+export const isCorrect = (q, picked) => (q.typed ? typedMatches(q, picked) : picked === q.answer);
 
 // Tổng kết sau khi làm xong. answers: { [questionId]: optionId }
 export const summarize = (questions, answers, progressAfter = {}) => {

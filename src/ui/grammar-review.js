@@ -101,12 +101,14 @@ export function makeGrammarReview({ supabase, meoFeat }) {
       const ex = q.explain;
       const pick = (id) => { if (!checked) setView({ ...view, picked: id, answers: { ...view.answers, [q.id]: id } }); };
       const next = () => {
-        if (view.i + 1 < s.questions.length) { setView({ ...view, i: view.i + 1, picked: null }); return; }
+        if (view.i + 1 < s.questions.length) { setView({ ...view, i: view.i + 1, picked: null, draft: '' }); return; }
         const r = G.finishSession(stRef.current, s, view.answers);
         save(r.state);
         setView({ type: 'result', session: s, answers: view.answers, summary: r.summary });
       };
-      const right = picked === q.answer;
+      // Câu gõ: người học gõ đáp án rồi bấm Kiểm tra (hoặc Enter)
+      const submitTyped = () => { if (!checked && String(view.draft || '').trim()) pick(view.draft); };
+      const right = q.typed ? G.isCorrect(q, picked) : picked === q.answer;
       return E('div', { className: 'max-w-3xl mx-auto space-y-4' },
         E('div', { className: 'flex items-center justify-between gap-2' }, btn('← Thoát', () => setView(null), false), E('span', { className: 'text-xs font-extrabold' }, 'Câu ' + (view.i + 1) + '/' + s.questions.length)),
         bar(pct),
@@ -115,6 +117,9 @@ export function makeGrammarReview({ supabase, meoFeat }) {
           E('p', { className: 'font-bold text-sm' }, q.prompt),
           q.sub && E('p', { className: 'text-lg font-bold whitespace-pre-line rounded-2xl px-4 py-3', style: { backgroundColor: a.accentSoft } }, q.sub),
           q.hint && E('p', { className: 'text-xs opacity-80' }, 'Gợi ý: ' + q.hint),
+          q.typed ? E('div', { className: 'flex gap-2' },
+            E('input', { value: view.draft || '', disabled: checked, placeholder: 'Gõ cấu trúc…', onChange: (e) => setView({ ...view, draft: e.target.value }), onKeyDown: (e) => { if (e.key === 'Enter') submitTyped(); }, className: 'flex-1 px-3 py-2 rounded-xl text-sm border bg-transparent focus:outline-none', style: { borderColor: a.border, color: a.text } }),
+            !checked && btn('Kiểm tra', submitTyped, true)) :
           E('div', { className: 'space-y-2' }, q.options.map((o) => {
             const isAns = o.id === q.answer; const isPick = o.id === picked;
             const bg = checked ? (isAns ? 'rgba(22,163,74,.12)' : isPick ? 'rgba(225,29,72,.10)' : a.card) : a.card;
@@ -122,7 +127,7 @@ export function makeGrammarReview({ supabase, meoFeat }) {
             return E('button', { key: o.id, disabled: checked, onClick: () => pick(o.id), className: 'tap-fx block w-full text-left px-3 py-3 rounded-xl text-sm border whitespace-pre-line', style: { backgroundColor: bg, borderColor: bc, color: a.text } }, o.text);
           })),
           checked && E('div', { className: 'space-y-2 pt-1' },
-            E('p', { className: 'text-sm font-extrabold ' + (right ? 'text-emerald-700' : 'text-rose-600') }, right ? 'Đúng rồi! 🎉' : 'Chưa đúng'),
+            E('p', { className: 'text-sm font-extrabold ' + (right ? 'text-emerald-700' : 'text-rose-600') }, right ? 'Đúng rồi! 🎉' : (q.typed ? 'Chưa đúng — đáp án: ' + ex.name : 'Chưa đúng')),
             E('div', { className: 'grid gap-2 grid-cols-1 sm:grid-cols-2' },
               field('Cấu trúc', ex.name), field('Ý nghĩa', ex.meaning), field('Cách kết hợp', ex.connection),
               field('✍️ Ví dụ', ex.example + (ex.translation ? '\n' + ex.translation : '')),
