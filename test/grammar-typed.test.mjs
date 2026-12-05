@@ -54,3 +54,13 @@ t('tổng kết chấm câu gõ đúng/sai', () => {
 });
 
 console.log(`\n${pass} kiểm thử gõ ngữ pháp đạt`);
+
+// Tên thẻ có nhiều dạng xuống dòng (ví dụ "~かと思うと\n～かと思ったら") phải nhận mỗi dạng là đúng
+{
+  const multi = { key: 'nb:p:g9', lessonId: null, name: '~かと思うと\n～かと思ったら', meaning: 'Cứ ngỡ...', example: '部屋が片付いたかと思うと', connection: 'Vた', difference: '' };
+  const qm = G.buildQuestion(multi, 'typeName', [multi], 'normal', () => 0.5);
+  assert.equal(G.isCorrect(qm, 'かと思うと'), true);
+  assert.equal(G.isCorrect(qm, '～かと思ったら'), true);
+  assert.equal(G.isCorrect(qm, 'かと思わない'), false);
+  console.log('ok  tên nhiều dòng: mỗi dạng đều được nhận');
+}

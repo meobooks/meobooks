@@ -308,7 +308,7 @@ export const shuffle = (arr, rng = Math.random) => {
 export const stemsOf = (name) =>
   str(name)
     .replace(/[（(][^）)]*[）)]/g, '')
-    .split(/[／/・、,，]|\s+hoặc\s+/)
+    .split(/[／/・、,，\r\n]+|\s+hoặc\s+/)
     .map((s) => s.replace(/[〜～~…・\s]/g, '').trim())
     .filter((s) => s.length >= 1)
     .sort((a, b) => b.length - a.length);
