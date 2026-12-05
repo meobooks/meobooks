@@ -24,11 +24,15 @@ export function makePageRead({ PAPER_STYLES, normCols, GRAMMAR_FIELDS, G_PALETTE
         E("tbody",null,rows.map(r=>E("tr",{key:r.id,className:"border-b"},cols.map((c,i)=>E("td",{key:c.id,className:"p-2 "+(i===0?"font-bold":"")},r[c.id]||"")),onSyncVocab&&E("td",{className:"p-2 text-center"},E("button",{onClick:()=>onSyncVocab([r]),className:"tap-fx text-[11px] font-bold px-2 py-1 rounded-lg bg-[#FFF0C9] text-[#5E503F]"},"+ Kho từ"))))))),
       gl.map((g,i)=>{
         const pal=G_PALETTES[(g.color!=null?g.color:i%2)%G_PALETTES.length];
-        const fs=GRAMMAR_FIELDS.filter(f=>g[f.key]&&f.key!=="structure");
+        const hid=g.hiddenFields||[];
+        const fs=[
+          ...GRAMMAR_FIELDS.filter(f=>g[f.key]&&f.key!=="structure"&&!hid.includes(f.key)).map(f=>({key:f.key,label:f.label,value:g[f.key]})),
+          ...(g.customFields||[]).filter(c=>c.value&&c.value.trim()).map(c=>({key:c.id,label:c.label||"Ô tùy chỉnh",value:c.value}))
+        ];
         if(!g.structure&&!fs.length)return null;
         return E("div",{key:g.id||i,className:"rounded-2xl border-2 overflow-hidden mb-4",style:{backgroundColor:pal.bg,borderColor:pal.border,color:"#3b3340"}},
           E("div",{className:"px-4 py-2 font-extrabold",style:{backgroundColor:pal.head}},"#"+(i+1)+" "+(g.structure||"")),
-          E("div",{className:"p-3 grid gap-2 "+(compact?"":"md:grid-cols-2")},fs.map(f=>E("div",{key:f.key,className:"p-2 rounded-xl bg-white/80"},E("div",{className:"text-[11px] font-extrabold",style:{color:pal.accent}},f.label),E("div",{className:"text-sm whitespace-pre-line"},g[f.key])))));
+          E("div",{className:"p-3 grid gap-2 "+(compact?"":"md:grid-cols-2")},fs.map(f=>E("div",{key:f.key,className:"p-2 rounded-xl bg-white/80"},E("div",{className:"text-[11px] font-extrabold",style:{color:pal.accent}},f.label),E("div",{className:"text-sm whitespace-pre-line"},f.value)))));
       }),
       kd&&E("div",{className:"mb-6 flex flex-wrap gap-5 items-start"},
         E("div",{className:"text-7xl font-bold px-6 py-4 rounded-3xl bg-[#FCFaff] border-2 border-dashed border-[#D5C3F2]"},kd.character),
