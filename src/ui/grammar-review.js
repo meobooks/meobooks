@@ -72,12 +72,12 @@ export function makeGrammarReview({ supabase, meoFeat }) {
       ['mistake', 'Lỗi thường gặp', 'commonMistake'], ['similar', 'Cấu trúc tương tự', 'similar'], ['difference', 'Điểm khác biệt', 'difference'], ['tip', 'Mẹo ghi nhớ', 'memoryTip'],
     ];
     // Form sửa / thêm nội dung cho thẻ lấy từ sổ tay; lưu vào đúng thẻ trong trang, kho sẽ tự đồng bộ
-    const editForm = (it) => {
+    const editForm = (it, backView) => {
       const ref = G.notebookRefOf(it);
       const draft = view.draft || {};
       const val = (k) => (draft[k] !== undefined ? draft[k] : (it[k] || ''));
       const setDraft = (k, v) => setView({ ...view, draft: { ...draft, [k]: v } });
-      const back = () => setView({ type: 'detail', key: it.key });
+      const back = () => setView(backView);
       const save = () => {
         if (!ref || !onSavePages) return;
         const patch = {};
@@ -98,7 +98,7 @@ export function makeGrammarReview({ supabase, meoFeat }) {
     if (view && view.type === 'detail') {
       const it = gr.bank[view.key];
       if (!it) return E('div', { className: 'max-w-3xl mx-auto space-y-4' }, btn('← Kho ngữ pháp', () => setView(null), false), E('p', { className: 'text-sm opacity-70' }, 'Không tìm thấy cấu trúc này.'));
-      if (view.edit) return editForm(it);
+      if (view.edit) return editForm(it, { type: 'detail', key: it.key });
       const p = gr.progress[it.key];
       return E('div', { className: 'max-w-3xl mx-auto space-y-4' },
         btn('← Kho ngữ pháp', () => setView(null), false),
@@ -127,10 +127,13 @@ export function makeGrammarReview({ supabase, meoFeat }) {
     if (view && view.type === 'quiz') {
       const s = view.session;
       const q = s.questions[view.i];
+      // Đang sửa ngay trong lúc làm bài: mở form, lưu xong quay lại đúng câu đang làm
+      if (view.edit && gr.bank[q.key]) return editForm(gr.bank[q.key], { ...view, edit: false, draft: null });
       const picked = view.picked;
       const checked = picked !== null;
       const pct = Math.round(((view.i + (checked ? 1 : 0)) * 100) / s.questions.length);
-      const ex = q.explain;
+      // Lấy nội dung mới nhất của thẻ (có thể vừa được sửa)
+      const ex = gr.bank[q.key] ? { ...q.explain, ...gr.bank[q.key] } : q.explain;
       const pick = (id) => { if (!checked) setView({ ...view, picked: id, answers: { ...view.answers, [q.id]: id } }); };
       const next = () => {
         if (view.i + 1 < s.questions.length) { setView({ ...view, i: view.i + 1, picked: null, draft: '' }); return; }
@@ -164,7 +167,9 @@ export function makeGrammarReview({ supabase, meoFeat }) {
               field('Cấu trúc', ex.name), field('Ý nghĩa', ex.meaning), field('Cách kết hợp', ex.connection),
               field('✍️ Ví dụ', ex.example + (ex.translation ? '\n' + ex.translation : '')),
               field('Cách dùng / ngữ cảnh', ex.context), field('Điểm khác biệt', ex.difference), field('Lỗi thường gặp', ex.mistake)),
-            btn(view.i + 1 < s.questions.length ? 'Câu tiếp theo →' : 'Xem kết quả', next, true))));
+            E('div', { className: 'flex flex-wrap gap-2' },
+              gr.bank[q.key] && gr.bank[q.key].source === 'notebook' && onSavePages && btn('✏️ Sửa nội dung', () => setView({ ...view, edit: true, draft: null }), false),
+              btn(view.i + 1 < s.questions.length ? 'Câu tiếp theo →' : 'Xem kết quả', next, true)))));
     }
 
     /* ------------------------------------------------ Kết quả */
