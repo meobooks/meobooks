@@ -73,7 +73,7 @@ export function makeJlptStudy(deps) {
   const groups=[...nbs.map(n=>({id:n.id,title:n.title,color:n.color})),{id:"_",title:"Chưa phân sổ",color:a.accentSoft}];
   const inG=(v,g)=>g.id==="_"?!known.has(nbOf(v)):nbOf(v)===g.id;
   const nbName=id=>{const g=groups.find(x=>x.id===id);return g?cleanT(g.title):""};
-  const allWords=o.vocab.slice().sort(byNewest);
+  const allWords=meoFeat.vocabList.uniqueByWord(o.vocab.slice().sort(byNewest));
 
   /*
    * THUẬT TOÁN HỌC BÀI THÔNG MINH & NGẮT QUÃNG:
@@ -115,7 +115,7 @@ export function makeJlptStudy(deps) {
   };
 
   const startNotebook=scope=>{
-    const pool=(src==="due"?o.vocab.filter(due):o.vocab).filter(v=>!scope||inG(v,{id:scope}));
+    const pool=meoFeat.vocabList.uniqueByWord((src==="due"?o.vocab.filter(due):o.vocab).filter(v=>!scope||inG(v,{id:scope})));
     if(!pool.length)return o.toast(src==="due"?'Hôm nay không còn từ đến hạn trong sổ này! Chọn "Tất cả từ" để luyện thêm.':"Sổ này chưa có từ vựng nào!");
     startSmartSession("Meown · "+(scope?nbName(scope):"Tất cả sổ"),pool,"meow",10);
   };
@@ -145,14 +145,14 @@ export function makeJlptStudy(deps) {
 
   /* Lướt luôn bắt đầu lại từ đầu View (tất cả từ), không ghi tiến độ; tiến độ Học bài tách riêng */
   const startViewSkim=(nbId,view)=>{
-    const words=view.wordIds.map(id=>o.vocab.find(v=>v.id===id)).filter(Boolean);
+    const words=meoFeat.studySession.viewWords(view,o.vocab);
     if(!words.length)return o.toast("View này chưa có từ vựng nào!");
     startSkim(`${nbName(nbId)} · ${view.name} · Lướt`,words,null);
   };
 
   /* Bắt đầu học lại TOÀN BỘ từ của View từ đầu: xóa tiến độ cũ rồi mở ngay buổi học mới (không phụ thuộc confirm()) */
   const restartViewStudy=(nbId,view)=>{
-    const words=view.wordIds.map(id=>o.vocab.find(v=>v.id===id)).filter(Boolean);
+    const words=meoFeat.studySession.viewWords(view,o.vocab);
     if(!words.length)return o.toast("View này chưa có từ vựng nào!");
     onSaveNbViews({...nbViews,[nbId]:(nbViews[nbId]||[]).map(v=>v.id===view.id?{...v,doneIds:[],updatedAt:new Date().toISOString()}:v)});
     o.toast("Đã đặt lại tiến độ — học lại View từ đầu");
@@ -172,7 +172,7 @@ export function makeJlptStudy(deps) {
   const resetViewProgress=(nbId,view)=>restartViewStudy(nbId,view);
 
   const startViewFlashcard=(nbId,view)=>{
-    const words=o.vocab.filter(v=>view.wordIds.includes(v.id));
+    const words=meoFeat.studySession.viewWords(view,o.vocab);
     if(!words.length)return o.toast("View này chưa có từ vựng nào!");
     setFcViewer({nbId,viewName:view.name,words,idx:0,flipped:!1});
   };
@@ -352,7 +352,7 @@ export function makeJlptStudy(deps) {
     const dueAll=o.vocab.filter(due).length;
     const cnt={tough:0,learn:0,known:0};o.vocab.forEach(v=>{cnt[classOf(vs,v,o.srs)]++});
     const startTough=()=>{
-      const pool=o.vocab.filter(v=>classOf(vs,v,o.srs)==="tough");
+      const pool=meoFeat.vocabList.uniqueByWord(o.vocab.filter(v=>classOf(vs,v,o.srs)==="tough"));
       if(!pool.length)return o.toast("Chưa có từ nào bị đánh dấu hay sai. Tuyệt vời!");
       startSmartSession("Luyện từ hay sai (5 bước)",pool,"tough",10);
     };

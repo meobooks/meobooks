@@ -36,3 +36,19 @@ export const liveDuplicate = (draft, editingId, findDup) => {
   if (found && found.id !== editingId) return found;
   return null;
 };
+
+// Khóa so sánh từ: chữ Hán nếu có, không phân biệt hoa thường và khoảng trắng
+const wordKey = (v) => String((v && (v.kanji || v.word)) || '').trim().toLowerCase().replace(/\s+/g, '');
+
+// Giữ một bản cho mỗi từ (theo chữ), giữ thứ tự xuất hiện đầu tiên. Dùng khi HIỂN THỊ danh sách học;
+// dữ liệu gốc trong sổ không đổi, nên các bản trùng vẫn còn trong kho.
+export const uniqueByWord = (list = []) => {
+  const seen = new Set();
+  return list.filter((v) => {
+    const k = wordKey(v);
+    if (!k) return true;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+};

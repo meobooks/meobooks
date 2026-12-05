@@ -1,6 +1,7 @@
 // Dựng phiên học JLPT và tiến độ View (tách từ legacy). Hàm thuần: không gọi React hay localStorage.
 import { makeInitialQueue, buildPlan, shuffleArr } from './smart-session.js';
 import { REINFORCE_STEPS } from './study-flow.js';
+import { uniqueByWord } from './vocab-list.js';
 
 // Từ đến hạn ôn: chưa có lịch, hoặc ngày ôn tới hạn <= hôm nay
 export const isDue = (word, srs = {}, today) => {
@@ -8,10 +9,10 @@ export const isDue = (word, srs = {}, today) => {
   return !r || !r.next_review || r.next_review <= today;
 };
 
-// Các từ của một View theo đúng thứ tự wordIds (bỏ từ đã xóa)
+// Các từ của một View theo đúng thứ tự wordIds (bỏ từ đã xóa, mỗi từ chỉ một lần)
 export const viewWords = (view, vocab = []) => {
   const byId = new Map(vocab.map((v) => [v.id, v]));
-  return (view.wordIds || []).map((id) => byId.get(id)).filter(Boolean);
+  return uniqueByWord((view.wordIds || []).map((id) => byId.get(id)).filter(Boolean));
 };
 
 // Tiến độ View: tất cả từ, từ chưa học, và số đã học (lưu ở view.doneIds)
