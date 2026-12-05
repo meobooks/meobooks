@@ -4,7 +4,7 @@
 import React from 'react';
 
 export function makeGrammarReview({ supabase, meoFeat }) {
-  return function GrammarReview({ theme: a, state, done, onSave, onOpenLesson }) {
+  return function GrammarReview({ theme: a, state, done, pages, onSave, onOpenLesson }) {
     const E = React.createElement;
     const G = meoFeat.grammarReview;
     const gr = G.normalizeState(state);
@@ -47,6 +47,13 @@ export function makeGrammarReview({ supabase, meoFeat }) {
     }, []);
     React.useEffect(() => { sync(); }, [sync]);
 
+    // Ngữ pháp ghi trong sổ tay: đồng bộ mỗi khi thẻ ngữ pháp trong sổ thay đổi (thêm, sửa, xóa)
+    const notebookKey = JSON.stringify((pages || []).filter((p) => Array.isArray(p.grammarList) && p.grammarList.length).map((p) => [p.id, p.title, p.grammarList]));
+    React.useEffect(() => {
+      const r = G.syncNotebookGrammar(stRef.current.bank, pages);
+      if (r.changed) save({ ...stRef.current, bank: r.bank });
+    }, [notebookKey]);
+
     const items = G.sortedItems(gr.bank);
     const ov = G.overview(gr.bank, gr.progress);
     const card = { backgroundColor: a.card, borderColor: a.border, color: a.text };
@@ -75,7 +82,7 @@ export function makeGrammarReview({ supabase, meoFeat }) {
           p && p.seen ? E('p', { className: 'text-xs opacity-80' }, 'Đã làm ' + p.seen + ' câu · đúng ' + p.ok + ' · sai ' + p.bad) : E('p', { className: 'text-xs opacity-70' }, 'Chưa ôn tập cấu trúc này.'),
           E('div', { className: 'flex flex-wrap gap-2' },
             btn('Ôn chuyên sâu', () => startSingle(it), true),
-            !it.sourceMissing && btn('Mở bài gốc ▶', () => onOpenLesson(it.lessonId), false),
+            !it.sourceMissing && it.lessonId && btn('Mở bài gốc ▶', () => onOpenLesson(it.lessonId), false),
             it.sourceMissing && E('span', { className: 'text-xs opacity-70 self-center' }, 'Bài gốc không còn trên Lantern Lane'))));
     }
 

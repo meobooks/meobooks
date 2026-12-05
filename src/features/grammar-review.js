@@ -123,6 +123,7 @@ export const syncBank = (bank, lessons, books, done, now = Date.now()) => {
   // Chỉ đánh dấu "mất nguồn" khi đã nhận được danh sách bài (không đánh dấu khi tải lỗi, danh sách rỗng)
   if ((lessons || []).length) {
     Object.values(next).forEach((it) => {
+      if (it.source === 'notebook') return; // mục từ sổ tay do syncNotebookGrammar quản lý
       const gone = !liveIds.has(it.lessonId);
       if (gone !== !!it.sourceMissing) {
         next[it.key] = { ...it, sourceMissing: gone };
@@ -130,6 +131,70 @@ export const syncBank = (bank, lessons, books, done, now = Date.now()) => {
       }
     });
   }
+  return { bank: changed ? next : cur, added, updated, changed };
+};
+
+/* ---------------------------------------------------------------- Ngữ pháp ghi trong sổ tay */
+
+// Một mục ngữ pháp trên thẻ trong trang sổ tay thành một mục ôn tập (khóa theo id trang + id mục)
+export const itemFromNotebook = (page, g) => ({
+  key: 'nb:' + page.id + ':' + g.id,
+  source: 'notebook',
+  pageId: page.id,
+  lessonId: null,
+  bookId: '',
+  bookTitle: str(page.title),
+  level: '',
+  lang: 'ja',
+  chapter: '',
+  sort: 0,
+  name: str(g.structure),
+  meaning: str(g.meaning),
+  connection: str(g.connection),
+  example: str(g.example),
+  translation: str(g.translation),
+  context: str(g.context),
+  mistake: str(g.commonMistake),
+  similar: str(g.similar),
+  difference: str(g.difference),
+  tip: str(g.memoryTip),
+});
+
+// Đồng bộ ngữ pháp từ các trang sổ tay vào kho: thêm mục mới, cập nhật khi nội dung đổi, xóa mục khi thẻ bị xóa khỏi sổ.
+// Không làm gì khi `pages` không phải danh sách (chưa tải xong), để tránh xóa nhầm.
+export const syncNotebookGrammar = (bank, pages, now = Date.now()) => {
+  const cur = bank || {};
+  if (!Array.isArray(pages)) return { bank: cur, added: 0, updated: 0, changed: false };
+  const next = { ...cur };
+  const ts = new Date(now).toISOString();
+  let added = 0;
+  let updated = 0;
+  let changed = false;
+  const live = new Set();
+  pages.forEach((p) => {
+    if (!p || !p.id || !Array.isArray(p.grammarList)) return;
+    p.grammarList.forEach((g) => {
+      if (!g || !g.id || !str(g.structure)) return;
+      const it = itemFromNotebook(p, g);
+      live.add(it.key);
+      const old = next[it.key];
+      if (!old) {
+        next[it.key] = { ...it, addedAt: ts, updatedAt: ts };
+        added++;
+        changed = true;
+      } else if (sigOf(old) !== sigOf(it)) {
+        next[it.key] = { ...old, ...it, addedAt: old.addedAt, updatedAt: ts };
+        updated++;
+        changed = true;
+      }
+    });
+  });
+  Object.values(cur).forEach((it) => {
+    if (it.source === 'notebook' && !live.has(it.key)) {
+      delete next[it.key];
+      changed = true;
+    }
+  });
   return { bank: changed ? next : cur, added, updated, changed };
 };
 
