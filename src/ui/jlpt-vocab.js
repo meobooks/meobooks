@@ -11,6 +11,11 @@ export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG,
     const q=c.trim().toLowerCase();
     const P=useMemo(()=>meoFeat.vocabList.filterVocab({vocab:o.vocab,srs:o.srs,q,status:st,favOnly:fav,cls:cl,vs}),[o.vocab,o.srs,q,st,fav,cl,vs]);
       const sugg=useMemo(()=>meoFeat.vocabList.suggestionsFor(o.vocab,u,5),[o.vocab,u&&u.word]);
+    const liveDup=useMemo(()=>{
+      if(!u)return null;
+      return meoFeat.vocabList.liveDuplicate(u,R,o.findDup);
+    },[u&&u.word,u&&u.kanji,R,o.vocab]);
+
     if(!o.ready)return E(JLoading,{theme:a});
     const known=new Set(nbs.map(n=>n.id));
     const nbTitleById=id=>{const x=nbs.find(n=>n.id===id);return x?cleanT(x.title):"Chưa phân sổ"};
@@ -21,11 +26,6 @@ export function makeJlptVocab({ front, cleanT, nbOf, classOf, classBadge, CL_BG,
     const counts=meoFeat.vocabList.statusCounts(o.vocab);
     const N={borderColor:a.border,backgroundColor:a.card,color:a.text};
     const firstNb=(nbs[0]&&nbs[0].id)||"";
-
-    const liveDup=useMemo(()=>{
-      if(!u)return null;
-      return meoFeat.vocabList.liveDuplicate(u,R,o.findDup);
-    },[u&&u.word,u&&u.kanji,R,o.vocab]);
 
     const submit=async(ev,forceAdd=false)=>{
       if(ev)ev.preventDefault();
