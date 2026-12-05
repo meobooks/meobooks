@@ -695,7 +695,7 @@ return H("div",{className:"min-h-screen bg-gradient-to-br from-[#F8DDE8] via-[#F
         w==="jstudy"&&React.createElement("div",{style:{display:studyTab==="vocab"?"block":"none"}},
         w==="jstudy"&&React.createElement(JlptStudy,{jl:Ge,theme:n,onSyncToNotebook:syncWordToNotebook,stats:S.vstats||{},notebooks:E.filter(x=>!SYS_NB_TITLES.includes(x.title)),nbViews:S.nbViews||{},onSaveNbViews:nv=>{const s0=de.current.prefs,O={...s0,nbViews:nv,tombs:meoFeat.dataMerge.tombsAfterNbViews(s0,nv,Date.now())};de.current.prefs=O,d(O),W({prefs:O})},reviewDone:S.jlptReviewDone||"",onReviewDone:day=>{const s0=de.current.prefs,O={...s0,jlptReviewDone:day};de.current.prefs=O,d(O),W({prefs:O})},onXp:ve}),
         ),
-        w==="jstudy"&&studyTab==="grammar"&&React.createElement(GrammarReview,{theme:n,state:S.grammarReview,done:S.roadmapDone||{},pages:J,onSave:gr=>{const s0=de.current.prefs||{},O={...s0,grammarReview:gr};de.current.prefs=O,d(O),W({prefs:O})},onOpenLesson:id=>{window.__meoOpenLesson=id;M("roadmap")}}),
+        w==="jstudy"&&studyTab==="grammar"&&React.createElement(GrammarReview,{theme:n,state:S.grammarReview,done:S.roadmapDone||{},pages:J,onSavePages:(np)=>{U(np),W({pages:np})},onSave:gr=>{const s0=de.current.prefs||{},O={...s0,grammarReview:gr};de.current.prefs=O,d(O),W({prefs:O})},onOpenLesson:id=>{window.__meoOpenLesson=id;M("roadmap")}}),
 
         w==="roadmap"&&React.createElement(N2Roadmap,{theme:n,subject:activeSubj,khoAdd:khoAddFn,khoRemove:khoRemoveFn,notebooks:E,done:S.roadmapDone||{},onDone:ids=>{const add=Array.isArray(ids)?ids:[ids];const m={...(S.roadmapDone||{})};add.forEach(k=>{m[k]=true});fe({roadmapDone:m})}}),
 

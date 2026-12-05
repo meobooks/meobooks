@@ -4,7 +4,7 @@
 import React from 'react';
 
 export function makeGrammarReview({ supabase, meoFeat }) {
-  return function GrammarReview({ theme: a, state, done, pages, onSave, onOpenLesson }) {
+  return function GrammarReview({ theme: a, state, done, pages, onSave, onOpenLesson, onSavePages }) {
     const E = React.createElement;
     const G = meoFeat.grammarReview;
     const gr = G.normalizeState(state);
@@ -65,9 +65,40 @@ export function makeGrammarReview({ supabase, meoFeat }) {
     const sel = (value, onChange, opts, label) => E('select', { value, 'aria-label': label, onChange: (e) => onChange(e.target.value), className: 'px-3 py-2 rounded-xl border text-xs font-bold min-w-0', style: { borderColor: a.border, backgroundColor: a.card, color: a.text } }, opts.map((o) => E('option', { key: o.v, value: o.v }, o.t)));
 
     /* ------------------------------------------------ Chi tiết một cấu trúc */
+    // Các ô có thể sửa của thẻ sổ tay: [khóa trong mục ôn tập, nhãn, khóa trong thẻ sổ tay]
+    const NB_FIELDS = [
+      ['name', 'Cấu trúc', 'structure'], ['meaning', 'Ý nghĩa', 'meaning'], ['connection', 'Cách kết hợp', 'connection'],
+      ['example', '✍️ Câu ví dụ', 'example'], ['translation', 'Dịch nghĩa', 'translation'], ['context', 'Ngữ cảnh sử dụng', 'context'],
+      ['mistake', 'Lỗi thường gặp', 'commonMistake'], ['similar', 'Cấu trúc tương tự', 'similar'], ['difference', 'Điểm khác biệt', 'difference'], ['tip', 'Mẹo ghi nhớ', 'memoryTip'],
+    ];
+    // Form sửa / thêm nội dung cho thẻ lấy từ sổ tay; lưu vào đúng thẻ trong trang, kho sẽ tự đồng bộ
+    const editForm = (it) => {
+      const ref = G.notebookRefOf(it);
+      const draft = view.draft || {};
+      const val = (k) => (draft[k] !== undefined ? draft[k] : (it[k] || ''));
+      const setDraft = (k, v) => setView({ ...view, draft: { ...draft, [k]: v } });
+      const back = () => setView({ type: 'detail', key: it.key });
+      const save = () => {
+        if (!ref || !onSavePages) return;
+        const patch = {};
+        NB_FIELDS.forEach(([k, , pk]) => { patch[pk] = val(k); });
+        onSavePages(G.updateNotebookEntry(pages, ref.pageId, ref.entryId, patch));
+        back();
+      };
+      return E('div', { className: 'max-w-3xl mx-auto space-y-4' },
+        btn('← Hủy', back, false),
+        E('div', { style: card, className: 'p-5 rounded-3xl border space-y-3' },
+          E('h3', { className: 'font-extrabold text-lg' }, 'Sửa nội dung'),
+          E('div', { className: 'grid gap-2 grid-cols-1 sm:grid-cols-2' }, NB_FIELDS.map(([k, label]) => E('div', { key: k, className: 'p-3 rounded-2xl border', style: { backgroundColor: a.accentSoft, borderColor: a.border } },
+            E('label', { className: 'block text-xs font-extrabold mb-1', style: { color: a.accent } }, label),
+            E('textarea', { rows: 2, value: val(k), onChange: (e) => setDraft(k, e.target.value), className: 'w-full text-sm bg-transparent focus:outline-none resize-none', style: { color: a.text } })))),
+          E('div', { className: 'flex gap-2' }, btn('Lưu', save, true), btn('Hủy', back, false))));
+    };
+
     if (view && view.type === 'detail') {
       const it = gr.bank[view.key];
       if (!it) return E('div', { className: 'max-w-3xl mx-auto space-y-4' }, btn('← Kho ngữ pháp', () => setView(null), false), E('p', { className: 'text-sm opacity-70' }, 'Không tìm thấy cấu trúc này.'));
+      if (view.edit) return editForm(it);
       const p = gr.progress[it.key];
       return E('div', { className: 'max-w-3xl mx-auto space-y-4' },
         btn('← Kho ngữ pháp', () => setView(null), false),
@@ -82,6 +113,7 @@ export function makeGrammarReview({ supabase, meoFeat }) {
           p && p.seen ? E('p', { className: 'text-xs opacity-80' }, 'Đã làm ' + p.seen + ' câu · đúng ' + p.ok + ' · sai ' + p.bad) : E('p', { className: 'text-xs opacity-70' }, 'Chưa ôn tập cấu trúc này.'),
           E('div', { className: 'flex flex-wrap gap-2' },
             btn('Ôn chuyên sâu', () => startSingle(it), true),
+            it.source === 'notebook' && onSavePages && btn('✏️ Sửa / thêm nội dung', () => setView({ ...view, edit: true, draft: null }), false),
             !it.sourceMissing && it.lessonId && btn('Mở bài gốc ▶', () => onOpenLesson(it.lessonId), false),
             it.sourceMissing && E('span', { className: 'text-xs opacity-70 self-center' }, 'Bài gốc không còn trên Lantern Lane'))));
     }

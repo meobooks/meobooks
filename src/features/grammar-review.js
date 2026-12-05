@@ -136,6 +136,17 @@ export const syncBank = (bank, lessons, books, done, now = Date.now()) => {
 
 /* ---------------------------------------------------------------- Ngữ pháp ghi trong sổ tay */
 
+// Tìm lại trang và id thẻ từ khóa mục sổ tay ("nb:<pageId>:<entryId>")
+export const notebookRefOf = (it) => {
+  const rest = String((it && it.key) || '').slice(3);
+  const i = rest.lastIndexOf(':');
+  return i < 0 ? null : { pageId: rest.slice(0, i), entryId: rest.slice(i + 1) };
+};
+
+// Trả về danh sách trang mới với thẻ (pageId, entryId) được gộp thêm `patch`; không sửa đối tượng cũ
+export const updateNotebookEntry = (pages, pageId, entryId, patch) =>
+  (pages || []).map((p) => (p.id !== pageId ? p : { ...p, grammarList: (p.grammarList || []).map((g) => (g.id === entryId ? { ...g, ...patch } : g)) }));
+
 // Một mục ngữ pháp trên thẻ trong trang sổ tay thành một mục ôn tập (khóa theo id trang + id mục)
 export const itemFromNotebook = (page, g) => ({
   key: 'nb:' + page.id + ':' + g.id,
