@@ -398,6 +398,8 @@ const SENT_LABEL = '＿＿＿';
 // Dựng một câu hỏi trắc nghiệm. Trả về null nếu mục thiếu dữ liệu hoặc không đủ phương án nhiễu (không bịa phương án).
 export const buildQuestion = (item, kind, pool, difficulty = 'normal', rng = Math.random) => {
   if (!KINDS[kind] || !NEEDS[kind](item)) return null;
+  // Câu "Phân biệt" cần điểm khác biệt riêng của mục; nếu trùng với mục khác (dữ liệu nhập nhầm) thì bỏ qua
+  if (kind === 'distinguish' && (pool || []).some((o) => o.key !== item.key && o.difference && norm(o.difference) === norm(item.difference))) return null;
   // Gõ cấu trúc theo nghĩa: không có phương án, người học tự gõ; chỉ cần phần ngữ pháp cốt lõi đúng
   if (kind === 'typeName') {
     const accepted = acceptedForms(item);
