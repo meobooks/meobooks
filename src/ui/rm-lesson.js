@@ -1,8 +1,9 @@
 // Bài học trong lộ trình N2 (bài đọc, bài tập, từ vựng), chuyển từ public/legacy/index.html (tách giao diện bước 17).
 // rmNorm, VocabTable và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection). VocabFlip import trực tiếp.
-// Bài tiếng Trung (lang === "zh") hiển thị thẻ lật VocabFlip; các ngôn ngữ khác giữ bảng VocabTable.
+// Bài tiếng Trung (lang === "zh") hiển thị thẻ lật VocabFlip, bài tiếng Nhật (lang === "ja") hiển thị thẻ VocabCards; các ngôn ngữ khác giữ bảng VocabTable.
 import React from 'react';
 import { VocabFlip } from './vocab-flip.js';
+import { VocabCards } from './vocab-cards.js';
 
 export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
   return function RmLesson({lesson:l,lang,theme:a,done,doneMap,onDone,onBack,khoAdd,khoRemove,notebooks}){
@@ -141,13 +142,14 @@ export function makeRmLesson({ rmNorm, VocabTable, meoFeat }) {
     const block=nested&&!hasSet?setGrid:(exsCur.length===0
       ?btn(done?"Đã đọc ✓":"Đánh dấu đã đọc",()=>{if(!done)finish([l.id])},true)
       :exerciseCard);
+    const scrollToExercises=()=>{try{const el=document.getElementById("rm-exercises");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}};
     return E("div",{className:"max-w-3xl mx-auto space-y-5"},
       btn("← Lộ trình",onBack,false),
       F?fieldCard(F):null,
       !F&&E("h2",{className:"text-2xl font-extrabold"},l.title),
       !F&&l.note&&E("p",{className:"text-xs opacity-75 -mt-3"},l.note),
       !F&&E("div",{style:card,className:"p-6 rounded-3xl border space-y-3"},
-        vrows?E(lang==="zh"?VocabFlip:VocabTable,{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks}):paras.length?paras.map((p,k)=>E("p",{key:k,className:"text-sm leading-relaxed whitespace-pre-line"},p)):E("p",{className:"text-sm opacity-70"},"Bài này chưa có nội dung đọc.")),
-      block);
+        vrows?E(lang==="zh"?VocabFlip:lang==="ja"?VocabCards:VocabTable,lang==="ja"?{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks,badge:l.note||"",onFinish:scrollToExercises}:{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks}):paras.length?paras.map((p,k)=>E("p",{key:k,className:"text-sm leading-relaxed whitespace-pre-line"},p)):E("p",{className:"text-sm opacity-70"},"Bài này chưa có nội dung đọc.")),
+      E("div",{id:"rm-exercises"},block));
   };
 }

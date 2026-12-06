@@ -14,11 +14,15 @@ t('src/ui/rm-lesson.js xuất makeRmLesson nhận rmNorm, VocabTable, meoFeat', 
   assert.ok(s.includes('meoFeat.roadmap.parseVocabLines(l.content)'));
 });
 
-t('RmLesson nhận lang và dùng VocabFlip cho bài tiếng Trung, VocabTable cho còn lại', () => {
+t('RmLesson nhận lang: VocabFlip cho tiếng Trung, VocabCards cho tiếng Nhật, VocabTable cho còn lại', () => {
   const s = read('src/ui/rm-lesson.js');
   assert.ok(s.includes("import { VocabFlip } from './vocab-flip.js';"));
   assert.ok(s.includes('function RmLesson({lesson:l,lang,theme:a,'));
-  assert.ok(s.includes('E(lang==="zh"?VocabFlip:VocabTable,{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks})'));
+  assert.ok(s.includes("import { VocabCards } from './vocab-cards.js';"));
+  assert.ok(s.includes('E(lang==="zh"?VocabFlip:lang==="ja"?VocabCards:VocabTable,'));
+  assert.ok(s.includes('{rows:vrows,lessonId:l.id,theme:a,khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks}'));
+  assert.ok(s.includes('badge:l.note||"",onFinish:scrollToExercises'));
+  assert.ok(s.includes('id:"rm-exercises"'));
 });
 
 t('src/ui/index.js gom makeRmLesson', () => {
