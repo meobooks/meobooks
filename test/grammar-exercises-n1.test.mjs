@@ -14,10 +14,9 @@ t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 13 mẫu đợt 
   for (let i = 1; i <= 13; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
 });
 
-t('mỗi mẫu có 3–4 câu và ít nhất 2 dạng câu khác nhau', () => {
+t('mỗi mẫu có đúng 4 câu theo thứ tự mcq, fill, mcq, order', () => {
   entries.forEach(([id, list]) => {
-    assert.ok(list.length >= 3 && list.length <= 4, id + ' có ' + list.length + ' câu');
-    assert.ok(new Set(list.map((e) => e.type)).size >= 2, id);
+    assert.deepEqual(list.map((e) => e.type), ['mcq', 'fill', 'mcq', 'order'], id);
   });
 });
 

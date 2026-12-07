@@ -1,5 +1,6 @@
 // Bài tập cho các mẫu ngữ pháp N1 (đợt 1A). Khóa là id của dòng trong roadmap_lessons (quyển n1 shiori).
 // Nội dung lý thuyết lấy từ Supabase; file này chỉ thêm bài tập. Mẫu nào chưa có bài thì không hiện phần bài tập.
+// Mỗi mẫu có đúng 4 câu theo thứ tự: mcq (nghĩa/cách dùng), fill (điền khuyết), mcq (sắc thái/ngữ cảnh), order (sắp xếp).
 // Loại bài: 'mcq' (answer = chỉ số đáp án), 'fill' (answer + accept), 'order' (words + sentence).
 
 export const EXERCISES_N1 = {
@@ -79,7 +80,7 @@ export const EXERCISES_N1 = {
       q: '文章がうまければ誰でも作家になれる（　）、そんなことはないね。',
       options: ['かといえば', 'がゆえに', 'をもって', 'に至っては'],
       answer: 0,
-      why: '「〜かといえば / 〜かというと」 nêu giả thiết rồi phủ nhận nhẹ nhàng ở vế sau (「そんなことはない」).',
+      why: '「〜かといえば / 〜かというと」 nêu giả định rồi phủ nhận nhẹ nhàng ở vế sau (「そんなことはない」).',
     },
     {
       type: 'fill',
@@ -103,8 +104,8 @@ export const EXERCISES_N1 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Nếu hỏi rằng cứ nạp nhiều vào thì cơ thể có khỏe hơn không, thì cũng không hẳn là như vậy.)',
-      words: ['わけでもない。', 'かというと', 'そういう', '多くとった', 'より丈夫になる'],
-      sentence: 'そういう多くとったかというとより丈夫になるわけでもない。',
+      words: ['わけでもない', 'かというと', 'そういう。', '多くとった', 'より丈夫になる'],
+      sentence: '多くとったかというとより丈夫になるわけでもないそういう。',
       why: 'Vた + かというと + ... + わけでもない để phản bác nhẹ nhàng giả định.',
     },
   ],
