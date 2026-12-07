@@ -1,8 +1,13 @@
 // Lộ trình N2 (Lantern Lane), chuyển từ public/legacy/index.html (tách giao diện bước 7).
 // supabase, RM_LV_BY_LANG, RmLesson và meoFeat vẫn nằm trong app cũ nên được truyền vào (dependency injection).
 import React from 'react';
+import { makeGrammarLesson } from './grammar-lesson.js';
+import { EXERCISES_N2 } from '../data/grammar-exercises-n2.js';
+import { itemsForBook, isGrammarLesson } from '../features/grammar-page.js';
 
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
+  // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
+  const GrammarLesson=makeGrammarLesson();
   return function N2Roadmap({theme:a,done,onDone,subject,khoAdd,khoRemove,notebooks}){
     const E=React.createElement;
     const[lv,setLv]=React.useState("n2");const lg=subject==="Chinese"?"zh":subject==="English"?"en":"ja";
@@ -28,6 +33,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       })();
       return()=>{alive=false};
     },[]);
+    if(open&&isGrammarLesson(open))return E(GrammarLesson,{items:itemsForBook(lessons,open.book_id,EXERCISES_N2),startId:open.id,done:done||{},onDone:onDone,onBack:()=>setOpen(null)});
     if(open)return E(RmLesson,{lesson:open,lang:lg,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
     const lvE=meoFeat.roadmap.resolveLevel(RM_LV_BY_LANG[lg],lv);const lb=meoFeat.roadmap.booksFor(books,lvE,lg);
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};

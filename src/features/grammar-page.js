@@ -1,5 +1,5 @@
 // Trang ngữ pháp N2: logic thuần (không React, không DOM) để kiểm thử bằng node.
-// Giao diện nằm ở src/ui/grammar-page.js, dữ liệu nằm ở src/data/grammar-n2.js.
+// Giao diện nằm ở src/ui/grammar-lesson.js; dữ liệu mẫu lấy từ roadmap_lessons, bài tập ở src/data/grammar-exercises-n2.js.
 
 export const TABS = ['theory', 'practice'];
 
@@ -77,6 +77,48 @@ const without = (obj, key) => {
   delete next[key];
   return next;
 };
+
+// Tách danh sách theo dòng (connection, mistake, similar có thể nhiều dòng)
+export const splitLines = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
+
+// Dòng trong bảng lessons (roadmap_lessons) -> mẫu hiển thị. Không đổi dữ liệu gốc.
+// exercisesById: { [lessonId]: [...] } lấy từ src/data/grammar-n2.js; mẫu nào chưa có bài tập thì để rỗng.
+export function lessonToItem(row, exercisesById = {}) {
+  const f = row.fields || {};
+  return {
+    id: row.id,
+    title: row.title,
+    meaning: f.meaning || '',
+    forms: splitLines(f.connection),
+    examples: f.example ? [{ ja: f.example, vi: f.translation || '' }] : [],
+    notes: {
+      context: f.context || '',
+      mistakes: splitLines(f.mistake),
+      similar: splitLines(f.similar),
+      diff: f.difference || '',
+      tip: f.tip || '',
+    },
+    exercises: exercisesById[row.id] || [],
+  };
+}
+
+// Mẫu ngữ pháp là bài có trường fields (bài từ vựng thì không có)
+export const isGrammarLesson = (row) => !!(row && row.fields && row.fields.connection);
+
+// Danh sách mẫu của một quyển, theo thứ tự sort
+export function itemsForBook(rows, bookId, exercisesById = {}) {
+  return rows
+    .filter((r) => r.book_id === bookId && isGrammarLesson(r))
+    .slice()
+    .sort((a, b) => (a.sort || 0) - (b.sort || 0))
+    .map((r) => lessonToItem(r, exercisesById));
+}
+
+// Trạng thái ban đầu, mở thẳng mẫu có id cho trước
+export function initialStateFor(items, startId) {
+  const found = items.findIndex((x) => x.id === startId);
+  return { ...initialState(), idx: found >= 0 ? found : 0 };
+}
 
 export function initialState() {
   return { idx: 0, tab: 'theory', revealed: {}, drafts: {}, done: {}, order: {} };
