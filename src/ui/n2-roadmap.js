@@ -5,9 +5,13 @@ import { makeGrammarLesson } from './grammar-lesson.js';
 import { EXERCISES_N2 } from '../data/grammar-exercises-n2.js';
 import { EXERCISES_N1 } from '../data/grammar-exercises-n1.js';
 import { itemsForBook, isGrammarLesson } from '../features/grammar-page.js';
+import { StoryLibrary } from './story-library.js';
 
 // Khóa bài tập đã tách theo id (n2-shinkanzen-NN, n1-shiori-NN) nên gộp một bảng là đủ.
 const EXERCISES_ALL = { ...EXERCISES_N2, ...EXERCISES_N1 };
+
+// Biểu tượng và dòng phụ của 3 khu vực Lantern Lane tiếng Nhật (chỉ để hiển thị).
+const AREA_JA = { n2: { icon: '🌸', sub: 'Lộ trình N2' }, n1: { icon: '🌙', sub: 'Lộ trình N1' }, story: { icon: '📖', sub: 'Học qua truyện' } };
 
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
   // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
@@ -50,8 +54,10 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};
     return E("div",{className:"max-w-3xl mx-auto space-y-6"},
       E("h2",{className:"text-2xl font-extrabold"},"Lantern Lane"),
+      lg==="ja"?E("div",{className:"grid grid-cols-3 gap-2 sm:gap-3",role:"tablist","aria-label":"Khu vực Lantern Lane"},(RM_LV_BY_LANG[lg]||[]).map(x=>{const on=x.id===lvE;const ar=AREA_JA[x.id]||{};return E("button",{key:x.id,role:"tab","aria-selected":on,onClick:()=>setLv(x.id),className:"tap-fx rounded-3xl border px-2 py-3 sm:px-4 sm:py-4 flex flex-col items-center gap-1 text-center",style:{backgroundColor:on?a.accent:a.card,borderColor:on?a.accent:a.border,color:on?"#fff":a.text}},E("span",{className:"text-2xl sm:text-3xl","aria-hidden":true},ar.icon||"🏮"),E("span",{className:"text-sm font-extrabold"},x.title),E("span",{className:"text-[10px] sm:text-[11px] font-bold opacity-80"},ar.sub||""))})):
       E("div",{className:"flex flex-wrap gap-2"},(RM_LV_BY_LANG[lg]||[]).map(x=>E("button",{key:x.id,onClick:()=>setLv(x.id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:x.id===lvE?a.accent:a.accentSoft,color:x.id===lvE?"#fff":a.text}},x.title))),
-      E("div",{className:"flex justify-end"},E("button",{onClick:()=>setHideDone(!hideDone),className:"tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accentSoft,color:a.text}},hideDone?"Hiện tất cả":"Ẩn bài đã học")),
+      lvE!=="story"&&E("div",{className:"flex justify-end"},E("button",{onClick:()=>setHideDone(!hideDone),className:"tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accentSoft,color:a.text}},hideDone?"Hiện tất cả":"Ẩn bài đã học")),
+      lg==="ja"&&lvE==="story"?E(StoryLibrary,{theme:a}):
       loading?E("p",{className:"text-sm opacity-70"},"Đang tải lộ trình…"):
       err?E("p",{className:"text-sm text-rose-600 font-bold"},err):
       lb.length===0?E("div",{style:card,className:"p-8 rounded-3xl border text-center"},E("p",{className:"text-sm font-bold opacity-80"},"Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮")):
