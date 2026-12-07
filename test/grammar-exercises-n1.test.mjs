@@ -6,12 +6,12 @@ const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { c
 const entries = Object.entries(EXERCISES_N1);
 const chars = (s) => [...s].sort().join('');
 
-t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 38 mẫu (đợt 1A–2A)', () => {
-  assert.equal(entries.length, 38);
+t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 50 mẫu (đợt 1A–2B)', () => {
+  assert.equal(entries.length, 50);
   const ids = entries.map(([id]) => id);
   assert.equal(new Set(ids).size, ids.length);
   ids.forEach((id) => assert.match(id, /^n1-shiori-\d{1,2}$/, id));
-  for (let i = 1; i <= 38; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
+  for (let i = 1; i <= 50; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
 });
 
 t('câu điền từ không dùng options; câu sắp xếp không có 。 ở cuối', () => {
