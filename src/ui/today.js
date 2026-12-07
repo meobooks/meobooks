@@ -2,6 +2,17 @@
 // Chuyển nguyên từ file mẫu (index.html), chỉ thêm readJSON cục bộ và export.
 import React from 'react';
 
+// Chữ trên nền accent của theme: chọn tối hoặc trắng theo độ sáng của accent để đủ tương phản
+// (chữ trắng trên accent sáng như hồng pastel chỉ đạt ~2.5:1).
+export function onAccentText(hex){
+  const lin=(v)=>{ const c=v/255; return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4); };
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");
+  if(!m) return "#ffffff";
+  const n=parseInt(m[1],16);
+  const lum=0.2126*lin((n>>16)&255)+0.7152*lin((n>>8)&255)+0.0722*lin(n&255);
+  return lum>0.18?"#2b2233":"#ffffff";
+}
+
 // Lịch trình hôm nay: thói quen hằng ngày và các mục trong tab Mục tiêu có hạn là hôm nay.
 // Thói quen hiện như mục todo thường; tick lưu theo ngày trong prefs.dailyDone.
 export function TodayPlan({theme:n, tasks=[], onToggle, routines=[], dailyDone={}, onToggleRoutine}){
@@ -43,7 +54,7 @@ export function TodaySystem({theme:n,Q}){
     h("h3",{className:"font-extrabold text-base mb-3"},"📅 Hôm nay hệ thống nhắc bạn làm gì"),
     h("div",{style:{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:6,marginBottom:12}},
       days.map((d,i)=>{const isT=d.toDateString()===now.toDateString();
-        return h("div",{key:i,style:{textAlign:"center",borderRadius:14,padding:"8px 0",backgroundColor:isT?n.accent:n.accentSoft,color:isT?"#fff":n.text}},
+        return h("div",{key:i,style:{textAlign:"center",borderRadius:14,padding:"8px 0",backgroundColor:isT?n.accent:n.accentSoft,color:isT?onAccentText(n.accent):n.text}},
           h("div",{style:{fontSize:11,fontWeight:800,opacity:.8}},names[i]),
           h("div",{style:{fontSize:16,fontWeight:800}},d.getDate()));})),
     items.map((t,i)=>h("div",{key:i,className:"py-2.5 text-sm font-bold",style:{borderBottom:"1px dashed "+n.border}},"• "+t)));
