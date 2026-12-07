@@ -6,12 +6,12 @@ const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { c
 const entries = Object.entries(EXERCISES_N1);
 const chars = (s) => [...s].sort().join('');
 
-t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 13 mẫu đợt 1A', () => {
-  assert.equal(entries.length, 13);
+t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 25 mẫu đợt 1A–1B', () => {
+  assert.equal(entries.length, 25);
   const ids = entries.map(([id]) => id);
   assert.equal(new Set(ids).size, ids.length);
   ids.forEach((id) => assert.match(id, /^n1-shiori-\d{1,2}$/, id));
-  for (let i = 1; i <= 13; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
+  for (let i = 1; i <= 25; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
 });
 
 t('mỗi mẫu có đúng 4 câu theo thứ tự mcq, fill, mcq, order', () => {
