@@ -10,8 +10,8 @@ import { StoryLibrary } from './story-library.js';
 // Khóa bài tập đã tách theo id (n2-shinkanzen-NN, n1-shiori-NN) nên gộp một bảng là đủ.
 const EXERCISES_ALL = { ...EXERCISES_N2, ...EXERCISES_N1 };
 
-// Biểu tượng và dòng phụ của 3 khu vực Lantern Lane tiếng Nhật (chỉ để hiển thị).
-const AREA_JA = { n2: { icon: '🌸', sub: 'Lộ trình N2' }, n1: { icon: '🌙', sub: 'Lộ trình N1' }, story: { icon: '📖', sub: 'Học qua truyện' } };
+// Biểu tượng của 3 khu vực Lantern Lane tiếng Nhật (chỉ để hiển thị).
+const AREA_JA = { n2: { icon: '🌸' }, n1: { icon: '🌙' }, story: { icon: '📖' } };
 
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
   // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
@@ -25,7 +25,9 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const[err,setErr]=React.useState("");
     const[open,setOpen]=React.useState(null);
     const[hideDone,setHideDone]=React.useState(false);
-    const[closed,setClosed]=React.useState({});
+    const[openBook,setOpenBook]=React.useState(null);
+    // Đổi khu vực thì đóng hết thẻ để mỗi tab luôn mở ra ở trạng thái gọn.
+    const pickLv=id=>{setLv(id);setOpenBook(null)};
     React.useEffect(()=>{
       let alive=true;
       (async()=>{
@@ -54,20 +56,19 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};
     return E("div",{className:"max-w-3xl mx-auto space-y-6"},
       E("h2",{className:"text-2xl font-extrabold"},"Lantern Lane"),
-      lg==="ja"?E("div",{className:"grid grid-cols-3 gap-2 sm:gap-3",role:"tablist","aria-label":"Khu vực Lantern Lane"},(RM_LV_BY_LANG[lg]||[]).map(x=>{const on=x.id===lvE;const ar=AREA_JA[x.id]||{};return E("button",{key:x.id,role:"tab","aria-selected":on,onClick:()=>setLv(x.id),className:"tap-fx rounded-3xl border px-2 py-3 sm:px-4 sm:py-4 flex flex-col items-center gap-1 text-center",style:{backgroundColor:on?a.accent:a.card,borderColor:on?a.accent:a.border,color:on?"#fff":a.text}},E("span",{className:"text-2xl sm:text-3xl","aria-hidden":true},ar.icon||"🏮"),E("span",{className:"text-sm font-extrabold"},x.title),E("span",{className:"text-[10px] sm:text-[11px] font-bold opacity-80"},ar.sub||""))})):
-      E("div",{className:"flex flex-wrap gap-2"},(RM_LV_BY_LANG[lg]||[]).map(x=>E("button",{key:x.id,onClick:()=>setLv(x.id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:x.id===lvE?a.accent:a.accentSoft,color:x.id===lvE?"#fff":a.text}},x.title))),
+      lg==="ja"?E("div",{className:"grid grid-cols-3 gap-2",role:"tablist","aria-label":"Khu vực Lantern Lane"},(RM_LV_BY_LANG[lg]||[]).map(x=>{const on=x.id===lvE;const ar=AREA_JA[x.id]||{};return E("button",{key:x.id,role:"tab","aria-selected":on,onClick:()=>pickLv(x.id),className:"tap-fx rounded-2xl border-2 px-2 h-[54px] flex flex-row items-center justify-center gap-2",style:{backgroundColor:on?a.accentSoft:a.card,borderColor:on?a.accent:a.border,color:a.text}},E("span",{className:"text-xl leading-none","aria-hidden":true},ar.icon||"🏮"),E("span",{className:"text-sm font-extrabold"},x.title))})):
+      E("div",{className:"flex flex-wrap gap-2"},(RM_LV_BY_LANG[lg]||[]).map(x=>E("button",{key:x.id,onClick:()=>pickLv(x.id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:x.id===lvE?a.accent:a.accentSoft,color:x.id===lvE?"#fff":a.text}},x.title))),
       lvE!=="story"&&E("div",{className:"flex justify-end"},E("button",{onClick:()=>setHideDone(!hideDone),className:"tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accentSoft,color:a.text}},hideDone?"Hiện tất cả":"Ẩn bài đã học")),
       lg==="ja"&&lvE==="story"?E(StoryLibrary,{theme:a}):
       loading?E("p",{className:"text-sm opacity-70"},"Đang tải lộ trình…"):
       err?E("p",{className:"text-sm text-rose-600 font-bold"},err):
       lb.length===0?E("div",{style:card,className:"p-8 rounded-3xl border text-center"},E("p",{className:"text-sm font-bold opacity-80"},"Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮")):
-      lb.map(b=>{const all=lessons.filter(x=>x.book_id===b.id);const doneN=all.filter(x=>done&&done[x.id]).length;const isClosed=!!closed[b.id];const shown=hideDone?all.filter(x=>!(done&&done[x.id])):all;
-        return E("div",{key:b.id,style:card,className:"p-6 rounded-3xl border space-y-3"},
-          E("button",{onClick:()=>setClosed({...closed,[b.id]:!isClosed}),className:"w-full flex items-center justify-between gap-2 text-left"},
+      lb.map(b=>{const all=lessons.filter(x=>x.book_id===b.id);const doneN=all.filter(x=>done&&done[x.id]).length;const isClosed=openBook!==b.id;const ordered=all.slice().sort((p,q)=>(p.note||"").localeCompare(q.note||"")||(p.sort||0)-(q.sort||0));const next=ordered.find(x=>!(done&&done[x.id]));const shown=hideDone?all.filter(x=>!(done&&done[x.id])):all;
+        return E("div",{key:b.id,style:card,className:"p-4 sm:p-5 rounded-3xl border space-y-3"},
+          E("button",{onClick:()=>setOpenBook(isClosed?b.id:null),"aria-expanded":!isClosed,className:"w-full flex items-center justify-between gap-2 text-left"},
             E("h3",{className:"font-extrabold text-base"},b.title),
-            E("span",{className:"text-xs font-extrabold"},(all.length&&doneN===all.length?"✓ Hoàn thành":doneN+"/"+all.length+" bài")+(isClosed?" ▸":" ▾"))),(()=>{const pct=all.length?Math.round(doneN*100/all.length):0;return E("div",{key:"bar",className:"space-y-1"},E("div",{className:"w-full h-2.5 rounded-full overflow-hidden",style:{backgroundColor:a.accentSoft}},E("div",{className:"h-full rounded-full transition-all duration-500",style:{width:pct+"%",backgroundColor:a.accent}})),E("p",{className:"text-[11px] font-extrabold opacity-80 text-right"},pct+"%"))})(),
-          !isClosed&&shown.slice().sort((p,q)=>(p.note||"").localeCompare(q.note||"")||(p.sort||0)-(q.sort||0)).reduce((acc,x)=>{if(x.note&&x.note!==acc.last){acc.last=x.note;(()=>{const chAll=all.filter(y=>y.note===x.note);const chDone=chAll.filter(y=>done&&done[y.id]).length;const pct=chAll.length?Math.round(chDone*100/chAll.length):0;return acc.out.push(E("div",{key:"ch-"+x.id,className:"space-y-1 mt-3"},E("div",{className:"flex items-center justify-between gap-2 text-xs font-extrabold",style:{color:a.accent}},E("span",null,x.note),E("span",null,chDone+"/"+chAll.length+" · "+pct+"%")),E("div",{className:"w-full h-2 rounded-full overflow-hidden",style:{backgroundColor:a.accentSoft}},E("div",{className:"h-full rounded-full transition-all duration-500",style:{width:pct+"%",backgroundColor:a.accent}}))))})()}const d=!!(done&&done[x.id]);acc.out.push(E("button",{key:x.id,onClick:()=>setOpen(x),className:"tap-fx w-full text-left rounded-2xl px-4 py-3 flex items-center justify-between gap-2",style:{backgroundColor:a.accentSoft,color:a.text}},E("span",{className:"font-bold text-sm"},x.title),E("span",{className:"text-xs font-extrabold"},d?"✓ Xong":"Học ▶")));return acc},{last:null,out:[]}).out,
-          !isClosed&&hideDone&&shown.length===0&&E("p",{className:"text-xs opacity-70"},"Đã học hết các bài trong quyển này."));
+            E("span",{className:"text-xs font-extrabold flex items-center gap-1.5 shrink-0"},E("span",null,all.length&&doneN===all.length?"✓ Hoàn thành":doneN+"/"+all.length+" bài"),E("span",{"aria-hidden":true,className:"inline-block transition-transform duration-200",style:{transform:isClosed?"rotate(0deg)":"rotate(90deg)"}},"▸"))),(()=>{const pct=all.length?Math.round(doneN*100/all.length):0;return E("div",{key:"bar",className:"space-y-1"},E("div",{className:"w-full h-2.5 rounded-full overflow-hidden",style:{backgroundColor:a.accentSoft}},E("div",{className:"h-full rounded-full transition-all duration-500",style:{width:pct+"%",backgroundColor:a.accent}})),E("p",{className:"text-[11px] font-extrabold opacity-80 text-right"},pct+"%"))})(),
+          !isClosed&&E("div",{className:"space-y-3"},all.length>1&&next&&E("button",{onClick:()=>setOpen(next),className:"tap-fx w-full px-4 py-2.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accent,color:"#fff"}},"Tiếp tục bài kế tiếp ▶"),E("div",{className:"max-h-80 overflow-y-auto pr-1"},shown.slice().sort((p,q)=>(p.note||"").localeCompare(q.note||"")||(p.sort||0)-(q.sort||0)).reduce((acc,x)=>{if(x.note&&x.note!==acc.last){acc.last=x.note;(()=>{const chAll=all.filter(y=>y.note===x.note);const chDone=chAll.filter(y=>done&&done[y.id]).length;const pct=chAll.length?Math.round(chDone*100/chAll.length):0;return acc.out.push(E("div",{key:"ch-"+x.id,className:"space-y-1 mt-3"},E("div",{className:"flex items-center justify-between gap-2 text-xs font-extrabold",style:{color:a.accent}},E("span",null,x.note),E("span",null,chDone+"/"+chAll.length+" · "+pct+"%")),E("div",{className:"w-full h-2 rounded-full overflow-hidden",style:{backgroundColor:a.accentSoft}},E("div",{className:"h-full rounded-full transition-all duration-500",style:{width:pct+"%",backgroundColor:a.accent}}))))})()}const d=!!(done&&done[x.id]);acc.out.push(E("button",{key:x.id,onClick:()=>setOpen(x),className:"tap-fx w-full text-left rounded-2xl px-4 py-3 flex items-center justify-between gap-2",style:{backgroundColor:a.accentSoft,color:a.text}},E("span",{className:"font-bold text-sm"},x.title),E("span",{className:"text-xs font-extrabold"},d?"✓ Xong":"Học ▶")));return acc},{last:null,out:[]}).out),hideDone&&shown.length===0&&E("p",{className:"text-xs opacity-70"},"Đã học hết các bài trong quyển này.")));
       }));
   };
 }

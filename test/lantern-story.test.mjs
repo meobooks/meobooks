@@ -42,3 +42,31 @@ t('Story Library không hardcode series giả', () => {
   assert.ok(s.includes('series = []'));
   assert.ok(!s.includes('supabase'));
 });
+
+t('3 tab tiếng Nhật: 1 hàng 3 cột, icon ngang chữ, cao 54px, chọn = nền nhạt + viền đậm', () => {
+  const s = read('src/ui/n2-roadmap.js');
+  assert.ok(s.includes('grid grid-cols-3 gap-2'));
+  assert.ok(s.includes('flex flex-row items-center justify-center gap-2'));
+  assert.ok(s.includes('h-[54px]'));
+  assert.ok(s.includes('backgroundColor:on?a.accentSoft:a.card,borderColor:on?a.accent:a.border'));
+});
+
+t('danh sách sách là accordion: mặc định đóng, một thẻ mở, mũi tên xoay', () => {
+  const s = read('src/ui/n2-roadmap.js');
+  assert.ok(s.includes('const[openBook,setOpenBook]=React.useState(null);'));
+  assert.ok(s.includes('const isClosed=openBook!==b.id;'));
+  assert.ok(s.includes('setOpenBook(isClosed?b.id:null)'));
+  assert.ok(s.includes('const pickLv=id=>{setLv(id);setOpenBook(null)};'));
+  assert.ok(s.includes('rotate(90deg)'));
+  assert.ok(s.includes('Tiếp tục bài kế tiếp'));
+  assert.ok(s.includes('max-h-80 overflow-y-auto'));
+});
+
+t('Story Library cũng là accordion có nút tiếp tục và vùng cuộn max-h-80', () => {
+  const s = read('src/ui/story-library.js');
+  assert.ok(s.includes('const [openId, setOpenId] = React.useState(null);'));
+  assert.ok(s.includes('setOpenId(isClosed ? s.id : null)'));
+  assert.ok(s.includes('Tiếp tục chương kế tiếp'));
+  assert.ok(s.includes('max-h-80 overflow-y-auto'));
+  assert.ok(s.includes('rotate(90deg)'));
+});
