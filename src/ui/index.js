@@ -24,9 +24,12 @@ import { makeBanTu } from './bantu.js';
 import { makeYtListening } from './yt-listening.js';
 import { makeApp } from './app.js';
 import { makeGrammarReview } from './grammar-review.js';
+import { makeGrammarPage } from './grammar-page.js';
 import { makeNbDeckPicker } from './nb-deck-picker.js';
 import { MochiMascot } from './mochi-mascot.js';
 
 export const ui = { JCard, JLoading, JlptGame, makeUseJlpt, makeJlptStudy, drawStroke, InkView, makeReadView, makeNbEditModal, makeN2Roadmap, makePomodoroWidget, makeSubjectPicker, VocabTable, InteractiveSentenceCard, makeGamesHub, makePageRead, makeBookViewer, makeSmartPlan, makeMochiPet, makeRmLesson, makeNoiTu, makeJlptVocab, makeInkLayer, makeBanTu, makeYtListening, makeApp, makeNbDeckPicker, MochiMascot };
 // Grammar Review gắn thêm riêng để không đổi dòng xuất `ui` ở trên.
 ui.makeGrammarReview = makeGrammarReview;
+// Trang ngữ pháp N2 (Lý thuyết + Bài tập), gắn riêng theo cách trên.
+ui.makeGrammarPage = makeGrammarPage;
