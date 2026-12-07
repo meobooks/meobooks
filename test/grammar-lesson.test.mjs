@@ -56,7 +56,8 @@ t('lessonToItem: tách connection/mistake/similar theo dòng, example thành câ
 });
 
 t('lessonToItem: mẫu chưa có bài tập thì exercises rỗng; ô trống không làm lỗi', () => {
-  const it = P.lessonToItem(ROW_KOTO, EXERCISES_N2);
+  // Truyền danh sách bài tập rỗng: kiểm tra đúng hành vi "chưa có bài", không phụ thuộc mẫu nào đã được viết bài.
+  const it = P.lessonToItem(ROW_KOTO, {});
   assert.deepEqual(it.exercises, []);
   assert.deepEqual(it.notes.similar, []);
   assert.equal(it.notes.diff, '');
