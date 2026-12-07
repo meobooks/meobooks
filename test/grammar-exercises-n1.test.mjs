@@ -6,12 +6,32 @@ const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { c
 const entries = Object.entries(EXERCISES_N1);
 const chars = (s) => [...s].sort().join('');
 
-t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 25 mẫu đợt 1A–1B', () => {
-  assert.equal(entries.length, 25);
+t('khóa đúng dạng id n1-shiori-NN, không trùng và đủ 38 mẫu (đợt 1A–2A)', () => {
+  assert.equal(entries.length, 38);
   const ids = entries.map(([id]) => id);
   assert.equal(new Set(ids).size, ids.length);
   ids.forEach((id) => assert.match(id, /^n1-shiori-\d{1,2}$/, id));
-  for (let i = 1; i <= 25; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
+  for (let i = 1; i <= 38; i++) assert.ok(EXERCISES_N1['n1-shiori-' + i], 'thiếu mẫu ' + i);
+});
+
+t('câu điền từ không dùng options; câu sắp xếp không có 。 ở cuối', () => {
+  entries.forEach(([id, list]) => list.forEach((ex, k) => {
+    const at = id + '#' + (k + 1);
+    if (ex.type === 'fill') assert.equal(ex.options, undefined, at + ' có options');
+    if (ex.type === 'order') assert.ok(!ex.sentence.endsWith('。'), at + ' còn 。 ở cuối');
+  }));
+});
+
+// Có một hoán vị của words (mọi mảnh đều dùng đúng một lần) ghép thành đúng sentence.
+const permutations = (arr) => arr.length <= 1 ? [arr] : arr.flatMap((x, i) =>
+  permutations([...arr.slice(0, i), ...arr.slice(i + 1)]).map((rest) => [x, ...rest]));
+
+t('sắp xếp: có hoán vị 100% của words ghép thành đúng sentence, 4–6 mảnh', () => {
+  entries.forEach(([id, list]) => list.filter((e) => e.type === 'order').forEach((ex, k) => {
+    const at = id + ' order#' + (k + 1);
+    assert.ok(ex.words.length >= 4 && ex.words.length <= 6, at + ' có ' + ex.words.length + ' mảnh');
+    assert.ok(permutations(ex.words).some((p) => p.join('') === ex.sentence), at + ': không có hoán vị nào khớp sentence');
+  }));
 });
 
 t('mỗi mẫu có đúng 4 câu theo thứ tự mcq, fill, mcq, order', () => {
