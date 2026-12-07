@@ -3,7 +3,11 @@
 import React from 'react';
 import { makeGrammarLesson } from './grammar-lesson.js';
 import { EXERCISES_N2 } from '../data/grammar-exercises-n2.js';
+import { EXERCISES_N1 } from '../data/grammar-exercises-n1.js';
 import { itemsForBook, isGrammarLesson } from '../features/grammar-page.js';
+
+// Khóa bài tập đã tách theo id (n2-shinkanzen-NN, n1-shiori-NN) nên gộp một bảng là đủ.
+const EXERCISES_ALL = { ...EXERCISES_N2, ...EXERCISES_N1 };
 
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
   // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
@@ -39,7 +43,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       // Giữ đúng hành vi của RmLesson: đánh dấu đã đọc sẽ tạo task ôn và đưa mẫu vào kho Grammar Review
       const finishG=keys=>{onDone(keys);const l=lessons.find(x=>x.id===keys[0])||open;if(!(done&&done[l.id]))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}));window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:l}}))};
       const addToBankG=()=>window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:open}}));
-      return E(GrammarLesson,{items:itemsForBook(lessons,open.book_id,EXERCISES_N2),startId:open.id,theme:a,done:done||{},onDone:finishG,onAddToBank:addToBankG,onBack:()=>setOpen(null)});
+      return E(GrammarLesson,{items:itemsForBook(lessons,open.book_id,EXERCISES_ALL),startId:open.id,theme:a,done:done||{},onDone:finishG,onAddToBank:addToBankG,onBack:()=>setOpen(null)});
     }
     if(open)return E(RmLesson,{lesson:open,lang:lg,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
     const lvE=meoFeat.roadmap.resolveLevel(RM_LV_BY_LANG[lg],lv);const lb=meoFeat.roadmap.booksFor(books,lvE,lg);
