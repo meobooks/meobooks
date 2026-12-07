@@ -8,7 +8,7 @@ import { itemsForBook, isGrammarLesson } from '../features/grammar-page.js';
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
   // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
   const GrammarLesson=makeGrammarLesson();
-  return function N2Roadmap({theme:a,done,onDone,subject,khoAdd,khoRemove,notebooks}){
+  return function N2Roadmap({theme:a,done,onDone,subject,khoAdd,khoRemove,notebooks,onOpen}){
     const E=React.createElement;
     const[lv,setLv]=React.useState("n2");const lg=subject==="Chinese"?"zh":subject==="English"?"en":"ja";
     const[books,setBooks]=React.useState([]);
@@ -33,6 +33,8 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       })();
       return()=>{alive=false};
     },[]);
+    // Ghi nhớ bài vừa mở để Dashboard có nút "Tiếp tục" cho bài đang học dở
+    React.useEffect(()=>{if(open&&onOpen)onOpen(open,isGrammarLesson(open))},[open&&open.id]);
     if(open&&isGrammarLesson(open)){
       // Giữ đúng hành vi của RmLesson: đánh dấu đã đọc sẽ tạo task ôn và đưa mẫu vào kho Grammar Review
       const finishG=keys=>{onDone(keys);const l=lessons.find(x=>x.id===keys[0])||open;if(!(done&&done[l.id]))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}));window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:l}}))};

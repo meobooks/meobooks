@@ -8,3 +8,18 @@ body,
   height: 100%;
   margin: 0;
 }
+
+/* Dashboard: nút thu gọn chỉ hiện trên màn hẹp; desktop luôn mở. Màu lấy từ theme qua inline style. */
+.dash-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .dash-toggle {
+    display: inline-block;
+  }
+
+  .dash-collapsible[data-collapsed='true'] .dash-body {
+    display: none;
+  }
+}
