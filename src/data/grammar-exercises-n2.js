@@ -2455,7 +2455,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '忙しくて、食べ（ ）のパンをテーブルに置いたまま出かけた。',
+      q: '忙しくて、食べ（　）のパンをテーブルに置いたまま出かけた。',
       answer: 'かけ',
       accept: ['かけ'],
       why: 'Vます (bỏ ます) + かけの + N = đang làm dở dang giữa chừng.',
@@ -2485,7 +2485,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '長時間パソコンを見ていたので、目が痛（ ）たまらない。',
+      q: '長時間パソコンを見ていたので、目が痛（　）たまらない。',
       answer: 'くて',
       accept: ['くて'],
       why: 'Aい (đổi い → くて) + たまらない = đau nhức không chịu nổi.',
@@ -2515,7 +2515,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '大事なプレゼンの前日は、緊張し（ ）しかたがなかった。',
+      q: '大事なプレゼンの前日は、緊張し（　）しかたがなかった。',
       answer: 'て',
       accept: ['て'],
       why: 'Vて (cảm xúc tự phát) + しかたがない / しょうがない = lo lắng/căng thẳng không sao kìm được.',
@@ -2530,8 +2530,8 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Hôm nay trời nóng đến mức không chịu nổi.)',
-      words: ['しょうがない。', '暑くて', '今日は'],
-      sentence: '今日は暑くてしょうがない。',
+      words: ['しょうがない。', '暑くて', '今日は', '本当に'],
+      sentence: '今日は本当に暑くてしょうがない。',
       why: 'Aい (くて) + しょうがない ở cuối câu.',
     },
   ],
@@ -2545,7 +2545,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '故郷に残してきた両親のことが気になっ（ ）ならない。',
+      q: '故郷に残してきた両親のことが気になっ（　）ならない。',
       answer: 'て',
       accept: ['て'],
       why: 'Vて (cảm xúc, suy nghĩ tự phát) + ならない = cứ cảm thấy bận tâm không nguôi.',
@@ -2568,14 +2568,14 @@ export const EXERCISES_N2 = {
   'n2-shinkanzen-86': [
     {
       type: 'mcq',
-      q: '試験まであと3日しかないので、もうテレビを見て（ ）。',
+      q: '試験まであと3日しかないので、もうテレビを見て（　）。',
       options: ['はいられない', 'ずにはいられない', 'たまらない', 'ばかりだ'],
       answer: 0,
       why: '〜てはいられない = không thể cứ tiếp tục trạng thái thụ động đó mãi được (tình huống cấp bách).',
     },
     {
       type: 'fill',
-      q: '終電の時間が迫っているので、これ以上のんびりし（ ）はいられない。',
+      q: '終電の時間が迫っているので、これ以上のんびりし（　）はいられない。',
       answer: 'て',
       accept: ['て', 'ちゃ'],
       why: 'Vて + はいられない (khẩu ngữ: Vちゃいられない) = không thể cứ nhởn nhơ mãi được.',
@@ -2605,7 +2605,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '約束した時間は必ず守る（ ）。',
+      q: '約束した時間は必ず守る（　）。',
       answer: 'べきだ',
       accept: ['べきだ', 'べきです'],
       why: 'Vる + べきだ = nên / phải (nghĩa vụ đạo đức, lẽ phải chung).',
@@ -2635,7 +2635,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '困っている人がいたら、お互いに助け合う（ ）。',
+      q: '困っている人がいたら、お互いに助け合う（　）。',
       answer: 'ものだ',
       accept: ['ものだ', 'ものです'],
       why: 'Vる + ものだ = vốn dĩ nên... (đạo lý, lẽ thường tình).',
@@ -2658,14 +2658,14 @@ export const EXERCISES_N2 = {
   'n2-shinkanzen-89': [
     {
       type: 'mcq',
-      q: '日本語が上手になりたいなら、毎日少しずつでも続ける（ ）。',
+      q: '日本語が上手になりたいなら、毎日少しずつでも続ける（　）。',
       options: ['ことだ', 'ものだ', 'わけがない', 'どころではない'],
       answer: 0,
       why: 'Vる + ことだ = điều quan trọng là phải... (lời khuyên thiết thực để đạt mục tiêu cụ thể).',
     },
     {
       type: 'fill',
-      q: '新しい言語を習得するには、間違いを恐れずにどんどん使う（ ）。',
+      q: '新しい言語を習得するには、間違いを恐れずにどんどん使う（　）。',
       answer: 'ことだ',
       accept: ['ことだ', 'ことです'],
       why: 'Vる + ことだ đưa ra giải pháp cốt lõi cho mục tiêu nêu ở vế trước.',
@@ -2695,7 +2695,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '失敗しても、あまり気にし（ ）ことだ。',
+      q: '失敗しても、あまり気にし（　）ことだ。',
       answer: 'ない',
       accept: ['ない'],
       why: 'Vない + ことだ = tốt nhất là đừng bận tâm quá.',
@@ -2725,7 +2725,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: 'こんなにたくさんの宿題、今日中に終わり（ ）よ。',
+      q: 'こんなにたくさんの宿題、今日中に終わり（　）よ。',
       answer: 'っこない',
       accept: ['っこない'],
       why: 'Vます (bỏ ます) + っこない = chắc chắn không đời nào làm xong nổi.',
@@ -2755,7 +2755,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: 'あんなに大雨が降っているのに、飛行機が予定通りに飛ぶ（ ）。',
+      q: 'あんなに大雨が降っているのに、飛行機が予定通りに飛ぶ（　）。',
       answer: 'わけがない',
       accept: ['わけがない', 'わけはない'],
       why: 'V thể thông thường + わけがない = không đời nào có chuyện... (phủ định logic 100%).',
@@ -2785,7 +2785,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '日本料理が全部食べられる（ ）が、刺身は大好きだ。',
+      q: '日本料理が全部食べられる（　）が、刺身は大好きだ。',
       answer: 'わけではない',
       accept: ['わけではない', 'わけでもない'],
       why: 'V thể thông thường + わけではない = không phải là ăn được tất cả (phủ định một phần).',
@@ -2800,7 +2800,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Không phải là tôi không muốn đi, nhưng hiện tại không có thời gian.)',
-      words: ['わけではないが、', '今は時間がない。', '行きたくない'],
+      words: ['わけではないが、', '今は', '時間がない。', '行きたくない'],
       sentence: '行きたくないわけではないが、今は時間がない。',
       why: 'Aい + わけではないが、 để phủ định một phần và nêu lý do thực sự.',
     },
@@ -2815,7 +2815,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '友達と約束した以上、どんなに忙しくても行か（ ）わけにはいかない。',
+      q: '友達と約束した以上、どんなに忙しくても行か（　）わけにはいかない。',
       answer: 'ない',
       accept: ['ない'],
       why: 'Vない + わけにはいかない = không thể không làm (buộc phải đi vì đã hứa).',
@@ -2845,7 +2845,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '祖父の家へ遊びに行くと、いつも縁側で昔話をし（ ）ものだ。',
+      q: '祖父の家へ遊びに行くと、いつも縁側で昔話をし（　）ものだ。',
       answer: 'た',
       accept: ['た'],
       why: 'Vた + ものだ = ngày xưa thường hay... (hoài niệm quá khứ).',
@@ -2860,7 +2860,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Hồi sinh viên, tôi thường hay thức khuya để học bài.)',
-      words: ['勉強したものだ。', 'よく徹夜して', '学生時代は、'],
+      words: ['勉強した', 'ものだ。', 'よく徹夜して', '学生時代は、'],
       sentence: '学生時代は、よく徹夜して勉強したものだ。',
       why: 'Vた + ものだ ở cuối câu kèm よく để hồi tưởng thói quen xưa.',
     },
@@ -2868,14 +2868,14 @@ export const EXERCISES_N2 = {
   'n2-shinkanzen-96': [
     {
       type: 'mcq',
-      q: 'せっかくのチャンスを逃してしまうなんて、本当にもったいない（ ）。',
+      q: 'せっかくのチャンスを逃してしまうなんて、本当にもったいない（　）。',
       options: ['というものだ', 'わけがない', 'どころではない', 'にすぎない'],
       answer: 0,
       why: '〜というものだ = chính là... / đúng là... (nhấn mạnh đánh giá, định nghĩa bản chất sự việc vừa nêu).',
     },
     {
       type: 'fill',
-      q: '失敗を他人のせいにするのは、無責任（ ）ものだ。',
+      q: '失敗を他人のせいにするのは、無責任（　）ものだ。',
       answer: 'という',
       accept: ['という', 'と言う'],
       why: 'Aな + というものだ = làm như vậy thì đúng là vô trách nhiệm.',
@@ -2905,7 +2905,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '彼女の描く絵には、見る人の心を惹きつける（ ）がある。',
+      q: '彼女の描く絵には、見る人の心を惹きつける（　）がある。',
       answer: 'もの',
       accept: ['もの'],
       why: 'Vる + ものがある = ẩn chứa một sức hút/điều gì đó rất đặc biệt.',
@@ -2928,14 +2928,14 @@ export const EXERCISES_N2 = {
   'n2-shinkanzen-98': [
     {
       type: 'mcq',
-      q: '異国の地でたった一人で生活するのは、どれほど大変だった（ ）。',
+      q: '異国の地でたった一人で生活するのは、どれほど大変だった（　）。',
       options: ['ことだろう', 'べきだ', 'わけがない', 'にすぎない'],
       answer: 0,
       why: 'どんなに / どれほど + 〜ことだろう = hẳn là... biết nhường nào (cảm thán và đồng cảm sâu sắc).',
     },
     {
       type: 'fill',
-      q: '合格の知らせを聞いたとき、ご両親はどんなに喜んだ（ ）だろう。',
+      q: '合格の知らせを聞いたとき、ご両親はどんなに喜んだ（　）だろう。',
       answer: 'こと',
       accept: ['こと'],
       why: 'どんなに + Vた + ことだろう = hẳn là đã vui mừng biết bao nhiêu.',
@@ -2965,7 +2965,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '旅行に行くときは、お金は多めに持って行く（ ）ことはない。',
+      q: '旅行に行くときは、お金は多めに持って行く（　）ことはない。',
       answer: 'に越した',
       accept: ['に越した', 'にこした'],
       why: 'Vる + に越したことはない = mang theo dư một chút vẫn là tốt nhất.',
@@ -2995,7 +2995,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '兄が活発なの（ ）、弟はとてもおとなしい性格だ。',
+      q: '兄が活発なの（　）、弟はとてもおとなしい性格だ。',
       answer: 'に対して',
       accept: ['に対して', 'に対し'],
       why: 'V/Aい + のに対して = trái ngược với... / trong khi... thì... (so sánh tương phản hai vế).',
@@ -3025,7 +3025,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '市民からの強い要望（ ）、新しい図書館が建設された。',
+      q: '市民からの強い要望（　）、新しい図書館が建設された。',
       answer: 'にこたえて',
       accept: ['にこたえて', 'にこたえ', 'に応えて', 'に応え'],
       why: 'N (要望, 期待, 声援...) + にこたえて = đáp lại nguyện vọng/yêu cầu.',
@@ -3055,7 +3055,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '新しい事業を始める（ ）、多くの専門家から意見を聞いた。',
+      q: '新しい事業を始める（　）、多くの専門家から意見を聞いた。',
       answer: 'に際して',
       accept: ['に際して', 'に際し'],
       why: 'Vる + に際して = nhân dịp / khi bắt đầu (nghi thức trang trọng).',
@@ -3070,7 +3070,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Xin lưu ý những điểm sau khi ký kết hợp đồng.)',
-      words: ['ご注意ください。', '以下の点に', '契約に際しては、'],
+      words: ['ご注意ください。', '以下の', '点に', '契約に際しては、'],
       sentence: '契約に際しては、以下の点にご注意ください。',
       why: 'N + に際しては đặt ở đầu câu trong văn bản hướng dẫn trang trọng.',
     },
@@ -3085,7 +3085,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '困難を乗り越えた経験がある（ ）、今の強い自分がいるのだと思う。',
+      q: '困難を乗り越えた経験がある（　）、今の強い自分がいるのだと思う。',
       answer: 'からこそ',
       accept: ['からこそ'],
       why: 'V thể thông thường + からこそ = chính bởi vì... nên mới...',
@@ -3100,7 +3100,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Chính vì là bạn thân nên tôi mới nói thẳng sự thật.)',
-      words: ['本当のことを言うのだ。', '親友だからこそ、'],
+      words: ['本当のことを', '言うのだ。', '親友だから', 'こそ、'],
       sentence: '親友だからこそ、本当のことを言うのだ。',
       why: 'N + だからこそ ở vế đầu, vế sau kết thúc bằng 〜のだ.',
     },
@@ -3115,7 +3115,7 @@ export const EXERCISES_N2 = {
     },
     {
       type: 'fill',
-      q: '健康であれ（ ）、毎日楽しく仕事ができるのだ。',
+      q: '健康であれ（　）、毎日楽しく仕事ができるのだ。',
       answer: 'ばこそ',
       accept: ['ばこそ'],
       why: 'Aな / N + であればこそ = chính vì có sức khỏe nên mới...',
@@ -3130,7 +3130,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Chính vì có sự giúp đỡ của mọi người nên tôi mới thành công được.)',
-      words: ['成功できたのだ。', '助けがあればこそ、', '皆さんの'],
+      words: ['成功できた', 'のだ。', '助けがあればこそ、', '皆さんの'],
       sentence: '皆さんの助けがあればこそ、成功できたのだ。',
       why: 'Vば + こそ đặt ở vế nguyên nhân, vế sau kết thúc bằng 〜のだ.',
     },
@@ -3138,14 +3138,14 @@ export const EXERCISES_N2 = {
   'n2-shinkanzen-105': [
     {
       type: 'mcq',
-      q: '今から必死に走った（ ）、もう終電には間に合わないだろう。',
+      q: '今から必死に走った（　）、もう終電には間に合わないだろう。',
       options: ['としたところで', 'からこそ', 'にこたえて', 'てたまらない'],
       answer: 0,
       why: '〜としたところで = cho dù có giả sử... đi chăng nữa thì cũng chẳng thay đổi được gì.',
     },
     {
       type: 'fill',
-      q: '今から急いで行った（ ）、もう会議は終わっているよ。',
+      q: '今から急いで行った（　）、もう会議は終わっているよ。',
       answer: 'としたって',
       accept: ['としたって', 'としたところで'],
       why: 'Vた + としたって (khẩu ngữ) / としたところで = cho dù có đi ngay bây giờ thì cũng muộn rồi.',
@@ -3160,7 +3160,7 @@ export const EXERCISES_N2 = {
     {
       type: 'order',
       q: 'Sắp xếp thành câu đúng. (Cho dù có xin lỗi đi chăng nữa thì anh ấy cũng không tha thứ đâu.)',
-      words: ['許してくれないだろう。', '謝ったとしたところで、', '彼は'],
+      words: ['許してくれ', 'ないだろう。', '謝ったとしたところで、', '彼は'],
       sentence: '謝ったとしたところで、彼は許してくれないだろう。',
       why: 'Vた + としたところで ở vế giả định, vế sau nêu kết quả bất lợi/vô ích.',
     },
