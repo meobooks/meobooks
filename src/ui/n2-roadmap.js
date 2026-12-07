@@ -37,7 +37,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       // Giữ đúng hành vi của RmLesson: đánh dấu đã đọc sẽ tạo task ôn và đưa mẫu vào kho Grammar Review
       const finishG=keys=>{onDone(keys);const l=lessons.find(x=>x.id===keys[0])||open;if(!(done&&done[l.id]))window.dispatchEvent(new CustomEvent("meo:lesson-done",{detail:{id:l.id,title:l.title||""}}));window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:l}}))};
       const addToBankG=()=>window.dispatchEvent(new CustomEvent("meo:grammar-lesson-done",{detail:{lesson:open}}));
-      return E(GrammarLesson,{items:itemsForBook(lessons,open.book_id,EXERCISES_N2),startId:open.id,done:done||{},onDone:finishG,onAddToBank:addToBankG,onBack:()=>setOpen(null)});
+      return E(GrammarLesson,{items:itemsForBook(lessons,open.book_id,EXERCISES_N2),startId:open.id,theme:a,done:done||{},onDone:finishG,onAddToBank:addToBankG,onBack:()=>setOpen(null)});
     }
     if(open)return E(RmLesson,{lesson:open,lang:lg,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
     const lvE=meoFeat.roadmap.resolveLevel(RM_LV_BY_LANG[lg],lv);const lb=meoFeat.roadmap.booksFor(books,lvE,lg);
