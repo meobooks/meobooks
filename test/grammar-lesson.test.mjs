@@ -121,7 +121,9 @@ t('dữ liệu bài tập: đáp án trắc nghiệm, điền từ và câu sắ
 t('N2Roadmap: mẫu ngữ pháp mở bằng GrammarLesson, bài từ vựng vẫn dùng RmLesson', () => {
   const src = read('src/ui/n2-roadmap.js');
   assert.ok(src.includes("import { makeGrammarLesson } from './grammar-lesson.js'"));
-  assert.ok(src.includes('if(open&&isGrammarLesson(open))return E(GrammarLesson,'));
+  assert.ok(src.includes('if(open&&isGrammarLesson(open)){'));
+  assert.ok(src.includes('return E(GrammarLesson,'));
+  assert.ok(src.includes('"meo:grammar-lesson-done"'), 'đánh dấu đã đọc phải đưa mẫu vào kho ôn tập');
   assert.ok(src.includes('if(open)return E(RmLesson,'));
 });
 

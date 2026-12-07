@@ -53,7 +53,8 @@ export function makeGrammarLesson() {
 
   // items: danh sách mẫu của quyển (theo thứ tự). startId: mẫu được mở đầu tiên.
   // done: map { [lessonId]: true } từ Lantern Lane. onDone(ids): đánh dấu đã đọc. onBack: quay lại danh sách Lantern Lane.
-  return function GrammarLesson({ items, startId, onBack, done = {}, onDone }) {
+  // onAddToBank(): thêm mẫu vào kho ôn tập (Grammar Review) mà không cần đánh dấu đã đọc.
+  return function GrammarLesson({ items, startId, onBack, done = {}, onDone, onAddToBank }) {
     const [s, dispatch] = React.useReducer(
       (st, action) => reduce(st, action, items),
       undefined,
@@ -107,7 +108,11 @@ export function makeGrammarLesson() {
         onDone && E('button', {
           onClick: () => onDone([lesson.id]), disabled: isDone,
           style: { ...btnStyle({ padding: '6px 12px', fontSize: 13 }), opacity: isDone ? 0.6 : 1 },
-        }, isDone ? '✓ Đã đọc' : 'Đánh dấu đã đọc')));
+        }, isDone ? '✓ Đã đọc' : 'Đánh dấu đã đọc'),
+        onAddToBank && E('button', {
+          onClick: () => { onAddToBank(); notify('Đã thêm vào kho ôn tập'); },
+          style: btnStyle({ padding: '6px 12px', fontSize: 13 }),
+        }, '+ Thêm vào kho ôn tập')));
 
     const tabs = E('div', { role: 'tablist', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: '#fff', padding: 6, borderRadius: 999, boxShadow: `inset 0 0 0 1px ${C.line}`, marginTop: 14 } },
       [['theory', 'Lý thuyết'], ['practice', 'Bài tập']].map(([id, label]) => E('button', {
