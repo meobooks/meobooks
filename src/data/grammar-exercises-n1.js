@@ -938,10 +938,10 @@ export const EXERCISES_N1 = {
     },
     {
       type: 'order',
-      q: 'Sắp xếp thành câu đúng. (Vị đạo diễn chia sẻ rằng ông đã làm ra một tác phẩm đủ tầm để người lớn thưởng thức)',
-      words: ['作品を', '鑑賞に', '大人の', '作ったと', 'たえるような', '監督は語った'],
-      sentence: '監督は語った大人の鑑賞にたえるような作品を作ったと',
-      why: '「〜にたえるような + N」 bổ nghĩa cho 作品; 「作ったと」 dẫn lại lời nói của 監督.',
+      q: 'Sắp xếp thành câu đúng. (Vị đạo diễn chia sẻ rằng ông đã làm ra một bộ phim hoạt hình đủ tầm để người lớn thưởng thức)',
+      words: ['アニメ映画を', '鑑賞に', '大人の', '作ったと語った', '堪えるような', '監督は'],
+      sentence: '監督は大人の鑑賞に堪えるようなアニメ映画を作ったと語った',
+      why: '「鑑賞に堪える」 mang nghĩa có giá trị nghệ thuật đủ để thưởng thức.',
     },
   ],
   'n1-shiori-28': [
