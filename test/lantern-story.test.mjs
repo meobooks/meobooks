@@ -29,12 +29,16 @@ t('filterSeries lọc theo thể loại và cấp độ', () => {
   assert.deepEqual(filterSeries(undefined, 'all', 'all'), []);
 });
 
-t('n2-roadmap: Story chỉ hiện ở tiếng Nhật, không gọi Supabase thêm', () => {
+t('n2-roadmap: Story chỉ hiện ở tiếng Nhật, tải series/chương từ Supabase một lần', () => {
   const s = read('src/ui/n2-roadmap.js');
   assert.ok(s.includes("import { StoryLibrary } from './story-library.js';"));
-  assert.ok(s.includes('lg==="ja"&&lvE==="story"?E(StoryLibrary'));
+  assert.ok(s.includes("import { StoryReader } from './story-reader.js';"));
   assert.ok(s.includes('lg==="ja"?E("div"'));
-  assert.ok(!/story_/i.test(s.replace(/StoryLibrary|story-library/g, '')), 'không có bảng story');
+  assert.ok(s.includes('supabase.from("story_series")'));
+  assert.ok(s.includes('supabase.from("story_chapters")'));
+  assert.ok(s.includes('.eq("status","published")'));
+  assert.ok(s.includes('E(StoryLibrary,{theme:a,series:storySeries'));
+  assert.ok(s.includes('if(!storyActive||storyLoaded)return;'));
 });
 
 t('Story Library không hardcode series giả', () => {
