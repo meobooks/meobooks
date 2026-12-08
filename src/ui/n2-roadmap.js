@@ -36,7 +36,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const[storyErr,setStoryErr]=React.useState("");
     const[reading,setReading]=React.useState(null);
     const inventory=React.useMemo(()=>buildInventory(lessons,books),[lessons,books]);
-    const storySeries=React.useMemo(()=>toStorySeries(storyData.series,storyData.chapters,storyData.completed),[storyData]);
+    const storySeries=React.useMemo(()=>toStorySeries(storyData.series,storyData.chapters,storyData.completed,p=>supabase.storage.from("story-covers").getPublicUrl(p).data.publicUrl),[storyData,supabase]);
     // Tiến độ chỉ lưu khi đã đăng nhập. Mở chương ghi last_read_at (không đụng completed_at).
     const touchStory=async(chapterId)=>{
       if(!supabase||!storyData.user)return;
@@ -78,7 +78,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
         if(!supabase){if(alive)setStoryErr("Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮");return}
         setStoryLoading(true);
         const[s,c,u]=await Promise.all([
-          supabase.from("story_series").select("id,slug,title_ja,title_vi,genre,level,sort,status").eq("status","published").order("sort",{ascending:true}),
+          supabase.from("story_series").select("id,slug,title_ja,title_vi,genre,level,sort,status,cover_path").eq("status","published").order("sort",{ascending:true}),
           supabase.from("story_chapters").select("*").eq("status","published").order("chapter_number",{ascending:true}),supabase.auth.getUser()]);
         if(!alive)return;
         if(s.error||c.error)setStoryErr("Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮");

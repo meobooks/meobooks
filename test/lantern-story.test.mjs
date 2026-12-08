@@ -95,3 +95,9 @@ t('tiến độ đọc: tải theo người dùng, ghi last_read_at khi mở, co
   assert.ok(r.includes('Đánh dấu đã đọc xong'));
   assert.ok(r.includes('Đăng nhập để lưu tiến độ đọc.'));
 });
+
+t('ảnh bìa series: đọc cover_path và lấy URL từ bucket story-covers', () => {
+  const s = read('src/ui/n2-roadmap.js');
+  assert.ok(s.includes('select("id,slug,title_ja,title_vi,genre,level,sort,status,cover_path")'));
+  assert.ok(s.includes('supabase.storage.from("story-covers").getPublicUrl(p).data.publicUrl'));
+});

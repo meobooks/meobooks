@@ -7,7 +7,8 @@ const str = (v) => String(v == null ? '' : v).trim();
 // Series không có chương published thì không hiện. Chương xếp theo chapter_number.
 // completed: Set các chapter id đã đọc xong. readCount = số chương đã đọc liên tiếp từ chương 1,
 // để Story Library hiển thị "x/N" và chọn đúng chương kế tiếp.
-export function toStorySeries(seriesRows, chapterRows, completed = new Set()) {
+// coverUrl(path) -> URL công khai của ảnh bìa; không truyền thì cover là null.
+export function toStorySeries(seriesRows, chapterRows, completed = new Set(), coverUrl = null) {
   const bySeries = new Map();
   for (const c of chapterRows || []) {
     if (c.status !== 'published' || !c.series_id) continue;
@@ -33,6 +34,7 @@ export function toStorySeries(seriesRows, chapterRows, completed = new Set()) {
         id: s.id,
         slug: s.slug,
         title: str(s.title_vi) || str(s.title_ja),
+        cover: s.cover_path && coverUrl ? coverUrl(s.cover_path) : null,
         genre: s.genre || null,
         level: s.level,
         sort: s.sort || 0,
