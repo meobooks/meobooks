@@ -4,6 +4,7 @@
 // Danh sách series hiển thị dạng accordion giống các sách của N2/N1: mặc định đóng, mở một thẻ thì thẻ khác tự đóng.
 import React from 'react';
 import { STORY_GENRES, STORY_LEVELS, filterSeries } from '../data/story-meta.js';
+import { onAccentText } from './today.js';
 
 export function StoryLibrary({ theme: a, series = [], onOpenChapter }) {
   const E = React.createElement;
@@ -17,6 +18,16 @@ export function StoryLibrary({ theme: a, series = [], onOpenChapter }) {
   const pick = (setter) => (v) => { setter(v); setOpenId(null); };
   const setGenreClosed = pick(setGenre);
   const setLevelClosed = pick(setLevel);
+  const genreButton = (id, title, icon) => {
+    const on = genre === id;
+    return E('button', {
+      key: id, type: 'button', 'aria-pressed': on, onClick: () => setGenreClosed(id),
+      className: 'story-genre-btn tap-fx rounded-xl border-2 font-extrabold',
+      style: { backgroundColor: on ? a.accent : a.card, borderColor: on ? a.accent : a.border, color: on ? onAccentText(a.accent) : a.text },
+    },
+      icon && E('span', { className: 'story-genre-icon', 'aria-hidden': true }, icon),
+      E('span', { className: 'story-genre-label' }, title));
+  };
 
   return E('div', { className: 'space-y-4' },
     E('div', { style: card, className: 'p-4 rounded-3xl border flex items-center gap-3' },
@@ -25,9 +36,9 @@ export function StoryLibrary({ theme: a, series = [], onOpenChapter }) {
         E('h3', { className: 'font-extrabold text-base' }, 'Story Library'),
         E('p', { className: 'text-xs font-bold opacity-80' }, 'Học ngữ pháp qua những câu chuyện: truyện kể bằng tiếng Việt, thoại tiếng Nhật có dịch và giải thích.'))),
     E('div', { className: 'space-y-2' },
-      E('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Thể loại' },
-        E('button', { onClick: () => setGenreClosed('all'), className: 'tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold', style: chip(genre === 'all') }, 'Mọi thể loại'),
-        STORY_GENRES.map((g) => E('button', { key: g.id, onClick: () => setGenreClosed(g.id), className: 'tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold', style: chip(genre === g.id) }, g.icon + ' ' + g.title))),
+      E('div', { className: 'story-genre-grid', role: 'group', 'aria-label': 'Thể loại' },
+        genreButton('all', 'Mọi thể loại'),
+        STORY_GENRES.map((g) => genreButton(g.id, g.title, g.icon))),
       E('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Cấp độ' },
         STORY_LEVELS.map((x) => E('button', { key: x.id, onClick: () => setLevelClosed(x.id), className: 'tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold', style: chip(level === x.id) }, x.title)))),
     list.length === 0

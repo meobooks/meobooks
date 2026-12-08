@@ -23,3 +23,52 @@ body,
     display: none;
   }
 }
+
+/* Story Library: lưới thể loại, các ô bằng nhau. Mobile 2 cột, tablet 3, desktop 4. Màu lấy từ theme qua inline style. */
+.story-genre-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.story-genre-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 40px;
+  min-width: 0;
+  padding: 2px 8px;
+  font-size: 12.5px;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* Ghi đè transition của .tap-fx để màu nền và viền cũng đổi mượt khi chọn. */
+.story-genre-btn.tap-fx {
+  transition: transform .15s ease, filter .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.story-genre-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+/* Tên dài tự xuống dòng (2 dòng vừa trong 40px), không cắt chữ. */
+.story-genre-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .story-genre-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .story-genre-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

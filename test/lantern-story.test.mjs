@@ -70,3 +70,13 @@ t('Story Library cũng là accordion có nút tiếp tục và vùng cuộn max-
   assert.ok(s.includes('max-h-80 overflow-y-auto'));
   assert.ok(s.includes('rotate(90deg)'));
 });
+
+t('lưới thể loại: các ô bằng nhau, 2/3/4 cột, không cắt chữ', () => {
+  const s = read('src/ui/story-library.js');
+  const css = read('src/styles/global.css');
+  assert.ok(s.includes("className: 'story-genre-grid'"));
+  assert.ok(s.includes("'aria-pressed': on"));
+  for (const n of [2, 3, 4]) assert.ok(css.includes(`grid-template-columns: repeat(${n}, minmax(0, 1fr));`));
+  assert.ok(/\.story-genre-btn \{[^}]*height: 40px;/.test(css));
+  assert.ok(!/story-genre[^}]*(line-clamp|text-overflow)/.test(css));
+});
