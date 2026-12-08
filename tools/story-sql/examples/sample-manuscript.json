@@ -1,0 +1,30 @@
+{
+  "mode": "new_series",
+  "series": {
+    "slug": "zz-sample-series",
+    "title_ja": "テストシリーズ",
+    "title_vi": "Series thử nghiệm",
+    "genre": "slice",
+    "level": "n2",
+    "sort": 99,
+    "cover_path": null
+  },
+  "chapters": [
+    {
+      "chapter_number": 2,
+      "title_ja": "第二章",
+      "title_vi": "Chương 2",
+      "body_ja": "彼女は言った。「'行こう'と思う。」\n$q$ không phải dấu kết thúc $q$\n若い{{n2-shinkanzen-01|がゆえ}}の失敗。",
+      "translation_vi": "Cô ấy nói: \"Tôi nghĩ mình nên đi.\"\nDòng thứ hai.",
+      "note": "Chương thử"
+    },
+    {
+      "chapter_number": 1,
+      "title_ja": "第一章",
+      "title_vi": "Chương 1",
+      "body_ja": "これは最初の章です。\n\n{{n2-shinkanzen-01|がゆえ}}を二回使う。{{n2-shinkanzen-01|がゆえ}}。",
+      "translation_vi": "Đây là chương đầu tiên.",
+      "note": ""
+    }
+  ]
+}
