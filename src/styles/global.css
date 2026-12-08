@@ -72,3 +72,184 @@ body,
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Interactive Grammar trong truyện. Màu lấy từ theme qua inline style và biến --sg-*. */
+.sg-text {
+  line-height: 2.2;
+  white-space: pre-line;
+}
+
+/* Chừa chỗ cuối trang khi thẻ mở ở dưới, để đoạn cuối vẫn cuộn lên đọc được. */
+.sg-text[data-card-open='bottom'] {
+  padding-bottom: 50vh;
+}
+
+.sg-mark {
+  font-weight: 800;
+  cursor: pointer;
+  border-radius: 6px;
+  /* chỉ đệm dọc: tăng vùng chạm mà không đổi khoảng cách chữ */
+  padding: 0.35em 0;
+  background: linear-gradient(transparent 62%, var(--sg-soft) 62%);
+  text-decoration: underline dotted var(--sg-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sg-mark:hover,
+.sg-mark[aria-expanded='true'] {
+  background: var(--sg-soft);
+}
+
+.sg-mark:focus-visible,
+.sg-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sg-card {
+  position: fixed;
+  z-index: 900;
+  left: 8px;
+  right: 8px;
+  margin: 0 auto;
+  max-width: 560px;
+  max-height: 45vh;
+  max-height: 45dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 0 12px 32px rgba(90, 60, 80, 0.18);
+  text-align: left;
+  animation: sg-in 0.22s ease both;
+}
+
+.sg-card[data-placement='bottom'] {
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.sg-card[data-placement='top'] {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 1024px) {
+  .sg-card {
+    left: auto;
+    right: 20px;
+    width: 360px;
+  }
+}
+
+.sg-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.sg-mochi {
+  flex: none;
+}
+
+.sg-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sg-title h3 {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sg-level {
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 999px;
+}
+
+.sg-id {
+  opacity: 0.75;
+}
+
+.sg-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 800;
+}
+
+.sg-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.sg-field,
+.sg-example {
+  margin-bottom: 10px;
+}
+
+.sg-body h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.sg-body p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sg-example {
+  padding: 8px 12px;
+  border: 1px dashed;
+  margin-bottom: 0;
+}
+
+.sg-ja {
+  font-weight: 700;
+}
+
+.sg-vi {
+  opacity: 0.85;
+}
+
+@keyframes sg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-card {
+    animation: none;
+  }
+}
