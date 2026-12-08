@@ -5,7 +5,7 @@ import { AnnotatedStory } from './annotated-story.js';
 import { chapterParagraphs } from '../features/story-data.js';
 import { onAccentText } from './today.js';
 
-export function StoryReader({ series, chapterId, inventory, theme: a, onBack, onOpenChapter }) {
+export function StoryReader({ series, chapterId, inventory, theme: a, onBack, onOpenChapter, completed = false, canTrack = false, onMarkRead }) {
   const E = React.createElement;
   const [showVi, setShowVi] = React.useState(false);
   const idx = series.chapters.findIndex((c) => c.id === chapterId);
@@ -32,6 +32,12 @@ export function StoryReader({ series, chapterId, inventory, theme: a, onBack, on
         showVi ? 'Ẩn bản dịch' : 'Xem bản dịch'),
       showVi && E('div', { style: card, className: 'p-4 sm:p-5 rounded-3xl border space-y-2 text-sm' },
         viParagraphs.map((p, i) => E('p', { key: i }, p)))),
+    E('div', { className: 'space-y-2' },
+      completed
+        ? E('p', { className: 'text-xs font-extrabold text-center', style: { color: a.accent } }, '✓ Bạn đã đọc xong chương này')
+        : canTrack
+          ? E('button', { type: 'button', onClick: onMarkRead, className: 'tap-fx w-full px-4 py-2.5 rounded-xl text-xs font-extrabold', style: soft }, 'Đánh dấu đã đọc xong')
+          : E('p', { className: 'text-[11px] font-bold opacity-80 text-center' }, 'Đăng nhập để lưu tiến độ đọc.')),
     next && E('button', {
       type: 'button', onClick: () => onOpenChapter && onOpenChapter(series, next),
       className: 'tap-fx w-full px-4 py-2.5 rounded-xl text-xs font-extrabold',

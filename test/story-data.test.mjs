@@ -51,3 +51,13 @@ t('chapterParagraphs: tách dòng, bỏ dòng trống, cắt khoảng trắng', 
   assert.deepEqual(chapterParagraphs('  一行目 \r\n\r\n二行目\n'), ['一行目', '二行目']);
   assert.deepEqual(chapterParagraphs(null), []);
 });
+
+t('readCount = số chương đã đọc liên tiếp từ đầu; chương đã đọc sau một chương chưa đọc không được tính', () => {
+  const done = new Set(['c1', 'c4']);
+  const s1 = toStorySeries(series, chapters, done).find((s) => s.id === 's1');
+  assert.equal(s1.readCount, 1);
+  assert.equal(s1.chapters[0].completed, true);
+  assert.equal(s1.chapters[1].completed, false);
+  const s2 = toStorySeries(series, chapters, done).find((s) => s.id === 's2');
+  assert.equal(s2.readCount, 1);
+});

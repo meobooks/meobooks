@@ -30,12 +30,26 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const[hideDone,setHideDone]=React.useState(false);
     const[openBook,setOpenBook]=React.useState(null);
     // Story (tiếng Nhật): danh sách series/chương từ Supabase, chương đang đọc, và bảng tra ngữ pháp dựng từ roadmap
-    const[storySeries,setStorySeries]=React.useState([]);
+    const[storyData,setStoryData]=React.useState({series:[],chapters:[],completed:new Set(),user:false});
     const[storyLoaded,setStoryLoaded]=React.useState(false);
     const[storyLoading,setStoryLoading]=React.useState(false);
     const[storyErr,setStoryErr]=React.useState("");
     const[reading,setReading]=React.useState(null);
     const inventory=React.useMemo(()=>buildInventory(lessons,books),[lessons,books]);
+    const storySeries=React.useMemo(()=>toStorySeries(storyData.series,storyData.chapters,storyData.completed),[storyData]);
+    // Tiến độ chỉ lưu khi đã đăng nhập. Mở chương ghi last_read_at (không đụng completed_at).
+    const touchStory=async(chapterId)=>{
+      if(!supabase||!storyData.user)return;
+      await supabase.from("story_progress").upsert({chapter_id:chapterId,last_read_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"});
+    };
+    const markStoryRead=async(chapterId)=>{
+      if(!supabase||!storyData.user)return;
+      const now=new Date().toISOString();
+      const r=await supabase.from("story_progress").upsert({chapter_id:chapterId,last_read_at:now,completed_at:now},{onConflict:"user_id,chapter_id"});
+      if(r.error)return;
+      setStoryData(d=>({...d,completed:new Set([...d.completed,chapterId])}));
+    };
+    const openStoryChapter=(s,c)=>{setReading({seriesId:s.id,chapterId:c.id});touchStory(c.id)};
     // Đổi khu vực thì đóng hết thẻ để mỗi tab luôn mở ra ở trạng thái gọn.
     const pickLv=id=>{setLv(id);setOpenBook(null)};
     React.useEffect(()=>{
@@ -63,12 +77,19 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       (async()=>{
         if(!supabase){if(alive)setStoryErr("Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮");return}
         setStoryLoading(true);
-        const[s,c]=await Promise.all([
+        const[s,c,u]=await Promise.all([
           supabase.from("story_series").select("id,slug,title_ja,title_vi,genre,level,sort,status").eq("status","published").order("sort",{ascending:true}),
-          supabase.from("story_chapters").select("*").eq("status","published").order("chapter_number",{ascending:true})]);
+          supabase.from("story_chapters").select("*").eq("status","published").order("chapter_number",{ascending:true}),supabase.auth.getUser()]);
         if(!alive)return;
         if(s.error||c.error)setStoryErr("Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮");
-        else{setStorySeries(toStorySeries(s.data,c.data));setStoryLoaded(true)}
+        else{
+          const user=(u&&u.data&&u.data.user)||null;
+          let completed=new Set();
+          if(user){const p=await supabase.from("story_progress").select("chapter_id").not("completed_at","is",null);if(!p.error)completed=new Set((p.data||[]).map(x=>x.chapter_id))}
+          if(!alive)return;
+          setStoryData({series:s.data||[],chapters:c.data||[],completed,user:!!user});
+          setStoryLoaded(true);
+        }
         setStoryLoading(false);
       })();
       return()=>{alive=false};
@@ -90,7 +111,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
       lg==="ja"?E("div",{className:"grid grid-cols-3 gap-2",role:"tablist","aria-label":"Khu vực Lantern Lane"},(RM_LV_BY_LANG[lg]||[]).map(x=>{const on=x.id===lvE;const ar=AREA_JA[x.id]||{};return E("button",{key:x.id,role:"tab","aria-selected":on,onClick:()=>pickLv(x.id),className:"tap-fx rounded-2xl border-2 px-2 h-[54px] flex flex-row items-center justify-center gap-2",style:{backgroundColor:on?a.accentSoft:a.card,borderColor:on?a.accent:a.border,color:a.text}},E("span",{className:"text-xl leading-none","aria-hidden":true},ar.icon||"🏮"),E("span",{className:"text-sm font-extrabold"},x.title))})):
       E("div",{className:"flex flex-wrap gap-2"},(RM_LV_BY_LANG[lg]||[]).map(x=>E("button",{key:x.id,onClick:()=>pickLv(x.id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:x.id===lvE?a.accent:a.accentSoft,color:x.id===lvE?"#fff":a.text}},x.title))),
       lvE!=="story"&&E("div",{className:"flex justify-end"},E("button",{onClick:()=>setHideDone(!hideDone),className:"tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accentSoft,color:a.text}},hideDone?"Hiện tất cả":"Ẩn bài đã học")),
-      lg==="ja"&&lvE==="story"?(storyErr?E("p",{className:"text-sm text-rose-600 font-bold"},storyErr):storyLoading&&!storyLoaded?E("p",{className:"text-sm opacity-70"},"Đang tải truyện…"):readingSeries?E(StoryReader,{series:readingSeries,chapterId:reading.chapterId,inventory:inventory,theme:a,onBack:()=>setReading(null),onOpenChapter:(s,c)=>setReading({seriesId:s.id,chapterId:c.id})}):E(StoryLibrary,{theme:a,series:storySeries,onOpenChapter:(s,c)=>setReading({seriesId:s.id,chapterId:c.id})})):
+      lg==="ja"&&lvE==="story"?(storyErr?E("p",{className:"text-sm text-rose-600 font-bold"},storyErr):storyLoading&&!storyLoaded?E("p",{className:"text-sm opacity-70"},"Đang tải truyện…"):readingSeries?E(StoryReader,{series:readingSeries,chapterId:reading.chapterId,inventory:inventory,theme:a,completed:storyData.completed.has(reading.chapterId),canTrack:storyData.user,onMarkRead:()=>markStoryRead(reading.chapterId),onBack:()=>setReading(null),onOpenChapter:openStoryChapter}):E(StoryLibrary,{theme:a,series:storySeries,onOpenChapter:openStoryChapter})):
       loading?E("p",{className:"text-sm opacity-70"},"Đang tải lộ trình…"):
       err?E("p",{className:"text-sm text-rose-600 font-bold"},err):
       lb.length===0?E("div",{style:card,className:"p-8 rounded-3xl border text-center"},E("p",{className:"text-sm font-bold opacity-80"},"Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮")):

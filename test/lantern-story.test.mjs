@@ -84,3 +84,14 @@ t('lưới thể loại: các ô bằng nhau, 2/3/4 cột, không cắt chữ', 
   assert.ok(/\.story-genre-btn \{[^}]*height: 40px;/.test(css));
   assert.ok(!/story-genre[^}]*(line-clamp|text-overflow)/.test(css));
 });
+
+t('tiến độ đọc: tải theo người dùng, ghi last_read_at khi mở, completed_at khi đánh dấu', () => {
+  const s = read('src/ui/n2-roadmap.js');
+  const r = read('src/ui/story-reader.js');
+  assert.ok(s.includes('supabase.from("story_progress").select("chapter_id").not("completed_at","is",null)'));
+  assert.ok(s.includes('supabase.from("story_progress").upsert({chapter_id:chapterId,last_read_at:new Date().toISOString()},{onConflict:"user_id,chapter_id"})'));
+  assert.ok(s.includes('completed_at:now},{onConflict:"user_id,chapter_id"}'));
+  assert.ok(s.includes('onOpenChapter:openStoryChapter'));
+  assert.ok(r.includes('Đánh dấu đã đọc xong'));
+  assert.ok(r.includes('Đăng nhập để lưu tiến độ đọc.'));
+});
