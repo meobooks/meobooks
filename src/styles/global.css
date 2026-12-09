@@ -79,6 +79,32 @@ body,
   white-space: pre-line;
 }
 
+/* Song ngữ truyện: mỗi cặp là một đoạn tiếng Nhật và bản dịch ngay bên dưới, đều căn giữa.
+   Tiếng Nhật đứng thường; bản dịch in nghiêng. Áp dụng giống nhau trên desktop và mobile. */
+.story-pair {
+  margin-bottom: 1.5em;
+}
+
+.story-pair:last-child {
+  margin-bottom: 0;
+}
+
+.story-ja,
+.story-vi {
+  text-align: center;
+  font-weight: 400;
+  margin: 0;
+}
+
+.story-ja {
+  font-style: normal;
+}
+
+.story-vi {
+  font-style: italic;
+  margin-top: 0.4em;
+}
+
 /* Chừa chỗ cuối trang khi thẻ mở ở dưới, để đoạn cuối vẫn cuộn lên đọc được. */
 .sg-text[data-card-open='bottom'] {
   padding-bottom: 50vh;

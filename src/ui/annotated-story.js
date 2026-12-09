@@ -43,7 +43,9 @@ export function GrammarDetailCard({ entry, theme: a, placement = 'bottom', onClo
           entry.translation && E('p', { className: 'sg-vi' }, entry.translation)))));
 }
 
-export function AnnotatedStory({ chapterId, paragraphs = [], inventory, theme }) {
+// translations: bản dịch tiếng Việt theo cùng thứ tự đoạn (null nếu đang ẩn). Mỗi đoạn tiếng Nhật
+// nằm trong một cặp (.story-pair), bản dịch ngay bên dưới. Bản dịch thừa so với tiếng Nhật được nối ở cuối.
+export function AnnotatedStory({ chapterId, paragraphs = [], translations = null, inventory, theme }) {
   const [open, setOpen] = React.useState(null); // { key, id, chapterId, placement, fontFamily, styleClass }
   const anchor = React.useRef(null);
   const parsed = React.useMemo(() => paragraphs.map(parseAnnotated), [paragraphs]);
@@ -95,8 +97,11 @@ export function AnnotatedStory({ chapterId, paragraphs = [], inventory, theme })
 
   return E(React.Fragment, null,
     E('div', { className: 'sg-text', 'data-card-open': entry ? active.placement : undefined },
-      parsed.map((p, i) => E('p', { key: i },
-        p.segments.map((s, j) => (s.type === 'grammar' ? mark(s, chapterId + ':' + i + ':' + j) : E(React.Fragment, { key: j }, s.text)))))),
+      parsed.map((p, i) => E('div', { key: i, className: 'story-pair' },
+        E('p', { className: 'story-ja' },
+          p.segments.map((s, j) => (s.type === 'grammar' ? mark(s, chapterId + ':' + i + ':' + j) : E(React.Fragment, { key: j }, s.text)))),
+        Array.isArray(translations) && translations[i] && E('p', { className: 'story-vi' }, translations[i]))),
+      Array.isArray(translations) && translations.slice(parsed.length).map((t, k) => E('p', { key: 'vi-extra-' + k, className: 'story-vi' }, t))),
     entry && createPortal(
       E(GrammarDetailCard, { entry, theme, placement: active.placement, fontFamily: active.fontFamily, styleClass: active.styleClass, onClose: close }),
       document.body));

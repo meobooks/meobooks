@@ -25,13 +25,11 @@ export function StoryReader({ series, chapterId, inventory, theme: a, onBack, on
       E('h3', { className: 'font-extrabold text-lg', lang: 'ja' }, row.title_ja || chapter.title)),
     E('div', { style: card, className: 'p-4 sm:p-5 rounded-3xl border' },
       paragraphs.length > 0
-        ? E(AnnotatedStory, { chapterId: chapter.id, paragraphs, inventory, theme: a })
+        ? E(AnnotatedStory, { chapterId: chapter.id, paragraphs, translations: showVi ? viParagraphs : null, inventory, theme: a })
         : E('p', { className: 'text-sm opacity-80' }, 'Chương này chưa có nội dung.')),
     viParagraphs.length > 0 && E('div', { className: 'space-y-2' },
       E('button', { type: 'button', 'aria-expanded': showVi, onClick: () => setShowVi(!showVi), className: 'tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold', style: soft },
-        showVi ? 'Ẩn bản dịch' : 'Xem bản dịch'),
-      showVi && E('div', { style: card, className: 'p-4 sm:p-5 rounded-3xl border space-y-2 text-sm' },
-        viParagraphs.map((p, i) => E('p', { key: i }, p)))),
+        showVi ? 'Ẩn bản dịch' : 'Xem bản dịch')),
     E('div', { className: 'space-y-2' },
       completed
         ? E('p', { className: 'text-xs font-extrabold text-center', style: { color: a.accent } }, '✓ Bạn đã đọc xong chương này')
