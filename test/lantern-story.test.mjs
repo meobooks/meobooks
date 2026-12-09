@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { RM_LV_BY_LANG } from '../src/data/ui-data.js';
-import { STORY_GENRES, STORY_LEVELS, filterSeries } from '../src/data/story-meta.js';
 
 const t = (name, fn) => { try { fn(); console.log('ok -', name); } catch (e) { console.error('FAIL -', name, e.message); process.exitCode = 1; } };
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -17,16 +16,19 @@ t('tiếng Trung và tiếng Anh giữ nguyên', () => {
   assert.deepEqual(RM_LV_BY_LANG.en.map((x) => x.id), ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']);
 });
 
-t('Story có đủ 8 thể loại và bộ lọc cấp độ N2/N1/Mixed', () => {
-  assert.equal(STORY_GENRES.length, 8);
-  assert.deepEqual(STORY_LEVELS.map((x) => x.id), ['all', 'n2', 'n1', 'mixed']);
-});
+t('Story Library có thanh tìm kiếm, không còn khung giới thiệu và bộ lọc trên trang chính', () => {
+  const s = read('src/ui/story-library.js');
 
-t('filterSeries lọc theo thể loại và cấp độ', () => {
-  const s = [{ id: 1, genre: 'isekai', level: 'n2' }, { id: 2, genre: 'palace', level: 'n1' }, { id: 3, genre: 'isekai', level: 'mixed' }];
-  assert.deepEqual(filterSeries(s, 'isekai', 'all').map((x) => x.id), [1, 3]);
-  assert.deepEqual(filterSeries(s, 'all', 'n1').map((x) => x.id), [2]);
-  assert.deepEqual(filterSeries(undefined, 'all', 'all'), []);
+  assert.ok(s.includes("type: 'search'"));
+  assert.ok(s.includes("placeholder: 'Tìm tên truyện...'"));
+  assert.ok(s.includes('const [query, setQuery] = React.useState'));
+  assert.ok(s.includes('normalizedQuery'));
+  assert.ok(s.includes('s.row?.title_ja'));
+  assert.ok(s.includes('s.row?.title_vi'));
+  assert.ok(!s.includes('STORY_GENRES'));
+  assert.ok(!s.includes('STORY_LEVELS'));
+  assert.ok(!s.includes("'Story Library'"));
+  assert.ok(!s.includes('story-genre-grid'));
 });
 
 t('n2-roadmap: Story chỉ hiện ở tiếng Nhật, tải series/chương từ Supabase một lần', () => {
@@ -111,15 +113,6 @@ t('ảnh bìa dùng chung: giữ tỷ lệ bằng aspect-ratio, object-fit cover
   assert.ok(c.includes("'Chưa có ảnh bìa: ' + title"));
 });
 
-t('lưới thể loại: các ô bằng nhau, 2/3/4 cột, không cắt chữ', () => {
-  const s = read('src/ui/story-library.js');
-  const css = read('src/styles/global.css');
-  assert.ok(s.includes("className: 'story-genre-grid'"));
-  assert.ok(s.includes("'aria-pressed': on"));
-  for (const n of [2, 3, 4]) assert.ok(css.includes(`grid-template-columns: repeat(${n}, minmax(0, 1fr));`));
-  assert.ok(/\.story-genre-btn \{[^}]*height: 40px;/.test(css));
-  assert.ok(!/story-genre[^}]*(line-clamp|text-overflow)/.test(css));
-});
 
 t('tiến độ đọc: tải theo người dùng, ghi last_read_at khi mở, completed_at khi đánh dấu', () => {
   const s = read('src/ui/n2-roadmap.js');
