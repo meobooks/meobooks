@@ -6,6 +6,7 @@ import { EXERCISES_N2 } from '../data/grammar-exercises-n2.js';
 import { EXERCISES_N1 } from '../data/grammar-exercises-n1.js';
 import { itemsForBook, isGrammarLesson } from '../features/grammar-page.js';
 import { StoryLibrary } from './story-library.js';
+import { StoryDetail } from './story-detail.js';
 import { StoryReader } from './story-reader.js';
 import { toStorySeries } from '../features/story-data.js';
 import { buildInventory } from '../features/story-grammar.js';
@@ -16,12 +17,20 @@ const EXERCISES_ALL = { ...EXERCISES_N2, ...EXERCISES_N1 };
 // Biểu tượng của 3 khu vực Lantern Lane tiếng Nhật (chỉ để hiển thị).
 const AREA_JA = { n2: { icon: '🌸' }, n1: { icon: '🌙' }, story: { icon: '📖' } };
 
+// Trang chi tiết truyện nằm trên URL #/roadmap/story/<slug>. Hàm này đọc slug từ hash (null nếu không có).
+const STORY_HASH_RE = /^#\/roadmap\/story\/([^/?#]+)/;
+const storySlugFromHash = () => {
+  const m = STORY_HASH_RE.exec(location.hash || '');
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch (e) { return null; }
+};
+
 export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
   // Mẫu ngữ pháp (có trường fields) mở bằng giao diện Card + tab; bài từ vựng vẫn dùng RmLesson.
   const GrammarLesson=makeGrammarLesson();
   return function N2Roadmap({theme:a,done,onDone,subject,khoAdd,khoRemove,notebooks,onOpen}){
     const E=React.createElement;
-    const[lv,setLv]=React.useState("n2");const lg=subject==="Chinese"?"zh":subject==="English"?"en":"ja";
+    const[lv,setLv]=React.useState(()=>storySlugFromHash()?"story":"n2");const lg=subject==="Chinese"?"zh":subject==="English"?"en":"ja";
     const[books,setBooks]=React.useState([]);
     const[lessons,setLessons]=React.useState([]);
     const[loading,setLoading]=React.useState(true);
@@ -35,6 +44,12 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     const[storyLoading,setStoryLoading]=React.useState(false);
     const[storyErr,setStoryErr]=React.useState("");
     const[reading,setReading]=React.useState(null);
+    // Trang chi tiết truyện: slug đồng bộ với URL #/roadmap/story/<slug>, nên tải lại trang và nút Back của trình duyệt vẫn đúng.
+    const[detailSlug,setDetailSlug]=React.useState(storySlugFromHash);
+    React.useEffect(()=>{const onHash=()=>setDetailSlug(storySlugFromHash());window.addEventListener("hashchange",onHash);return()=>window.removeEventListener("hashchange",onHash)},[]);
+    const openStoryDetail=s=>{setReading(null);const h="#/roadmap/story/"+encodeURIComponent(s.slug);if(location.hash!==h)location.hash=h;setDetailSlug(s.slug)};
+    // Quay về danh sách: thay URL bằng #/roadmap (không thêm lịch sử), rồi bỏ slug khỏi state.
+    const closeStoryDetail=()=>{setReading(null);if(storySlugFromHash()!==null)history.replaceState(null,"",location.pathname+location.search+"#/roadmap");setDetailSlug(null)};
     const inventory=React.useMemo(()=>buildInventory(lessons,books),[lessons,books]);
     const storySeries=React.useMemo(()=>toStorySeries(storyData.series,storyData.chapters,storyData.completed,p=>supabase.storage.from("story-covers").getPublicUrl(p).data.publicUrl),[storyData,supabase]);
     // Tiến độ chỉ lưu khi đã đăng nhập. Mở chương ghi last_read_at (không đụng completed_at).
@@ -51,7 +66,7 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     };
     const openStoryChapter=(s,c)=>{setReading({seriesId:s.id,chapterId:c.id});touchStory(c.id)};
     // Đổi khu vực thì đóng hết thẻ để mỗi tab luôn mở ra ở trạng thái gọn.
-    const pickLv=id=>{setLv(id);setOpenBook(null)};
+    const pickLv=id=>{setLv(id);setOpenBook(null);closeStoryDetail()};
     React.useEffect(()=>{
       let alive=true;
       (async()=>{
@@ -105,13 +120,15 @@ export function makeN2Roadmap({ supabase, RM_LV_BY_LANG, RmLesson, meoFeat }) {
     if(open)return E(RmLesson,{lesson:open,lang:lg,theme:a,done:!!(done&&done[open.id]),doneMap:done||{},onDone:onDone,onBack:()=>setOpen(null),khoAdd:khoAdd,khoRemove:khoRemove,notebooks:notebooks});
     const lvE=meoFeat.roadmap.resolveLevel(RM_LV_BY_LANG[lg],lv);const lb=meoFeat.roadmap.booksFor(books,lvE,lg);
     const readingSeries=reading?storySeries.find(x=>x.id===reading.seriesId):null;
+    const detailSeries=detailSlug?storySeries.find(x=>x.slug===detailSlug)||null:null;
     const card={backgroundColor:a.card,borderColor:a.border,color:a.text};
-    return E("div",{className:"max-w-3xl mx-auto space-y-6"},
+    // Tab Story dùng khung rộng hơn để lưới thẻ có nhiều cột trên desktop; các tab N2/N1 giữ max-w-3xl.
+    return E("div",{className:(lg==="ja"&&lvE==="story"?"max-w-6xl":"max-w-3xl")+" mx-auto space-y-6"},
       E("h2",{className:"text-2xl font-extrabold"},"Lantern Lane"),
       lg==="ja"?E("div",{className:"grid grid-cols-3 gap-2",role:"tablist","aria-label":"Khu vực Lantern Lane"},(RM_LV_BY_LANG[lg]||[]).map(x=>{const on=x.id===lvE;const ar=AREA_JA[x.id]||{};return E("button",{key:x.id,role:"tab","aria-selected":on,onClick:()=>pickLv(x.id),className:"tap-fx rounded-2xl border-2 px-2 h-[54px] flex flex-row items-center justify-center gap-2",style:{backgroundColor:on?a.accentSoft:a.card,borderColor:on?a.accent:a.border,color:a.text}},E("span",{className:"text-xl leading-none","aria-hidden":true},ar.icon||"🏮"),E("span",{className:"text-sm font-extrabold"},x.title))})):
       E("div",{className:"flex flex-wrap gap-2"},(RM_LV_BY_LANG[lg]||[]).map(x=>E("button",{key:x.id,onClick:()=>pickLv(x.id),className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:x.id===lvE?a.accent:a.accentSoft,color:x.id===lvE?"#fff":a.text}},x.title))),
       lvE!=="story"&&E("div",{className:"flex justify-end"},E("button",{onClick:()=>setHideDone(!hideDone),className:"tap-fx px-3 py-1.5 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accentSoft,color:a.text}},hideDone?"Hiện tất cả":"Ẩn bài đã học")),
-      lg==="ja"&&lvE==="story"?(storyErr?E("p",{className:"text-sm text-rose-600 font-bold"},storyErr):storyLoading&&!storyLoaded?E("p",{className:"text-sm opacity-70"},"Đang tải truyện…"):readingSeries?E(StoryReader,{series:readingSeries,chapterId:reading.chapterId,inventory:inventory,theme:a,completed:storyData.completed.has(reading.chapterId),canTrack:storyData.user,onMarkRead:()=>markStoryRead(reading.chapterId),onBack:()=>setReading(null),onOpenChapter:openStoryChapter}):E(StoryLibrary,{theme:a,series:storySeries,onOpenChapter:openStoryChapter})):
+      lg==="ja"&&lvE==="story"?(storyErr?E("p",{className:"text-sm text-rose-600 font-bold"},storyErr):storyLoading&&!storyLoaded?E("p",{className:"text-sm opacity-70"},"Đang tải truyện…"):readingSeries?E(StoryReader,{series:readingSeries,chapterId:reading.chapterId,inventory:inventory,theme:a,completed:storyData.completed.has(reading.chapterId),canTrack:storyData.user,onMarkRead:()=>markStoryRead(reading.chapterId),onBack:()=>setReading(null),onOpenChapter:openStoryChapter}):detailSlug?(detailSeries?E(StoryDetail,{theme:a,series:detailSeries,onBack:closeStoryDetail,onOpenChapter:openStoryChapter}):storyLoaded?E("div",{style:card,className:"p-6 rounded-3xl border text-center space-y-3"},E("p",{className:"text-sm font-bold opacity-80"},"Không tìm thấy truyện này."),E("button",{type:"button",onClick:closeStoryDetail,className:"tap-fx px-4 py-2 rounded-xl text-xs font-extrabold",style:{backgroundColor:a.accent,color:"#fff"}},"← Quay lại Story Library")):null):E(StoryLibrary,{theme:a,series:storySeries,onOpenStory:openStoryDetail,onOpenChapter:openStoryChapter})):
       loading?E("p",{className:"text-sm opacity-70"},"Đang tải lộ trình…"):
       err?E("p",{className:"text-sm text-rose-600 font-bold"},err):
       lb.length===0?E("div",{style:card,className:"p-8 rounded-3xl border text-center"},E("p",{className:"text-sm font-bold opacity-80"},"Chiếc đèn lồng đang được thắp, bạn quay lại sau nhé 🏮")):

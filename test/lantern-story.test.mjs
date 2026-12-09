@@ -60,19 +60,55 @@ t('danh sách sách là accordion: mặc định đóng, một thẻ mở, mũi 
   assert.ok(s.includes('const[openBook,setOpenBook]=React.useState(null);'));
   assert.ok(s.includes('const isClosed=openBook!==b.id;'));
   assert.ok(s.includes('setOpenBook(isClosed?b.id:null)'));
-  assert.ok(s.includes('const pickLv=id=>{setLv(id);setOpenBook(null)};'));
+  assert.ok(s.includes('const pickLv=id=>{setLv(id);setOpenBook(null);closeStoryDetail()};'));
   assert.ok(s.includes('rotate(90deg)'));
   assert.ok(s.includes('Tiếp tục bài kế tiếp'));
   assert.ok(s.includes('max-h-80 overflow-y-auto'));
 });
 
-t('Story Library cũng là accordion có nút tiếp tục và vùng cuộn max-h-80', () => {
+t('Story Library là lưới thẻ nhỏ auto-fill 156–200px, không accordion, không liệt kê chương', () => {
   const s = read('src/ui/story-library.js');
-  assert.ok(s.includes('const [openId, setOpenId] = React.useState(null);'));
-  assert.ok(s.includes('setOpenId(isClosed ? s.id : null)'));
-  assert.ok(s.includes('Tiếp tục chương kế tiếp'));
-  assert.ok(s.includes('max-h-80 overflow-y-auto'));
-  assert.ok(s.includes('rotate(90deg)'));
+  assert.ok(s.includes("gridTemplateColumns: 'repeat(auto-fill, minmax(156px, 1fr))'"));
+  assert.ok(s.includes("style: { width: '100%', maxWidth: '200px' }"));
+  assert.ok(s.includes('onOpenStory && onOpenStory(s)'));
+  assert.ok(s.includes("ratio: '4 / 3'"));
+  assert.ok(!s.includes('openId'));
+  assert.ok(!s.includes('rotate(90deg)'));
+  assert.ok(!s.includes('max-h-80'));
+  assert.ok(!s.includes('onOpenChapter'));
+});
+
+t('trang chi tiết: route #/roadmap/story/<slug>, đọc slug từ hash, quay lại danh sách bằng replaceState', () => {
+  const s = read('src/ui/n2-roadmap.js');
+  assert.ok(s.includes("import { StoryDetail } from './story-detail.js';"));
+  assert.ok(s.includes('const STORY_HASH_RE = /^#\\/roadmap\\/story\\/([^/?#]+)/;'));
+  assert.ok(s.includes('const storySlugFromHash = () => {'));
+  assert.ok(s.includes('"#/roadmap/story/"+encodeURIComponent(s.slug)'));
+  assert.ok(s.includes('history.replaceState(null,"",location.pathname+location.search+"#/roadmap")'));
+  assert.ok(s.includes('window.addEventListener("hashchange",onHash)'));
+  assert.ok(s.includes('E(StoryDetail,{theme:a,series:detailSeries,onBack:closeStoryDetail,onOpenChapter:openStoryChapter})'));
+  assert.ok(s.includes('onOpenStory:openStoryDetail'));
+  assert.ok(s.includes('const detailSeries=detailSlug?storySeries.find(x=>x.slug===detailSlug)||null:null;'));
+});
+
+t('trang chi tiết: có danh sách chương, tiếp tục, quay lại; không subtitle/mô tả/ngữ pháp giả', () => {
+  const full = read('src/ui/story-detail.js');
+  const code = full.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.ok(code.includes('Danh sách chương'));
+  assert.ok(code.includes('Tiếp tục chương kế tiếp'));
+  assert.ok(code.includes('Quay lại Story Library'));
+  assert.ok(code.includes('onOpenChapter && onOpenChapter(s, c)'));
+  assert.ok(!code.includes('supabase'));
+  assert.ok(!code.includes('subtitle'));
+  assert.ok(!code.includes('s.description'));
+});
+
+t('ảnh bìa dùng chung: giữ tỷ lệ bằng aspect-ratio, object-fit cover, fallback khi lỗi', () => {
+  const c = read('src/ui/story-cover.js');
+  assert.ok(c.includes('aspectRatio: ratio'));
+  assert.ok(c.includes("objectFit: 'cover'"));
+  assert.ok(c.includes('onError: () => setFailed(true)'));
+  assert.ok(c.includes("'Chưa có ảnh bìa: ' + title"));
 });
 
 t('lưới thể loại: các ô bằng nhau, 2/3/4 cột, không cắt chữ', () => {
