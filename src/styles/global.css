@@ -79,8 +79,9 @@ body,
   white-space: pre-line;
 }
 
-/* Song ngữ truyện: mỗi cặp là một đoạn tiếng Nhật và bản dịch ngay bên dưới, đều căn giữa.
-   Tiếng Nhật đứng thường; bản dịch in nghiêng. Áp dụng giống nhau trên desktop và mobile. */
+/* Song ngữ truyện: mỗi cặp là một đoạn tiếng Nhật và bản dịch ngay bên dưới, đều căn trái (không căn giữa).
+   Tiếng Nhật đứng thường; bản dịch in nghiêng. Đoạn tiếng Nhật có marker ngữ pháp được in đậm (.story-ja--grammar);
+   bản dịch không in đậm. Áp dụng giống nhau trên desktop và mobile. */
 .story-pair {
   margin-bottom: 1.5em;
 }
@@ -89,15 +90,23 @@ body,
   margin-bottom: 0;
 }
 
+.sg-text {
+  text-align: left;
+}
+
 .story-ja,
 .story-vi {
-  text-align: center;
+  text-align: left;
   font-weight: 400;
   margin: 0;
 }
 
 .story-ja {
   font-style: normal;
+}
+
+.story-ja.story-ja--grammar {
+  font-weight: 700;
 }
 
 .story-vi {

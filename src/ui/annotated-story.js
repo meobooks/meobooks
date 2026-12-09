@@ -98,7 +98,8 @@ export function AnnotatedStory({ chapterId, paragraphs = [], translations = null
   return E(React.Fragment, null,
     E('div', { className: 'sg-text', 'data-card-open': entry ? active.placement : undefined },
       parsed.map((p, i) => E('div', { key: i, className: 'story-pair' },
-        E('p', { className: 'story-ja' },
+        // Đoạn có ít nhất một marker ngữ pháp (phân tích từ {{id|chữ}}, không dò regex) được in đậm một lần.
+        E('p', { className: p.segments.some((s) => s.type === 'grammar') ? 'story-ja story-ja--grammar' : 'story-ja' },
           p.segments.map((s, j) => (s.type === 'grammar' ? mark(s, chapterId + ':' + i + ':' + j) : E(React.Fragment, { key: j }, s.text)))),
         Array.isArray(translations) && translations[i] && E('p', { className: 'story-vi' }, translations[i]))),
       Array.isArray(translations) && translations.slice(parsed.length).map((t, k) => E('p', { key: 'vi-extra-' + k, className: 'story-vi' }, t))),
