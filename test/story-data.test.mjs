@@ -65,7 +65,7 @@ t('readCount = số chương đã đọc liên tiếp từ đầu; chương đã
 t('ảnh bìa series: cover lấy từ cover_path qua coverUrl; không có thì null', () => {
   const rows = [{ ...series[0], cover_path: 'a.webp' }, { ...series[1], cover_path: null }];
   const out = toStorySeries(rows, chapters, new Set(), (p) => 'https://x.test/' + p);
-  assert.equal(out.find((s) => s.id === 's1').cover, 'https://x.test/a.webp');
+  assert.equal(out.find((s) => s.id === 's1').cover, 'https://x.test/story-covers/a.webp');
   assert.equal(out.find((s) => s.id === 's2').cover, null);
   assert.equal(toStorySeries(rows, chapters).find((s) => s.id === 's1').cover, null);
 });
