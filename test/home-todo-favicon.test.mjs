@@ -94,9 +94,9 @@ t('Các file icon có mặt trong public/ và đúng định dạng', () => {
 
 t('index.html và public/legacy/index.html có thẻ link rel=icon', () => {
   const root = read('index.html');
-  assert.match(root, /<link rel="icon" href="\/favicon\.ico"/);
-  assert.match(root, /<link rel="icon" type="image\/png" sizes="32x32" href="\/favicon-32\.png">/);
-  assert.match(root, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png">/);
+  assert.match(root, /<link rel="icon" href="\.\/favicon\.ico"/);
+  assert.match(root, /<link rel="icon" type="image\/png" sizes="32x32" href="\.\/favicon-32\.png">/);
+  assert.match(root, /<link rel="apple-touch-icon" sizes="180x180" href="\.\/apple-touch-icon\.png">/);
   const legacy = read('public/legacy/index.html');
   assert.match(legacy, /<link rel="icon" href="\.\.\/favicon\.ico"/);
   assert.match(legacy, /<link rel="apple-touch-icon" sizes="180x180" href="\.\.\/apple-touch-icon\.png">/);

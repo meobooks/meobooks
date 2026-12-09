@@ -1,0 +1,21 @@
+{
+  "name": "MEEBOOKS – My Little Learning World",
+  "short_name": "MEEBOOKS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#FFFDF8",
+  "icons": [
+    {
+      "src": "./meo-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./meo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
