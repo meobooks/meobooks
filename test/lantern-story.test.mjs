@@ -130,3 +130,23 @@ t('ảnh bìa series: đọc cover_path và lấy URL từ bucket story-covers',
   assert.ok(s.includes('select("id,slug,title_ja,title_vi,genre,level,sort,status,cover_path")'));
   assert.ok(s.includes('supabase.storage.from("story-covers").getPublicUrl(p).data.publicUrl'));
 });
+
+t('Story Library: mặc định chỉ có nút kính lúp; ô nhập chỉ hiện sau khi bấm, không in đậm', async () => {
+  const s = read('src/ui/story-library.js');
+  assert.ok(s.includes('const [searchOpen, setSearchOpen] = React.useState(false)'));
+  assert.ok(s.includes('onClick: () => setSearchOpen(true)'));
+  assert.ok(s.includes("'aria-label': 'Mở ô tìm kiếm truyện'"));
+  assert.ok(s.includes("event.key === 'Escape'"));
+  assert.ok(s.includes('inputRef.current.focus()'));
+  const input = s.slice(s.indexOf("type: 'search'"), s.indexOf("type: 'search'") + 900);
+  assert.ok(/pl-12/.test(input) && /pr-5/.test(input), 'cần thêm khoảng cách trong ô');
+  assert.ok(!/font-(bold|extrabold|semibold|black)/.test(input), 'ô nhập không được in đậm');
+
+  const React = (await import('react')).default;
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { StoryLibrary } = await import('../src/ui/story-library.js');
+  const theme = { accent: '#f472b6', accentSoft: '#fce7f3', card: '#fff', border: '#eee', text: '#333' };
+  const out = renderToStaticMarkup(React.createElement(StoryLibrary, { theme, series: [] }));
+  assert.ok(out.includes('aria-label="Mở ô tìm kiếm truyện"'), 'thiếu nút kính lúp');
+  assert.ok(!out.includes('<input'), 'ô nhập không được hiện khi chưa bấm');
+});

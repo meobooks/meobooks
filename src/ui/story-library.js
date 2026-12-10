@@ -6,7 +6,30 @@ import { StoryCover } from './story-cover.js';
 export function StoryLibrary({ theme: a, series = [], onOpenStory }) {
   const E = React.createElement;
   const [query, setQuery] = React.useState('');
+  // Mặc định chỉ hiện nút kính lúp nhỏ; bấm vào mới mở ô nhập.
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const inputRef = React.useRef(null);
+  const buttonRef = React.useRef(null);
   const normalizedQuery = query.trim().toLocaleLowerCase();
+
+  React.useEffect(() => {
+    if (searchOpen && inputRef.current) inputRef.current.focus();
+  }, [searchOpen]);
+
+  // Thu gọn lại khi rời ô mà chưa nhập gì; đang có từ khóa thì giữ mở để thấy mình đang lọc.
+  const collapseIfEmpty = () => { if (!query.trim()) setSearchOpen(false); };
+  const closeSearch = () => {
+    setQuery('');
+    setSearchOpen(false);
+    if (buttonRef.current) buttonRef.current.focus();
+  };
+
+  const magnifier = (size) => E('svg', {
+    width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+    strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+  },
+    E('circle', { cx: 11, cy: 11, r: 7 }),
+    E('line', { x1: 16.5, y1: 16.5, x2: 21, y2: 21 }));
 
   const list = normalizedQuery
     ? series.filter((s) =>
@@ -23,26 +46,40 @@ export function StoryLibrary({ theme: a, series = [], onOpenStory }) {
   const tag = { backgroundColor: a.accentSoft, color: a.text };
 
   return E('div', { className: 'space-y-4' },
-    E('label', { className: 'relative block' },
-      E('span', { className: 'sr-only' }, 'Tìm kiếm truyện'),
-      E('span', {
-        className: 'absolute left-3 top-1/2 -translate-y-1/2 text-base opacity-60',
-        'aria-hidden': true,
-      }, '⌕'),
-      E('input', {
-        type: 'search',
-        value: query,
-        onChange: (event) => setQuery(event.target.value),
-        placeholder: 'Tìm tên truyện...',
-        'aria-label': 'Tìm kiếm truyện',
-        className: 'w-full rounded-2xl border-2 py-3 pl-10 pr-4 text-sm font-bold outline-none focus:ring-2',
-        style: {
-          backgroundColor: a.card,
-          borderColor: a.border,
-          color: a.text,
-          '--tw-ring-color': a.accent,
-        },
-      })),
+    searchOpen
+      ? E('label', { className: 'relative block' },
+          E('span', { className: 'sr-only' }, 'Tìm kiếm truyện'),
+          E('span', {
+            className: 'absolute left-4 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none',
+            style: { color: a.text },
+            'aria-hidden': true,
+          }, magnifier(18)),
+          E('input', {
+            ref: inputRef,
+            type: 'search',
+            value: query,
+            onChange: (event) => setQuery(event.target.value),
+            onBlur: collapseIfEmpty,
+            onKeyDown: (event) => { if (event.key === 'Escape') closeSearch(); },
+            placeholder: 'Tìm tên truyện...',
+            'aria-label': 'Tìm kiếm truyện',
+            className: 'w-full rounded-2xl border-2 py-3.5 pl-12 pr-5 text-sm font-normal outline-none focus:ring-2',
+            style: {
+              backgroundColor: a.card,
+              borderColor: a.border,
+              color: a.text,
+              '--tw-ring-color': a.accent,
+            },
+          }))
+      : E('button', {
+          ref: buttonRef,
+          type: 'button',
+          onClick: () => setSearchOpen(true),
+          'aria-label': 'Mở ô tìm kiếm truyện',
+          'aria-expanded': false,
+          className: 'tap-fx flex items-center justify-center w-11 h-11 rounded-2xl border-2',
+          style: { backgroundColor: a.card, borderColor: a.border, color: a.text },
+        }, magnifier(20)),
 
     list.length === 0
       ? E('div', {
